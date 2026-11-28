@@ -12,13 +12,15 @@ from ...agents.Agent import Agent
 from ..Action import Action
 from ..BufferNode import BufferNode
 
+EN_LG : str = "en_core_web_lg"
+DE_LG : str = "de_core_news_lg"
 
 @dataclass
 class AnonymousPromptAction(BufferNode, Action):
     """ `BufferNode` `Action` for anonymizing prompts by hashing sensitive information like emails, phone numbers, urls, bank details, addresses and names.
         The hashing is done with a salt to ensure that the same input will always produce the same output, but different inputs will produce different outputs.
         This allows for consistent anonymization while preventing reverse engineering of the original data.
-        This class requires the spacy model "de_core_news_lg" to be installed for entity recognition.
+        This class requires the spacy model "de_core_news_lg" to be installed for entity recognition in german.
         Download with: python -m spacy download de_core_news_lg 
     """
     
@@ -39,9 +41,15 @@ class AnonymousPromptAction(BufferNode, Action):
         super()._on_install(agent)
         match self.lang:
             case "en":
-                self._nlp = spacy.load("en_core_web_lg")
+                if spacy.util.is_package(EN_LG):
+                    self._nlp = spacy.load(EN_LG)
+                else:
+                    raise NodeException(f"language pack for lang={self.lang} is not installed")
             case "de":
-                self._nlp = spacy.load("de_core_news_lg")
+                if spacy.util.is_package(DE_LG):
+                    self._nlp = spacy.load(DE_LG)
+                else:
+                    raise NodeException(f"language pack for lang={self.lang} is not installed")
             case _:
                 raise NodeException(f"Could not load language pack from spacy for lang={self.lang}")
         

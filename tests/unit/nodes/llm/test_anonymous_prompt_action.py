@@ -1,3 +1,6 @@
+from loguru import logger
+
+from pydag.agents.AgentElementException import AgentElementException
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.nodes.llm.AnonymousPromptAction import AnonymousPromptAction
@@ -153,13 +156,21 @@ TEXT_DE = """
     
 def test_000():
     apa = AnonymousPromptAction(lang="en")
-    apa.install()
+    try:
+        apa.install()
+    except AgentElementException as e:
+        logger.error(e)
+        return
     new_text = apa._anonymize(TEXT_EN)
     print(new_text)    
 
 def test_010():
     apa = AnonymousPromptAction(lang="de")
-    apa.install()
+    try:
+        apa.install()
+    except AgentElementException as e:
+        logger.error(e)
+        return
     new_text = apa._anonymize(TEXT_DE)
     print(new_text)
     
@@ -177,7 +188,11 @@ def test_020():
     apa = AnonymousPromptAction(lang="de")
     apa.set_buffer(buf2)
     apa.add_parent(lba)
-    apa.install()
+    try:
+        apa.install()
+    except AgentElementException as e:
+        logger.error(e)
+        return
     
     apa.execute()
     
@@ -197,7 +212,11 @@ def test_021():
     apa = AnonymousPromptAction(lang="en")
     apa.set_buffer(buf2)
     apa.add_parent(lba)
-    apa.install()
+    try:
+        apa.install()
+    except AgentElementException as e:
+        logger.error(e)
+        return
     
     apa.execute()
     

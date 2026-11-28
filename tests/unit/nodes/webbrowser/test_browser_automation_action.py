@@ -140,4 +140,29 @@ def test_set_element_action():
     
     print(bgea.get_buffer().data())
     
+def test_element_click1():
+    bas = BrowserAutomationService()
+    bas.install()
+    bas.start()
+    
+    buna = BrowserUrlNavigateAction(url="https://finance.yahoo.com/")
+    buna.set_service(bas)
+    buna.install()
+    buna.execute()
+    
+    time.sleep(3)
+        
+    bcea = BrowserClickElementAction(xpath="(//li[@class='l1-item yf-z54ooj'])[2]")
+    bcea.set_service(bas)
+    bcea.install()
+    bcea.execute()
+        
+    time.sleep(3)
+        
+    buna.uninstall()
+    bcea.uninstall()
+    
+    bas.stop()
+    bas.uninstall()
+    
     
