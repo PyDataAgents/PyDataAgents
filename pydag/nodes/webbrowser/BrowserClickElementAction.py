@@ -12,7 +12,7 @@ from .BrowserAutomationAction import BrowserAutomationAction
 class BrowserClickElementAction(BrowserAutomationAction):
     
     xpath : str = field(default=None, metadata={"description": "XPath definition to locate the element to get a value from"})
-    wait : int = field(default=0, metadata={"description": "maximum wait time before the UI element is accessed"})
+    wait : int = field(default=0, metadata={"description": "maximum wait time [s] before the UI element is accessed"})
     scroll_into_view : bool = field(default=False, metadata={"description": "scrolls the element into view before attempting click"})
     force_click : bool = field(default=False, metadata={"description": "forces click via javascript"})
     wait_for_modal : str = field(default=None, metadata={"description": "waits for the modal element specified by class"})
