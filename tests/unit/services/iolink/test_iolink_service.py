@@ -28,5 +28,5 @@ def test_iolink_vvb301_decoding():
     ios = IOLinkService(host=host, iodd_path=iodd_path, port=1, thread_type=ThreadType.MILLI_SECOND.value)
     ios.install()
     
-    d = ios._decode_process_data(hex, ios._pdin_schema)
+    d = ios._decode_process_data(hex)
     print(d)

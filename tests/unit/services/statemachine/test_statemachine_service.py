@@ -3,6 +3,7 @@ import time
 
 import pytest
 from pydag.agents.Agent import Agent
+from pydag.agents.AgentElementException import AgentElementException
 from pydag.agents.app.AgentApp import AgentApp
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.Node import Node
@@ -152,12 +153,10 @@ def test_021():
     sm.add_node(n4)
     sm.add_node(n5)
     sm.add_node(n6)
-    try:    
+    with pytest.raises(AgentElementException, match="RecursionError"):   
         sm.install()
         sm.start()
-    except StatemachineException as se:
-        print("RecursionError caught as expected: ", se)
-    
+        
 def test_030():
     n1 = StartAction()    
     n2 = PrintAction()

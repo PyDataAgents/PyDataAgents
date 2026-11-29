@@ -128,7 +128,7 @@ def test_invalid_folder_path():
     # Test: Invalid folder path should raise an exception
     
     with pytest.raises(ServiceException):
-        fs = FileEmbeddingService(docs_folder = [r"C:\NonExistentFolder\Invalid"], store_name="test_store_8")
+        fs = FileEmbeddingService(docs_folder = [r"C:\\NonExistentFolder\\Invalid"], store_name="test_store_8")
         fs.install()
         fs.start()
     time.sleep(1) # Give some time for the file system to release the directory
@@ -137,8 +137,8 @@ def test_multiple_folders_one_invalid():
     # Test: Multiple folders where one is invalid
     
     fs = FileEmbeddingService(docs_folder = [
-        r"C:\Users\tobia\Python Scripts\PyDataAgents\tests\unit\services\documents\test_documents_for_embedding\docs_0",
-        r"C:\NonExistentFolder\Invalid"
+        f"{TEST_DOCS_ROOT}\\docs_0",
+        r"C:\\NonExistentFolder\\Invalid"
     ], store_name="test_store_9")
     fs.install()
     # Should either handle gracefully or raise exception
@@ -162,7 +162,7 @@ def test_embedding_store_updates_when_documents_change():
         assert initial_count == 0, "Empty folder should have no documents"
         
         # Copy some documents to the temp folder
-        src_folder = r"C:\Users\tobia\Python Scripts\PyDataAgents\tests\unit\services\documents\test_documents_for_embedding\docs_0"
+        src_folder = f"{TEST_DOCS_ROOT}\\docs_0"
         if os.path.exists(src_folder):
             for file in os.listdir(src_folder):
                 shutil.copy(os.path.join(src_folder, file), temp_dir)
