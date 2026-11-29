@@ -36,6 +36,8 @@
 | [`Backup`](#backup-in-pydagservicesdocumentsrollingbackupservicepy) |  |
 | [`RollingBackupService`](#rollingbackupservice-in-pydagservicesdocumentsrollingbackupservicepy) |  |
 | [`HttpService`](#httpservice-in-pydagserviceshttphttpservicepy) | `MappingService` for reading and writing data from/to http endpoints     |
+| [`IOLinkService`](#iolinkservice-in-pydagservicesiolinkiolinkservicepy) | A `ReadService`, that reads process data from an IOLink Device via IoT API.The endpoint 'http://{self.host}/iolinkmaster/port[{self.port}]/iolinkdevice/pdin/getdata' is used for data collection.In order to serve the data correctly into `Buffer`s, an IODD schema file has to be provided (as .zip or .xml).The `MappingService` `addresses` property can be used to extract only partial data, by specifying the required keys as list. |
+| [`VVB301Service`](#vvb301service-in-pydagservicesiolinksensorsvvb301servicepy) | A `MappingService` that reads BLOB data from IOLink Device VVB301         |
 | [`LLMSQLService`](#llmsqlservice-in-pydagservicesllmllmsqlservicepy) | Service to interact with SQL databases.Taken in parts from https://python.langchain.com/docs/tutorials/sql_qa/ |
 | [`LLMService`](#llmservice-in-pydagservicesllmllmservicepy) | `Service` for chat based LLM interaction.Internet context uses Tavily and requires a Tavily API key configured as`tavily_api_key` or the `TAVILY_API_KEY` environment variable.File inputs use `context_files` and may be URLs, file URLs, local paths(absolute or relative to the current working directory), data URIs, base64strings, bytes, or lists. OPENAI and AZURE send them to the model; OLLAMAwarns and continues text-only. |
 | [`LLMToolService`](#llmtoolservice-in-pydagservicesllmllmtoolservicepy) |  |
@@ -1104,7 +1106,7 @@ npz_service = NpzService(
 | `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
 | `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
 | `path` | `Path` | `"<value>"` |  |
-| `timestamp` | `datetime` | `"2026-10-04T15:10:01Z"  # datetime as ISO string` |  |
+| `timestamp` | `datetime` | `"2026-11-29T20:44:17Z"  # datetime as ISO string` |  |
 
 
 ```python
@@ -1115,7 +1117,7 @@ backup = Backup(
 	id="<string>",
 	load_on_install=False,
 	path="<value>",
-	timestamp="2026-10-04T15:10:01Z"  # datetime as ISO string
+	timestamp="2026-11-29T20:44:17Z"  # datetime as ISO string
 )
 ```
 
@@ -1196,6 +1198,96 @@ http_service = HttpService(
 	base_url="https://example.com",
 	headers="<string>",
 	json_path=False
+)
+```
+
+[Go to Summary](#summary)
+## `IOLinkService` (in `pydag\services\iolink\IOLinkService.py`)
+
+A `ReadService`, that reads process data from an IOLink Device via IoT API.
+The endpoint 'http://{self.host}/iolinkmaster/port[{self.port}]/iolinkdevice/pdin/getdata' is used for data collection.
+In order to serve the data correctly into `Buffer`s, an IODD schema file has to be provided (as .zip or .xml).
+The `MappingService` `addresses` property can be used to extract only partial data, by specifying the required keys as list.
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
+| `thread_type` | `str` | `"<string>"` | type of thread, e.g. MILLI_SECONDS, MICRO_SECONDS, INSTANT, ONLY_ONCE, CRON, DATETIME, ... |
+| `observing_time` | `Union[int | str | list[int]]` | `"<string>"` | observing time to apply for this ObserverThread, depending on the thread type, e.g. sampling period for MILLI_SECONDS or MICRO_SECONDS, time of day for CRON * * * * * as cron string, DATETIME dates must be specified in the format %Y-%m-%d %H:%M:%S ..., for ThreadType ON_OFF_SECONDS observing_time is expected to be an array with 2 elements |
+| `buffer_ids` | `list[str]` | `'list()'` | list of buffer ids to map from |
+| `addresses` | `list[str]` | `'list()'` | list of addresses to read/subscribe from or write/publish to |
+| `mapping_type` | `str` | `"<string>"` | type of mapping, e.g. READ, WRITE, SUB or PUB |
+| `n` | `int` | `0` | number of samples to insert or remove from buffers |
+| `persistent` | `bool` | `True` | specifies whether to remove or keep the values of the buffers when writing or publishing to a data sink |
+| `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
+| `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
+| `host` | `str` | `"<string>"` |  |
+| `iodd_path` | `str` | `"<string>"` |  |
+| `port` | `int` | `1` |  |
+| `scaling` | `dict[str, int]` | `'dict()'` | scaling key-value-pairs, if predfined scaling shall be defined. The key must contain the name of the corresponding field |
+| `big_endian` | `bool` | `True` | specifies big endian or little endian byte swaps |
+
+
+```python
+# Example usage of `IOLinkService`
+from pydag.services.iolink.IOLinkService import IOLinkService  # Adjust import if needed
+
+i_o_link_service = IOLinkService(
+	auto_start=True,
+	thread_type="<string>",
+	observing_time="<string>",
+	buffer_ids='list()',
+	addresses='list()',
+	mapping_type="<string>",
+	n=0,
+	persistent=True,
+	id="<string>",
+	load_on_install=False,
+	host="<string>",
+	iodd_path="<string>",
+	port=1,
+	scaling='dict()',
+	big_endian=True
+)
+```
+
+[Go to Summary](#summary)
+## `VVB301Service` (in `pydag\services\iolink\sensors\VVB301Service.py`)
+
+A `MappingService` that reads BLOB data from IOLink Device VVB301    
+    
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
+| `thread_type` | `str` | `"<string>"` | type of thread, e.g. MILLI_SECONDS, MICRO_SECONDS, INSTANT, ONLY_ONCE, CRON, DATETIME, ... |
+| `observing_time` | `Union[int | str | list[int]]` | `"<string>"` | observing time to apply for this ObserverThread, depending on the thread type, e.g. sampling period for MILLI_SECONDS or MICRO_SECONDS, time of day for CRON * * * * * as cron string, DATETIME dates must be specified in the format %Y-%m-%d %H:%M:%S ..., for ThreadType ON_OFF_SECONDS observing_time is expected to be an array with 2 elements |
+| `buffer_ids` | `list[str]` | `'list()'` | list of buffer ids to map from |
+| `addresses` | `list[str]` | `'list()'` | list of addresses to read/subscribe from or write/publish to |
+| `mapping_type` | `str` | `"<string>"` | type of mapping, e.g. READ, WRITE, SUB or PUB |
+| `n` | `int` | `0` | number of samples to insert or remove from buffers |
+| `persistent` | `bool` | `True` | specifies whether to remove or keep the values of the buffers when writing or publishing to a data sink |
+| `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
+| `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
+| `host` | `str` | `"<string>"` | name of the IOLink host |
+| `port` | `int` | `1` | port number of the connected VVB301 device |
+
+
+```python
+# Example usage of `VVB301Service`
+from pydag.services.iolink.sensors.VVB301Service import VVB301Service  # Adjust import if needed
+
+v_v_b301_service = VVB301Service(
+	auto_start=True,
+	thread_type="<string>",
+	observing_time="<string>",
+	buffer_ids='list()',
+	addresses='list()',
+	mapping_type="<string>",
+	n=0,
+	persistent=True,
+	id="<string>",
+	load_on_install=False,
+	host="<string>",
+	port=1
 )
 ```
 

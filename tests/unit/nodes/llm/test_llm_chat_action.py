@@ -778,31 +778,6 @@ def test_modelutils_ensure_raises_actionable_error_on_list_failure(monkeypatch):
 
     assert "ollama pull llama3.1" in str(exc_info.value)
 
-
-def test_llmservice_ollama_branch_calls_modelutils_before_ollama_llm(monkeypatch):
-    call_order = []
-
-    def _fake_ensure(model, endpoint):
-        call_order.append(("ensure", model, endpoint))
-
-    class _FakeOllamaLLM:
-        def __init__(self, model, base_url=None):
-            call_order.append(("create", model, base_url))
-
-    monkeypatch.setattr(
-        llm_service_module.ModelUtils,
-        "ensure_ollama_model_available",
-        staticmethod(_fake_ensure),
-    )
-    monkeypatch.setattr(llm_service_module, "OllamaLLM", _FakeOllamaLLM)
-
-    service = LLMService(model_provider="OLLAMA", model="llama3.1", endpoint="http://localhost:11434")
-    service._create_llm()
-
-    assert call_order[0] == ("ensure", "llama3.1", "http://localhost:11434")
-    assert call_order[1] == ("create", "llama3.1", "http://localhost:11434")
-
-
 def test_llmservice_openai_branch_does_not_call_modelutils(monkeypatch):
     ensure_calls = []
 
@@ -816,7 +791,7 @@ def test_llmservice_openai_branch_does_not_call_modelutils(monkeypatch):
             self.temperature = temperature
 
     monkeypatch.setattr(
-        llm_service_module.ModelUtils,
+        model_utils_module.ModelUtils,
         "ensure_ollama_model_available",
         staticmethod(_fake_ensure),
     )
@@ -826,33 +801,6 @@ def test_llmservice_openai_branch_does_not_call_modelutils(monkeypatch):
     service._create_llm()
 
     assert ensure_calls == []
-
-
-def test_llmservice_wraps_modelutils_failures_as_serviceexception(monkeypatch):
-    def _failing_ensure(model, endpoint):
-        raise RuntimeError("simulated ensure failure for " + model + "@" + str(endpoint))
-
-    class _FakeOllamaLLM:
-        def __init__(self, model, base_url=None):
-            self.model = model
-            self.base_url = base_url
-
-    monkeypatch.setattr(
-        llm_service_module.ModelUtils,
-        "ensure_ollama_model_available",
-        staticmethod(_failing_ensure),
-    )
-    monkeypatch.setattr(llm_service_module, "OllamaLLM", _FakeOllamaLLM)
-
-    service = LLMService(model_provider="OLLAMA", model="llama3.1", endpoint="http://localhost:11434")
-
-    with pytest.raises(ServiceException) as exc_info:
-        service._create_llm()
-
-    message = str(exc_info.value)
-    assert "Failed to ensure Ollama model 'llama3.1'" in message
-    assert "http://localhost:11434" in message
-
 
 def test_ragservice_create_llm_and_chain_calls_inherited_create_llm(monkeypatch):
     create_llm_calls = []

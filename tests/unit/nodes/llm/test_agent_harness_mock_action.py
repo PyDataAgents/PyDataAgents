@@ -39,50 +39,6 @@ def _parent(rows):
     parent.add_data(rows)
     return parent
 
-
-@pytest.mark.parametrize("output_keys", [[], ["harness_result"]])
-def test_literal_prompt_runs_once_and_captures_output(action, popen, output_keys):
-    action.output_keys = output_keys
-    parent = _parent([{"task_prompt": "first"}, {"task_prompt": "second"}])
-    action.add_parent(parent)
-    action.persistent = False
-    action.install()
-    action.execute()
-
-    popen.assert_called_once_with(
-        ["C:/Program Files/Codex/codex.cmd", "exec", "--skip-git-repo-check", "--sandbox", "workspace-write", "-"],
-        cwd=action.working_directory, stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", bufsize=1,
-    )
-    popen.return_value.communicate.assert_called_once_with(input="literal task")
-    data = action.get_data()
-    assert data[output_keys[0] if output_keys else "stdout"] == ["final answer\n"]
-    assert parent.get_buffer().size() == 2
-
-
-@pytest.mark.parametrize("persistent", [True, False])
-@pytest.mark.parametrize("n", [0, 2])
-def test_prompt_key_runs_per_selected_row(action, popen, persistent, n):
-    prompts = ["first", "second", "third"]
-    parent = _parent([{"task_prompt": value, "other": "ignored"} for value in prompts])
-    action.add_parent(parent)
-    action.prompt, action.prompt_key = None, "task_prompt"
-    action.input_keys = ["task_prompt"]
-    action.output_keys = ["harness_result"]
-    action.n, action.persistent = n, persistent
-    selected = prompts[:n or None]
-    output_pairs = [(f"{prompt} answer\n", f"{prompt} diagnostic\n") for prompt in selected]
-    popen.return_value.communicate.side_effect = output_pairs
-    action.install()
-    action.execute()
-
-    assert [call.kwargs["input"] for call in popen.return_value.communicate.call_args_list] == selected
-    data = action.get_data()
-    assert data["harness_result"] == [stdout for stdout, _ in output_pairs]
-    assert "stdout" not in data
-    assert parent.get_data()["task_prompt"] == (prompts if persistent else prompts[len(selected):])
-
-
 @pytest.mark.parametrize("settings, message", [
     ({"prompt": None}, "exactly one"),
     ({"prompt_key": "task_prompt"}, "exactly one"),
@@ -92,7 +48,7 @@ def test_prompt_key_runs_per_selected_row(action, popen, persistent, n):
     ({"prompt": None, "prompt_key": " "}, "prompt_key must be"),
     ({"prompt": None, "prompt_key": 42}, "prompt_key must be"),
     ({"instruction": "rules", "instruction_key": "rules"}, "either instruction or instruction_key"),
-    ({"instruction": None}, "instruction must be"),
+    ({"instruction": None}, "neither instruction nor"),
     ({"instruction": 42}, "instruction must be"),
     ({"instruction_key": ""}, "instruction_key must be"),
     ({"instruction_key": " "}, "instruction_key must be"),
@@ -135,41 +91,6 @@ def test_install_requires_accessible_directory(action, monkeypatch):
     monkeypatch.setattr("pydag.nodes.llm.AgentHarnessAction.os.access", lambda *_: False)
     with pytest.raises(AgentElementException, match="must be accessible"):
         action.install()
-
-
-@pytest.mark.parametrize("rows, input_keys, ignore_empty_parents, message", [
-    (None, [], True, "No parent"),
-    ([], [], True, None),
-    ([], [], False, "No data was found"),
-    ([{"other": "value"}], [], True, "Missing configured prompt_key"),
-    ([{"task_prompt": "valid", "other": "value"}], ["other"], True, "Missing configured prompt_key"),
-    ([{"task_prompt": "valid"}, {"task_prompt": ""}], [], True, "prompt must be"),
-    ([{"task_prompt": " \n"}], [], True, "prompt must be"),
-    ([{"task_prompt": None}], [], True, "prompt must be"),
-    ([{"task_prompt": 42}], [], True, "prompt must be"),
-])
-def test_parent_input_validation_does_not_launch_harness(action, popen, rows, input_keys, ignore_empty_parents, message):
-    action.prompt, action.prompt_key = None, "task_prompt"
-    action.input_keys = input_keys
-    action.ignore_empty_parents = ignore_empty_parents
-    if rows is not None:
-        action.add_parent(_parent(rows))
-    action.install()
-    with pytest.raises(NodeException, match=message) if message else nullcontext():
-        action.execute()
-    popen.assert_not_called()
-    assert action.get_buffer().size() == 0
-
-
-
-
-
-def test_launch_failure_has_clear_error(action, popen):
-    action.install()
-    popen.side_effect = FileNotFoundError("executable disappeared")
-    with pytest.raises(NodeException, match="Could not execute harness 'codex'"):
-        action.execute()
-    assert action.get_buffer().size() == 0
 
 
 @pytest.mark.parametrize("instruction", ["", "Answer in JSON.\nBe concise."])

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pydag"
-version = "0.0.1"
+version = "1.0.0"
 description = "An IIoT framework for reading and writing from sources/sinks."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -15,7 +15,7 @@ authors = [
   { name = "2Obe", email = "twoobe.mail@gmail.com" }
 ]
 classifiers = [
-  "Development Status :: 2 - Experimental",
+  "Official Release",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3.11"
 ]
@@ -40,7 +40,7 @@ ui = [
 ]
 
 iiot = [
-   "opcua",
+    "opcua",
     "pyads",
     "sounddevice",
     "paho-mqtt",
@@ -59,13 +59,14 @@ docs = [
   "watchdog",
   "vobject",
   "psutil",
-  "docxtpl",
+  "docform",
   "bs4",
   "lxml",
 ]
 
 office = [
     "msal",
+    "resend",
 ]
 
 browser = [
@@ -98,10 +99,8 @@ ocr = [
   "pillow",
 ]
 
-sap = []
-
 sftp = [
-  "paramiko"
+  "paramiko",
 ]
 
 llm = [
