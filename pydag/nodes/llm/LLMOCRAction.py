@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 import os
 from loguru import logger
-from mistralai import Mistral
+from mistralai.client import Mistral
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage
 
