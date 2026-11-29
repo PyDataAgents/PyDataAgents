@@ -2,14 +2,13 @@ name: Run Unit Tests
 
 on:
   workflow_dispatch:
-    paths:
-      - "pydag/**"
-      - "tests/unit**"
-      - "pyproject.toml"   # include dependency changes
   pull_request:
+    branches:
+      - develop
+      - main
     paths:
       - "pydag/**"
-      - "tests/unit**"
+      - "tests/unit/**"
       - "pyproject.toml"
 
 jobs:
