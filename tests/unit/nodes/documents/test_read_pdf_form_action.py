@@ -45,7 +45,7 @@ def _assert_install_fails_with_node_exception(element, expected_cause_message: s
 
 
 def _test_pdf_file() -> str:
-    return os.path.join(os.path.dirname(__file__), "test_pdf_form", "test_5031.pdf")
+    return os.path.join(os.path.dirname(__file__), "fixtures", "form_5031.pdf")
 
 
 def _link_buffer(buffer):
@@ -82,7 +82,7 @@ def test_read_pdf_form_default_per_pdf_extracts_context_and_prompt():
     assert "llm_prompt" in data
 
     assert len(data["filepath"]) == 1
-    assert data["filepath"][0].endswith("test_5031.pdf")
+    assert data["filepath"][0] == _test_pdf_file()
     assert len(data["metadata"]) == 1
     assert int(data["metadata"][0]["pages"]) >= 1
     assert len(data["fields"]) == 1
@@ -174,7 +174,7 @@ def test_read_pdf_form_keeps_llm_prompt_column_when_disabled():
 
 
 def test_read_pdf_form_raises_for_missing_pdf():
-    missing_pdf = os.path.join(os.path.dirname(__file__), "test_pdf_form", "missing_file.pdf")
+    missing_pdf = os.path.join(os.path.dirname(__file__), "fixtures", "missing_file.pdf")
     path_buffer = ListBuffer(id="B_PDFREAD_MISSING")
     path_buffer.install()
     path_buffer.push(missing_pdf)
