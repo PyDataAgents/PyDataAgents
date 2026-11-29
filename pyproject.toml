@@ -98,10 +98,8 @@ ocr = [
   "pillow",
 ]
 
-sap = []
-
 sftp = [
-  "paramiko"
+  "paramiko",
 ]
 
 llm = [
