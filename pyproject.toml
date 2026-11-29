@@ -40,7 +40,7 @@ ui = [
 ]
 
 iiot = [
-   "opcua",
+    "opcua",
     "pyads",
     "sounddevice",
     "paho-mqtt",
