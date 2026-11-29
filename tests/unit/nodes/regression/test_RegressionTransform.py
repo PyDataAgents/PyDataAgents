@@ -48,7 +48,6 @@ def test_signal_buffer_data_length_cap():
             assert len(list(data.values())[0]) <= 100, f"Data length exceeded: {len(list(data.values())[0])}"
 
 
-
 def test_models_chronos_and_tirex_prediction_length():
     for name in ["CHRONOS", "Tirex"]:
         singal = Sine(f=1, a=1, p=0, n=0.1)
