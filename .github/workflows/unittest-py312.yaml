@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
-      - develop
       - main
     paths:
       - "pydag/**"
@@ -12,7 +11,6 @@ on:
       - "pyproject.toml"
   push:
     branches:
-      - develop
       - main
     paths:
       - "pydag/**"
