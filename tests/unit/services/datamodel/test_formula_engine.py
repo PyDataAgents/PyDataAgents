@@ -23,7 +23,7 @@ def test_engine_example1_fugenpressung():
         "p": SymbolInput(unit="MPa", value=90.0)
     }
     
-    fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung.yaml"
+    fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung_zylinderverbund.yaml"
     fs : FormulaSet = FormulaRegistry._load_yaml(fp)
     res : dict = FormulaEngine.solve(fs, inputs, {"U_i": "mm"})
     print(res)
@@ -46,7 +46,7 @@ def test_engine_example2_fugenpressung():
         "U_i": SymbolInput(unit="µm", value=75.0)
     }
     
-    fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung.yaml"
+    fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung_zylinderverbund.yaml"
     fs : FormulaSet = FormulaRegistry._load_yaml(fp)
     res : dict = FormulaEngine.solve(fs, inputs, {"U_w": "µm", "p": "MPa"})
     print(res)
@@ -71,7 +71,7 @@ def test_engine_example3_fugenpressung():
         "p": SymbolInput(unit="MPa", value=50.0)
     }
     
-    fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung.yaml"
+    fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung_zylinderverbund.yaml"
     fs : FormulaSet = FormulaRegistry._load_yaml(fp)
     res : dict = FormulaEngine.solve(fs, inputs, {"U_i": "µm", "Q_I": "dimensionless"})
     print(res)
@@ -87,6 +87,13 @@ def test_minus_set():
     print(C)
     assert C == set("C")
     
+def test_minus_set2():
+    A = set(["A", "B", "C"])
+    B = set(["A", "B"])
+    C = B - A
+    print(C)
+    assert len(C) == 0
+    
 def test_combine_set():
     A = set(["B", "A"])
     B = set(["A", "B", "C", "D"])
@@ -94,6 +101,13 @@ def test_combine_set():
     C = (A & B) | D
     print(C)
     assert C == set(["A", "B", "D"])
+    
+def test_combine_set2():
+    A = set(["B", "A"])
+    B = set(["A", "B", "C", "D"])
+    C = A & B
+    print(C)
+    assert C == set(["A", "B"])
     
 def test_df_filter():
     d = {"A": [1, 2, 3], "B": ["a", "b", "c"], "C": [1.1, 2.2, 3.3]}

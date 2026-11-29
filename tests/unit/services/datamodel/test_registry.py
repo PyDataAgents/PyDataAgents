@@ -10,12 +10,12 @@ def test_formula_set_load():
     print(fs)
 
 def test_formula_set_load2():
-    fp : str = os.path.dirname(__file__) + os.sep + "models" + os.sep + "metrisches_gewinde_geometrie.yaml"
+    fp : str = os.path.dirname(__file__) + os.sep + "metrisches_gewinde_geometrie.yaml"
     fs : FormulaSet = FormulaRegistry._load_yaml(fp)
     print(fs) 
 
 def test_formula_registry():
-    fr = FormulaRegistry()
+    fr = FormulaRegistry(model_sources=[os.path.dirname(__file__) + os.sep])
     
     print(len(fr.formula_sets()))
     assert len(fr.formula_sets()) > 0

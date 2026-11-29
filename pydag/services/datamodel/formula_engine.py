@@ -1,22 +1,21 @@
 from __future__ import annotations
 
 import re
-import threading
+from typing import Union
 import sympy as sp
 from sympy.physics import units as u
 from loguru import logger
 
-from .formula_models import Formula, FormulaSet, SymbolInput
+from pydag.services.datamodel.formula_models import Formula, FormulaSet, Lookup, SymbolInput
 
 """
-Einheiten-Handling für die Formula Engine.
+Unit handling for the Formula Engine.
 
-Nutzt sympy.physics.units als Basis (keine externe Abhängigkeit wie `pint`
-nötig). Präfixe (k, M, m, ...) werden bewusst als reine Zahlenfaktoren
-statt als sympy `Prefix`-Objekte hinterlegt, weil letztere sich in
-Kombination mit `convert_to` inkonsistent verhalten (Faktor wird teils
-doppelt angewendet). Mit reinen Zahlenfaktoren ist die Umrechnung robust
-und leicht nachvollziehbar.
+Uses sympy.physics.units as the base (no external dependency such as `pint`
+is required). Prefixes (k, M, m, ...) are deliberately stored as plain number
+factors instead of sympy `Prefix` objects, because they can behave inconsistently
+with `convert_to` (the factor is sometimes applied twice). Plain number factors
+make conversions robust and easy to understand.
 """
 
 
@@ -155,10 +154,10 @@ def value_to_si(value: float, unit_str: str) -> tuple[float, str]:
 
 def si_to_unit(si_value: float, si_unit_str: str, target_unit: str | None = None) -> tuple[float, str]:
     """
-    Wandelt einen Zahlenwert, der in der SI-kohärenten Einheit
-    `si_unit_str` (z.B. "Pa", "N*m", "m**4") vorliegt, in eine
-    menschenfreundliche Zieleinheit um. Ohne explizite Zieleinheit wird
-    PREFERRED_DISPLAY verwendet, sonst die SI-Einheit selbst.
+    Converts a numeric value given in the SI-coherent unit
+    `si_unit_str` (e.g. "Pa", "N*m", "m**4") to a
+    human-friendly target unit. If no explicit target unit is provided,
+    PREFERRED_DISPLAY is used; otherwise, the SI unit itself is used.
     """
     if target_unit is None:
         target_unit = PREFERRED_DISPLAY.get(si_unit_str, si_unit_str)
@@ -207,11 +206,25 @@ class FormulaEngine:
         inputs_used : set[str] = set()
         symbols_computable : set[str] = set()
         targets : set[str] = set(targets_units.keys())
+        lookups : dict[str, Lookup] = formula_set.lookups.copy()
+        
+        # resolve lookups into input_values if possible
+        lookup : Lookup
+        for k, lookup in lookups.items():
+            params : set = lookup.get_query_params()
+            if len(params - inputs_available) == 0:
+                qi : dict[str, Union[str,float]] = {}
+                for p in params:
+                    qi[p] = input_values[p].value
+                r = lookup.lookup(qi)
+                si = SymbolInput(r, formula_set.symbols[k].unit)
+                input_values[k] = si
+                inputs_available.add(k)
         
         n_c : int = len(symbols_computable)
         n_c_last : int = -1
         
-        while n_c > n_c_last:            
+        while n_c > n_c_last:
             indices_used : set[int] = set()
             for i, formula in equations_available.items():
                 formula_symbols : set[str] = formula.get_symbols()
@@ -265,6 +278,20 @@ class FormulaEngine:
                             else:
                                 target_value = float(formula_value)
                             target_values[symbol_name] = {"value": target_value, "unit": target_unit}
+                    # resolve lookups if required for targets
+                    target_lookups = targets & set(lookups.keys())
+                    if len(target_lookups) > 0:
+                        for tl in target_lookups:
+                            params : set = lookups[tl].get_query_params()
+                            if len(params - inputs_available - set(solution[0].keys())) == 0:
+                                qi : dict[str, Union[str,float]] = {}
+                                for p in params:
+                                    if p in input_values:
+                                        qi[p] = input_values[p].value
+                                    elif p in solution[0]:
+                                        qi[p] = solution[0][p]                                    
+                                r = lookup.lookup(qi)
+                                target_values[tl] = {"value": r, "unit": targets_units[tl]}
                     return target_values
                 else:
                     logger.error("System of equations could not be solved")
