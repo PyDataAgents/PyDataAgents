@@ -91,7 +91,7 @@ lookups:
         description_de: Diskrete Zuordnung aus TABLE_METRIC_SCREWS ohne Interpolation; unbekannte Durchmesser ergeben nan
         description_en: Discrete mapping from TABLE_METRIC_SCREWS without interpolation; unknown diameters return nan
         source: xlsx
-        endpoint: "[metrisches_gewinde_geometrie.xlsx]Tabelle1!TABLE_METRIC_SCREWS"
+        endpoint: "[./metrisches_gewinde_geometrie.xlsx]Tabelle1!TABLE_METRIC_SCREWS"
         target: "Pitch P [mm]"
         query: "'Major Diameter D [mm]'==@D"
         return_type: single
