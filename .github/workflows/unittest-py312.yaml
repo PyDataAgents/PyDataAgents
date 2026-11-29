@@ -1,4 +1,4 @@
-name: Run Unit Tests
+name: Run Unit Tests py312
 
 on:
   workflow_dispatch:
