@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pytest
 
@@ -114,7 +116,7 @@ def test_fft_transform_with_plotly_action():
     cda.install()
     cda.execute()
     
-    pa = PlotlifyAction(input_keys=["y", "y_fft", "y_fft_freq"], data=data, layout=layout)
+    pa = PlotlifyAction(input_keys=["y", "y_fft", "y_fft_freq"], data=data, layout=layout, plot_path=os.path.dirname(__file__) + os.sep + "test_plotly.html")
     pa.add_parent(cda)
     pa.install()
     
