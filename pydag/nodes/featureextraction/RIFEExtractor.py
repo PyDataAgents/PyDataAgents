@@ -2,11 +2,10 @@ from dataclasses import dataclass, field
 from typing import Dict, Tuple
 import numpy as np
 from scipy.stats import iqr
-from sktime.transformations.panel.summarize import RandomIntervalFeatureExtractor
 
 from ...agents.Agent import Agent
 from ..LearningNode import LearningNode
-from ...agents.AgentConfig import AgentConfig
+from ...agents.AgentKeywords import AgentKeywords
 
 
 @dataclass
@@ -50,6 +49,8 @@ class RIFEExtractor(LearningNode):
             self.sample_length = self.MIN_SERIES_LENGTH
         super().__post_init__()
         self.learning_required = False  # No learning step
+        from sktime.transformations.panel.summarize import RandomIntervalFeatureExtractor
+
         self._ri_fe = RandomIntervalFeatureExtractor(
             n_intervals=64,
             features=[np.median, np.std, iqr, np.min, np.max],
@@ -113,7 +114,7 @@ class RIFEExtractor(LearningNode):
             if len(data.keys()) == len(self.output_keys):
                 forecast[self.output_keys[i]] = feats.tolist()
             else:
-                forecast[self.__class__.__name__ + "-" + AgentConfig.FEATURE + "-" + f"{i}"] = feats.tolist()
+                forecast[self.__class__.__name__ + "-" + AgentKeywords.FEATURE + "-" + f"{i}"] = feats.tolist()
         return forecast, None
 
 __all__ = ["RIFEExtractor"]

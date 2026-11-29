@@ -24,7 +24,7 @@ class ExcelBufferService(Service):
         
     def _on_start(self):
         if self._agent is None:
-            raise ServiceException("No " + Agent.cname() + " was specified, make sure to install the " + self.cname() + " before starting!")
+            raise ServiceException("No " + Agent.__name__ + " was specified, make sure to install the " + self.cname() + " before starting!")
         if FileUtils.exists_file(self.excel_file):
             # Load the workbook
             wb = load_workbook(self.excel_file, data_only=True)
@@ -36,6 +36,8 @@ class ExcelBufferService(Service):
                     #print(type(table_range))
                     cells = ws[table_range]
                     dbuf = DictBuffer(id=table_name, capacity=len(cells))
+                    self._agent.add_buffer(dbuf)
+                    dbuf.install(self._agent)
                     r = 0
                     headers = []
                     for row in cells:
@@ -50,7 +52,6 @@ class ExcelBufferService(Service):
                                 h = h + 1
                             dbuf.push(d)
                         r = r + 1
-                    self._agent.add_buffer(dbuf)
                     self._named_tables.append(dbuf.id)
         else:
             raise ServiceException("the file " + self.excel_file + " could not be found")
@@ -69,3 +70,11 @@ class ExcelBufferService(Service):
             buf = self._agent.get_buffer(name)
             dfs[name] = pd.DataFrame(buf.data())
         return dfs
+    
+    def get_named_tables(self) -> list[str]:
+        """Returns the list of named tables found in the excel file
+
+        Returns:
+            list[str]: list of named tables
+        """
+        return self._named_tables

@@ -1,3 +1,4 @@
+import datetime
 import os
 from pathlib import Path
 import platform
@@ -76,6 +77,19 @@ class FileUtils:
         else:
             logger.error("File " + file_path + " does not exist")
             return False
+    
+    @staticmethod
+    def delete_dir(folder_path : str) -> bool:
+        if FileUtils.exists_folder(folder_path):
+            try:
+                shutil.rmtree(folder_path)
+                return True
+            except Exception as e:
+                logger.error(f"Error deleting directory {folder_path}: {e}")
+                return False
+        else:
+            logger.error("Folder " + folder_path + " does not exist")
+            return False
       
     @staticmethod  
     def list_files(folder : str, pattern : Union[str, list[str]] = None, extension : Union[str, list[str]] = None, newer_than_seconds : int = None, recursive : bool = False) -> list[str]:
@@ -113,7 +127,40 @@ class FileUtils:
             
         else:
             logger.error("Folder " + folder + " does not exist")
-            return None
+            return []
+    
+    @staticmethod
+    def list_folders(folder : str, pattern : Union[str, list[str]] = None, newer_than_seconds : int = None, recursive : bool = False) -> list[str]:
+        """ 
+        List folders in a directory with optional filtering by pattern and modification time.
+        """
+        if os.path.isdir(folder):
+            path = Path(folder)
+            iterator = path.rglob("*") if recursive else path.iterdir()
+            
+            cutoff = time.time() - newer_than_seconds if newer_than_seconds is not None else None
+            # Build initial folder list as strings for consistent downstream filtering
+            folders = [
+                str(f) for f in iterator
+                if f.is_dir() and (cutoff is None or f.stat().st_mtime > cutoff)
+            ]
+
+            # Normalize and apply pattern filters (supports str or list[str])
+            if pattern is not None:
+                patterns = pattern if isinstance(pattern, list) else [pattern]
+                folders = [
+                    f for f in folders
+                    if any(p in f for p in patterns)
+                ]
+
+            if len(folders) == 0:
+                return []
+            else:   
+                return folders
+            
+        else:
+            logger.error("Folder " + folder + " does not exist")
+            return []
         
     @staticmethod
     def get_folder_bytes(folder : str) -> float:
@@ -163,6 +210,12 @@ class FileUtils:
         recursively creates all missing parent directories of `dir`
         """
         os.makedirs(dir, exist_ok=True)
+    
+    @staticmethod
+    def copy_dir(source : str, target : str):
+        """ copies one directory into another, even if folders already (partially) exists
+        """
+        shutil.copytree(source, target, dirs_exist_ok=True)
         
     @staticmethod
     def parent_folder(file_path : str) -> str:
@@ -320,3 +373,89 @@ class FileUtils:
             bool: true/false
         """
         return shutil.which(program) is not None
+    
+    @staticmethod
+    def set_access_datetime(file_path : str, dt : datetime) -> bool:
+        """ sets the access date of a file to the specified timestamp
+
+        Args:
+            file_path (str): path to the file
+            dt (datetime): datetime object representing the desired access date
+    
+        Returns:
+            bool: true if successful, false otherwise
+        """
+        if FileUtils.exists_file(file_path):
+            try:
+                timestamp = dt.timestamp()
+                os.utime(file_path, (timestamp, os.path.getmtime(file_path)))
+                return True
+            except Exception as e:
+                logger.error(f"Error setting access date for {file_path}: {e}")
+                return False
+        else:
+            logger.error("File " + file_path + " does not exist")
+            return False
+    
+    @staticmethod    
+    def set_modified_datetime(file_path : str, dt : datetime) -> bool:
+        """ sets the modified date of a file to the specified timestamp
+
+        Args:
+            file_path (str): path to the file
+            dt (datetime): datetime object representing the desired modified date
+    
+        Returns:
+            bool: true if successful, false otherwise
+        """
+        if FileUtils.exists_file(file_path):
+            try:
+                timestamp = dt.timestamp()
+                os.utime(file_path, (os.path.getatime(file_path), timestamp))
+                return True
+            except Exception as e:
+                logger.error(f"Error setting modified date for {file_path}: {e}")
+                return False
+        else:
+            logger.error("File " + file_path + " does not exist")
+            return False#
+        
+    @staticmethod
+    def set_created_datetime(file_path : str, dt : datetime) -> bool:
+        """ sets the created date of a file to the specified timestamp
+
+        Args:
+            file_path (str): path to the file
+            dt (datetime): datetime object representing the desired created date
+    
+        Returns:
+            bool: true if successful, false otherwise
+        """
+        if FileUtils.exists_file(file_path):
+            try:
+                timestamp = dt.timestamp()
+                if platform.system() == 'Windows':
+                    import win32file
+                    import win32con
+
+                    handle = win32file.CreateFile(
+                        file_path,
+                        win32con.GENERIC_WRITE,
+                        0,
+                        None,
+                        win32con.OPEN_EXISTING,
+                        win32con.FILE_ATTRIBUTE_NORMAL,
+                        None
+                    )
+                    win32file.SetFileTime(handle, dt, None, None)
+                    handle.close()
+                else:
+                    logger.error("Setting created date is not supported on this OS.")
+                    return False
+                return True
+            except Exception as e:
+                logger.error(f"Error setting created date for {file_path}: {e}")
+                return False
+        else:
+            logger.error("File " + file_path + " does not exist")
+            return False

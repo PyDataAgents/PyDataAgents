@@ -1,8 +1,12 @@
 import os
 import time
+
+import pytest
 from pydag.agents.Agent import Agent
-from pydag.agents.AgentConfig import AgentConfig
-from pydag.agents.YAMLConfig import YAMLConfig
+from pydag.agents.AgentElementException import AgentElementException
+from pydag.agents.app.AgentApp import AgentApp
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.nodes.Node import Node
 from pydag.nodes.utils.JoinTransition import JoinTransition
 from pydag.services.statemachine.SFCService import SFCService
 from pydag.services.statemachine.StatemachineException import StatemachineException
@@ -13,42 +17,25 @@ from pydag.nodes.utils.TrueTransition import TrueTransition
 from pydag.nodes.utils.CountAction import CountAction
 from pydag.nodes.utils.CountTransition import CountTransition
 from pydag.nodes.utils.PrintAction import PrintAction
-from pydag.services.statemachine.SimpleActionService import SimpleActionService
+from pydag.services.statemachine.SimpleStatemachine import SimpleStatemachine
 from pydag.services.ThreadType import ThreadType
 
 
-def test_000():
-    
-    g = Agent()
-    
-    n1 = StartAction()
-    
-    sms = SFCService()
-        
-    sms.add_node(n1)
-    
-    print(sms.config_options() )
-    
-    g.add_service(sms)
-    
-    gc = AgentConfig(g)
-    
-    yc = YAMLConfig(os.path.dirname(__file__) + "\\agent_statemachine_config1.yaml")
-    
-    yc.save(gc)
+def test_000():   
+    ag = Agent()
+    aa = AgentApp(agent=ag)            
+    n1 = StartAction()   
+    sms = SFCService()        
+    sms.add_node(n1)    
+    print(sms.config_options())   
+    ag.add_service(sms)   
+    aa.save(os.path.dirname(__file__) + "\\agent_statemachine_config1.yaml")
     
     
-def test_001():
+def test_001():    
+    aa = AgentApp.load(os.path.dirname(__file__) + "\\agent_statemachine_config1.yaml")
+    print(aa.config_options())
     
-    yc = YAMLConfig(os.path.dirname(__file__) + "\\agent_statemachine_config1.yaml")
-    gc : AgentConfig = yc.load()
-    
-    g = gc.create()
-    
-    print(gc.to_dict())
-    
-    
-
 def test_010():
     
     n1 = StartAction()
@@ -166,12 +153,10 @@ def test_021():
     sm.add_node(n4)
     sm.add_node(n5)
     sm.add_node(n6)
-    sm.install()
-    try:    
+    with pytest.raises(AgentElementException, match="RecursionError"):   
+        sm.install()
         sm.start()
-    except StatemachineException as se:
-        print("RecursionError caught as expected: ", se)
-    
+        
 def test_030():
     n1 = StartAction()    
     n2 = PrintAction()
@@ -278,7 +263,7 @@ def test_050():
     sm.start()
 
 def test_060():
-    """Test that SimpleActionService executes each Action exactly once with ONLY_ONCE thread type."""
+    """Test that SimpleStatemachine executes each Action exactly once with ONLY_ONCE thread type."""
     # Arrange
     a1 = StartAction()
     a2 = CountAction()
@@ -286,7 +271,7 @@ def test_060():
     a1.add_child(a2)
     a2.add_child(a3)
 
-    service = SimpleActionService()
+    service = SimpleStatemachine()
     service.add_node(a1)
     service.add_node(a2)
     service.add_node(a3)
@@ -297,10 +282,30 @@ def test_060():
     # Act
     service.start()
     # Wait for thread to finish (ONLY_ONCE runs observer once and returns)
-    service._observer_thread._thread.join(timeout=2)
+    service._thread.join(timeout=2)
 
     # Assert
     # StartAction inherits Action but doesn't increment count; CountAction increments once
     assert a2.count == 1, f"Expected CountAction to execute once, executed {a2.count} times"
-    assert service._observer_thread.is_running() is False or service._observer_thread._thread.is_alive() is False
+    assert service._thread.is_alive() is False
     
+def test_add_node():
+    """Test that adding a node class is necessary for add_node"""
+    service = SimpleStatemachine()
+    buf = DictBuffer()
+    with pytest.raises(StatemachineException, match=f"Provided object is not of type {Node.__name__}"):
+        service.add_node(buf)
+        
+def test_statemachine_child_ids():
+    """Test that child IDs are correctly assigned and retrieved."""
+    service = SimpleStatemachine()
+    
+    a1 = StartAction(id="SA1", child_ids=["CA1"])
+    a2 = CountAction(id="CA1")
+    
+    service.add_node(a1)
+    service.add_node(a2)
+        
+    service.install()
+    assert len(a2.get_parents()) == 1
+    assert len(a1.get_children()) == 1

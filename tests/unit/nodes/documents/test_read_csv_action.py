@@ -7,9 +7,10 @@ def test_000():
     buf = DictBuffer()
     buf.id = "B1"
     buf.capacity = 10
+    buf.install()
     
     csv_action = ReadCsvAction()
-    csv_action.file_path = os.path.dirname(__file__) + os.sep + "test.csv"
+    csv_action.file_path = os.path.dirname(__file__) + os.sep + "sample-data.csv"
     csv_action.set_buffer(buf)
     csv_action.install()
     

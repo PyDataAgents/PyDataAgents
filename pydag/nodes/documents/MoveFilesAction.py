@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
 from loguru import logger
 
-from ...agents.AgentConfig import AgentConfig
 from ...agents.Agent import Agent
 from ...buffers.ListBuffer import ListBuffer
 from ..Action import Action
@@ -15,7 +14,7 @@ class MoveFilesAction(BufferNode, Action):
     <br>this `Action` either needs a parent `Node` with a `ListBuffer` with filepaths or a reference to a `Buffer` via `buffer_id` or its `buffer`variable
 
     Raises:
-        StatemachineException: if folder does not exist or wrong `Buffer` is provided
+        NodeException: if folder does not exist or wrong `Buffer` is provided
     """
     
     target_folder : str = field(default=None, metadata={"description": "target folder to move all the files to in Buffer"})
@@ -27,7 +26,7 @@ class MoveFilesAction(BufferNode, Action):
                 if buf:
                     self._buffer = buf
                 else:
-                    raise NodeException("no buffer_id='" + self.buffer_id + "' was found in " + Agent.cname())
+                    raise NodeException("no buffer_id='" + self.buffer_id + "' was found in " + Agent.__name__)
     
     def _on_execute(self):
         if FileUtils.exists_folder(self.target_folder):
@@ -42,9 +41,11 @@ class MoveFilesAction(BufferNode, Action):
                 if isinstance(self._buffer, ListBuffer):
                     data = self._buffer.data(n = 0, persistent = False)
                     if data is not None:
-                        for file in data[AgentConfig.VALUES]:
-                            logger.debug(f"Moving {file} to {self.target_folder}")
-                            FileUtils.move_file(file, self.target_folder)
+                        for files in data.values():
+                            for file in files:
+                                if FileUtils.exists_file(file):
+                                    logger.debug(f"Moving {file} to {self.target_folder}")
+                                    FileUtils.move_file(file, self.target_folder)
                 else:
                     raise NodeException("Only " +ListBuffer.cname()+ " is supported for this " + self.cname())                      
         else:

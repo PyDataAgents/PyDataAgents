@@ -2,7 +2,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
-from graphviz import Digraph
 from loguru import logger
 
 
@@ -10,7 +9,7 @@ from ...nodes.TriggerAction import TriggerAction
 from ...utils.FileUtils import FileUtils
 from ...services.ThreadType import ThreadType
 from ..ObserverService import ObserverService
-from ..ServiceException import ServiceException
+from .StatemachineException import StatemachineException
 from ...nodes.Node import Node
 
 if TYPE_CHECKING:
@@ -33,6 +32,9 @@ class StatemachineService(ObserverService):
         # then install nodes
         for node in self.nodes.values():
             node.install(agent)
+            if agent:            
+                if agent.load_on_install:
+                    node.load_on_install = True
         # check for triggered nodes and start their trigger logic (cannot be executed before all nodes are installed)
         for node in self.nodes.values():
             if isinstance(node, TriggerAction):
@@ -48,6 +50,8 @@ class StatemachineService(ObserverService):
         Raises:
             logger.warning: If a node with the same ID already exists.
         """
+        if not isinstance(node, Node):
+            raise StatemachineException(f"Provided object is not of type {Node.__name__}")
         if node.id in self.nodes:
             logger.warning(Node.cname() + " with id=" + node.id + " was already added and will not be added again")
         else:
@@ -69,12 +73,12 @@ class StatemachineService(ObserverService):
         This method should be called after all nodes have been added to the service.
         """
         for node in self.nodes.values():
-            if len(node.get_children()) == 0 and len(node.get_parents()) == 0:
-                for child_id in node.child_ids:
-                    if child_id in self.nodes:
+            for child_id in node.child_ids:
+                if child_id in self.nodes:
+                    if not node.has_child(child_id):
                         node.add_child(self.nodes[child_id])
-                    else:
-                        raise ServiceException(f"Child node with ID {child_id} not found for node {node.id}.")
+                else:
+                    raise StatemachineException(f"Child node with ID {child_id} not found in nodes.")
         
     def node_by_id(self, id : str) -> Node:
         """
@@ -100,6 +104,12 @@ class StatemachineService(ObserverService):
             icon_dir: Folder containing icon images named after node class
         """
         if FileUtils.check_path("dot"):
+            try:
+                from graphviz import Digraph
+            except ModuleNotFoundError:
+                logger.error("The Python package 'graphviz' is not installed. Node graph cannot be rendered.")
+                return
+
             icon_dir = Path(icon_dir)
             dot = Digraph(
                 name="ServiceGraph",
@@ -140,3 +150,10 @@ class StatemachineService(ObserverService):
             logger.debug(f"Node Graph written to {export_path}")
         else:
             logger.error("No Graphviz executable 'dot' was found on system PATH. Node graph cannot be rendered. Go to https://graphviz.org/download/")
+
+    def save(self, to_file : str):
+        """ saves the `StatemachineService` config to filesystem """
+        super().save(to_file)
+        # call nodes separately, so that they can individually overwrite save() and load() of `AgentElement`
+        for node in self.nodes.values():
+            node.save(to_file)

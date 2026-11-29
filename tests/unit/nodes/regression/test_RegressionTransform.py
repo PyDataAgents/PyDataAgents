@@ -48,7 +48,6 @@ def test_signal_buffer_data_length_cap():
             assert len(list(data.values())[0]) <= 100, f"Data length exceeded: {len(list(data.values())[0])}"
 
 
-
 def test_models_chronos_and_tirex_prediction_length():
     for name in ["CHRONOS", "Tirex"]:
         singal = Sine(f=1, a=1, p=0, n=0.1)
@@ -141,9 +140,9 @@ def test_regression_output_keys_mismatch_uses_default():
     # Expect default naming pattern when input keys count != output_keys length
     # Default: ClassName-<FEATURE>-<i>
     if len(data.keys()) == 2:
-        from pydag.agents.AgentConfig import AgentConfig
+        from pydag.agents.AgentKeywords import AgentKeywords
         expected = {
-            RegressionTransform.cname() + "-" + AgentConfig.FEATURE + "-" + "0",
-            RegressionTransform.cname() + "-" + AgentConfig.FEATURE + "-" + "1",
+            RegressionTransform.cname() + "-" + AgentKeywords.FEATURE + "-" + "0",
+            RegressionTransform.cname() + "-" + AgentKeywords.FEATURE + "-" + "1",
         }
         assert set(data.keys()) == expected

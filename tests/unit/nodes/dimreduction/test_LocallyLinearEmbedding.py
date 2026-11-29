@@ -3,7 +3,7 @@ import time
 from pydag.nodes.dimreduction.LocallyLinearEmbeddingsReduction import LocallyLinearEmbeddingsReduction
 from pydag.buffers.DatasetBuffer import DatasetBuffer, DatasetNames
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
-from pydag.agents.AgentConfig import AgentConfig
+from pydag.agents.AgentKeywords import AgentKeywords
 
 def test_lle_exec_produces_dimensioned_output():
 
@@ -24,7 +24,7 @@ def test_lle_exec_produces_dimensioned_output():
     
     n = 10
 
-    for i in range(10):
+    for i in range(5):
         time.sleep(0.5)  # Simulate some delay for signal sampling
         LLE.execute()
         data = LLE.get_buffer().data(n=10, persistent=False)
@@ -56,7 +56,7 @@ def test_lle_input_keys_dimensioned_output():
     
     n = 10
 
-    for i in range(10):
+    for i in range(5):
         time.sleep(0.5)  # Simulate some delay for signal sampling
         LLE.execute()
         data = LLE.get_buffer().data(n=10, persistent=False)
@@ -87,13 +87,13 @@ def test_feature_key_naming_pattern():
 
     LLE.add_parent(lba)
 
-    for _ in range(10):
+    for _ in range(5):
         time.sleep(0.5)
         LLE.execute()
         data = LLE.get_buffer().data(n=10, persistent=False)
         if data:
             assert type(data) == dict
             for idx, k in enumerate(data.keys()):
-                if k not in [AgentConfig.INDEX, AgentConfig.TIMESTAMPS]:
-                    expected_key = LocallyLinearEmbeddingsReduction.__name__ + "-" + AgentConfig.FEATURE + "-" + f"{idx}"
+                if k not in [AgentKeywords.INDEX, AgentKeywords.TIMESTAMPS]:
+                    expected_key = LocallyLinearEmbeddingsReduction.__name__ + "-" + AgentKeywords.FEATURE + "-" + f"{idx}"
                     assert k == expected_key

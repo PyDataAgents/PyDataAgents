@@ -2,9 +2,9 @@ from abc import abstractmethod
 from dataclasses import dataclass, field
 from typing import Tuple
 
-
-from ...agents.Agent import Agent
+from ...agents.Agent import Agent 
 from ...agents.AgentElement import AgentElement
+
 
 @dataclass
 class SampledSignal(AgentElement):
@@ -23,9 +23,6 @@ class SampledSignal(AgentElement):
         """
         self.sample_count = 0
     
-    def _on_uninstall(self, agent : Agent = None):
-        super()._on_uninstall(agent)
-
     @abstractmethod
     def sample(self) -> Tuple[float, float]:
         t = self.sample_count * 1.0 / self.sample_rate

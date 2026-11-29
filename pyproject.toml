@@ -1,27 +1,25 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=84"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pydag"
-version = "v0.0.1"
+version = "1.0.0"
 description = "An IIoT framework for reading and writing from sources/sinks."
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
-keywords = ["IIoT", "Industrial Datalogging", "software robots", "data agents"]
+license = { file = "LICENSE" }
+keywords = ["IIoT", "Industrial Datalogging", "software robots", "data agents", "automation workflows"]
 authors = [
   { name = "Jonas Hillenbrand", email = "hillenbrandjonas@hotmail.com" },
   { name = "2Obe", email = "twoobe.mail@gmail.com" }
 ]
 classifiers = [
-  "Development Status :: 2 - Experimental",
+  "Official Release",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3.11"
 ]
 dependencies = [
-    # base packages
-    "pytest",
     "matplotlib",
     "loguru",
     "PyYAML",
@@ -29,9 +27,19 @@ dependencies = [
     "pandas",
     "fastapi[standard]",
     "APScheduler",
-    "pychrono",
+    "pwdlib", 
+    "pwdlib[argon2]",
+    "quickjs-ng>=0.18.0.1",
+]
 
-    # IIoT
+[project.optional-dependencies]
+ui = [  
+    "graphviz", 
+    "nicegui",
+    "plotly"
+]
+
+iiot = [
     "opcua",
     "pyads",
     "sounddevice",
@@ -41,57 +49,84 @@ dependencies = [
     "python-snap7",
     "websocket-client",
     "pyserial",
+]
 
-    # database processing
-    "influxdb-client",
-    "pyodbc",
-    #"pyrfc",
+docs = [
+  "openpyxl",
+  "pypdf",
+  "PyMuPDF",
+  "unstructured[all-docs]",
+  "watchdog",
+  "vobject",
+  "psutil",
+  "docform",
+  "bs4",
+  "lxml",
+]
 
-    # document processing
-    "openpyxl",
-    "pypdf",
-    "unstructured[all-docs]",
-    "watchdog",
-    "cadquery",
-    "cq-editor",
-    "vobject",
-    "psutil",
-    "docxtpl",
-    "bs4",
-    "lxml",
-
-    # browser automation
-    "selenium",
-    
-    # office
+office = [
     "msal",
-        
-    # ocr
-    "pdf2image",
-    "pytesseract",
-    "pillow",
-    "mistralai",
-    
-    # data / signal processing    
-    "numba",
-    "torch",
-    "sktime",
-    "seaborn",
-    "tirex-ts @ git+https://github.com/NX-AI/tirex",
-    "chronos-forecasting",
-    "librosa",
-    "ross-rotordynamics",
+    "resend",
+]
 
-    # langchain / llm packages
-    "langchain-ollama",
-    "langchain-chroma",
-    "langchain-unstructured",
-    "langchain-tavily",
-    "langchain[huggingface,openai,all]",
-    "sentence-transformers",
+browser = [
+  "selenium",
+]
 
-    # optional core functionality
-    "graphviz"
+cad = [  
+  "cadquery",
+  "cq-editor",
+]
+
+db = [
+  "influxdb-client",
+  "pyodbc",
+]
+
+dsp = [    
+  "numba",
+  "torch",
+  "sktime",
+  "seaborn",
+  "tirex-ts @ git+https://github.com/NX-AI/tirex",
+  "chronos-forecasting",
+  "librosa",
+]
+
+ocr = [
+  "pdf2image",
+  "pytesseract",
+  "pillow",
+]
+
+sftp = [
+  "paramiko",
+]
+
+llm = [
+  "langchain-ollama",
+  "langchain-chroma",
+  "langchain_mistralai",
+  "langchain-unstructured",
+  "langchain-tavily",
+  "langchain[huggingface,openai,all]",
+  "sentence-transformers",
+  "langchain_text_splitters",
+  "langchain_community",
+  "langgraph>=1.0.10",
+  "hf_xet",
+  "mistralai",
+  "spacy",
+]
+
+sim = [
+  "ross-rotordynamics",
+  "EasyFEA",
+]
+
+test = [
+  "pytest",
+  "pytest-asyncio",
 ]
 
 [tool.setuptools]
@@ -99,8 +134,8 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["pydag*"]
-exclude = ["tests"]
+include = ["pydag", "pydag.*"]
+exclude = ["tests*"]
 
 [tool.setuptools.package-data]
 "pydag" = ["services/plot/*.html", "_docs/element_icons/**/*"]
@@ -109,3 +144,12 @@ exclude = ["tests"]
 Documentation = "https://github.com/PyDataAgents/PyDataAgents.git"
 Issues = "https://github.com/PyDataAgents/PyDataAgents.git"
 Source = "https://github.com/PyDataAgents/PyDataAgents.git"
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+filterwarnings = [
+    "ignore:Failed to initialize NumPy.*_ARRAY_API not found.*:UserWarning:transformers\\.cache_utils",
+    "ignore:datetime\\.datetime\\.utcfromtimestamp\\(\\) is deprecated and scheduled for removal.*:DeprecationWarning:reactivex\\.internal\\.constants",
+    "ignore:'pkgutil\\.find_loader' is deprecated and slated for removal in Python 3\\.14.*:DeprecationWarning:pytesseract\\.pytesseract",
+]

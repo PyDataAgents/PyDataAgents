@@ -17,6 +17,8 @@ def test_000():
 def test_001():
     config = configparser.ConfigParser()
     config.read("config.ini")
+    if not config.has_section("OPENAI") or not config.has_option("OPENAI", "OPENAI_API_KEY"):
+        pytest.skip("Skipping LLMSQLService test: missing OPENAI_API_KEY in [OPENAI] of config.ini")
     
     lss = LLMSQLService()
     lss.id = "S1"
@@ -32,6 +34,8 @@ def test_001():
 def test_002():
     config = configparser.ConfigParser()
     config.read("config.ini")
+    if not config.has_section("OPENAI") or not config.has_option("OPENAI", "OPENAI_API_KEY"):
+        pytest.skip("Skipping LLMSQLService test: missing OPENAI_API_KEY in [OPENAI] of config.ini")
     
     lss = LLMSQLService()
     lss.id = "S1"
@@ -46,6 +50,8 @@ def test_002():
 def test_010():    
     config = configparser.ConfigParser()
     config.read("config.ini")
+    if not config.has_section("OPENAI") or not config.has_option("OPENAI", "OPENAI_API_KEY"):
+        pytest.skip("Skipping LLMSQLService test: missing OPENAI_API_KEY in [OPENAI] of config.ini")
     
     lss = LLMSQLService()
     lss.id = "S1"
@@ -61,23 +67,4 @@ def test_010():
     ans = lss.chat("What is the most popular artist based on invoices of customers?")
     print(ans)
 
-@pytest.mark.skip(reason="Requires OLLAMA server running locally")      
-def test_011():    
-    #config = configparser.ConfigParser()
-    #config.read("config.ini")    
-    lss = LLMSQLService()
-    lss.id = "S1"
-    lss.endpoint = "http://localhost:11434"
-    lss.model = "sqlcoder:latest"
-    lss.model_provider = "OLLAMA"
-    lss.sql_connection = "sqlite:///" + os.path.dirname(__file__).replace("\\", "/") + "/Chinook.db"
-    
-    lss.install()
-    
-    lss.start()
-    
-    ans = lss.chat("What is the most popular artist based on invoices of customers?")
-    print(ans)
-    
-    lss.stop()
     

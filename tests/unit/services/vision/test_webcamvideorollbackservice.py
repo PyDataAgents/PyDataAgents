@@ -12,15 +12,16 @@ def test_000():
     
 def test_webcam_rollback_service():
     folder = os.path.dirname(__file__) + os.sep + "video"
-    vlen = 1 * 60
-    rb = 5
+    vlen = 1 * 3
+    rb = 3
     
     wvrs = WebcamVideoRollbackService(
         output_folder=folder,
         rollback_files=rb,
         video_length=vlen,
         codec="mp4v",
-        extension="mp4"
+        extension="mp4",
+        post_fix="test"
     )
     
     wvrs.install()

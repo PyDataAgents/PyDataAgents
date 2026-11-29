@@ -11,6 +11,7 @@ from ...nodes.Action import Action
 from ...nodes.BufferNode import BufferNode
 from ...nodes.ServiceNode import ServiceNode
 from ...services.llm.RAGService import RAGService
+from pydag.utils.JsonUtils import JsonUtils
 
 
 @dataclass
@@ -23,6 +24,24 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
     3. Chat-with-local-context: `RAGService` with `question` + `input_context`, `use_rag_context=False`.
     4. Full-mode-augment: `question` + `input_context` + retrieval enabled, no strict structure enforcement.
     5. Full-mode-template_fill: same as full augment plus strict structure validation.
+
+    `instruction_key` and `instruction_value` are used for prompt
+    instructions: the resolved value is passed to `RAGService.chat` as
+    `instruction` and rendered in the prompt's `Instruction:` section. Use
+    `input_context_keys` and `input_context_value` for runtime facts/data that
+    should be rendered in `Local Input Context:`.
+
+    Optional file context can be supplied via `context_files_key` or
+    `context_files_value`. V1 accepts external URLs, local file URLs, local
+    paths (absolute or relative to the current working directory), data URIs,
+    plain base64 strings, raw bytes, or lists of those values. File inputs are
+    supported only for OPENAI and AZURE model providers. OLLAMA file processing
+    is not implemented yet; supplying files with OLLAMA emits a warning and
+    continues text-only.
+
+    ``output_mode='json'`` extracts ``output_keys[1:]`` from a complete JSON
+    object and inserts the original question locally under ``output_keys[0]``.
+    Extra fields are ignored; invalid output raises NodeException before publication.
     """
 
     template: str = field(
@@ -39,49 +58,61 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
     question_key: str = field(
         default=None,
         metadata={
-            "description": "The final task/question the model must answer. This is what the generated answer should respond to. ",
+            "description": "Key from which to receive the data for the final task/question the model must answer. This is what the generated answer should respond to. ",
         },
     )
     question_value: str = field(
         default=None,
         metadata={
-            "description": "The final task/question the model must answer. This is what the generated answer should respond to.",
+            "description": "Fixed value for the final task/question the model must answer. This is what the generated answer should respond to.",
         },
     )
     instruction_key: str = field(
         default=None,
         metadata={
-            "description": "Rules on how to answer (format, style, constraints, priorities).",
+            "description": "Key from which to receive prompt instructions. The resolved value is passed to RAGService.chat as instruction and rendered under the prompt's Instruction section; use it for answer rules, format, style, constraints, and priorities.",
         },
     )
     instruction_value: str = field(
         default=None,
         metadata={
-            "description": "Rules on how to answer (format, style, constraints, priorities).",
+            "description": "Fixed prompt instructions for all rows. The value is passed to RAGService.chat as instruction and rendered under the prompt's Instruction section; use it for answer rules, format, style, constraints, and priorities.",
         },
     )
     retrieval_query_key: str = field(
         default=None,
         metadata={
-            "description": "The query used only for document retrieval from the vector store. ",
+            "description": "Key from which to receive the The query used only for document retrieval from the vector store. ",
         },
     )
     retrieval_query_value: str = field(
         default=None,
         metadata={
-            "description": "The query used only for document retrieval from the vector store. ",
+            "description": "Fixed value for the query used only for document retrieval from the vector store. ",
         },
     )
     input_context_keys: list[str] = field(
         default_factory=list,
         metadata={
-            "description": "Additional runtime context passed directly from parent buffers (not retrieved from vector DB).",
+            "description": "Key from which to receive the Additional runtime context passed directly from parent buffers (not retrieved from vector DB).",
         },
     )
     input_context_value: str | dict | list | None = field(
         default=None,
         metadata={
-            "description": "Additional runtime context passed directly from parent buffers (not retrieved from vector DB). if input_context_keys is not configured, this value is used as the input context for all rows.",
+            "description": "Fixed value for the Additional runtime context passed directly from parent buffers (not retrieved from vector DB). if input_context_keys is not configured, this value is used as the input context for all rows.",
+        },
+    )
+    context_files_key: str = field(
+        default=None,
+        metadata={
+            "description": "Key from which to receive optional file context. V1 accepts str, bytes, or list[str | bytes].",
+        },
+    )
+    context_files_value: str | bytes | list[str | bytes] | None = field(
+        default=None,
+        metadata={
+            "description": "Fixed optional file context for all rows. V1 accepts external URLs, file URLs, local paths absolute or relative to the current working directory, data URIs, plain base64 strings, raw bytes, or lists of those values.",
         },
     )
 
@@ -93,28 +124,46 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
         default=False,
         metadata={"description": "Set to False to disable vector retrieval for this action."},
     )
+    use_internet_access: bool = field(default=False, metadata={"description": "Whether to access the internet to answer a question."})
     pass_through_keys: list[str] = field(
         default_factory=list,
         metadata={"description": "Row keys that should be copied unchanged to the output row."},
     )
-    output_keys: list[str] = field(default_factory=lambda: ["question", "answer"])
+    output_keys: list[str] = field(default_factory=lambda: ["question", "answer"], metadata={"description": "First key names the original question; text mode uses the second for the complete answer, json mode extracts all remaining keys as answer fields"})
+    output_mode: str = field(default="text", metadata={"description": "text stores the complete answer; json extracts required answer fields without changing the prompt; incompatible with template_fill"})
 
     def _on_install(self, agent: Agent = None):
+        if self.output_mode not in ("text", "json"):
+            raise NodeException("output_mode must be either 'text' or 'json'")
         BufferNode._on_install(self, agent)
         ServiceNode._on_install(self, agent)
+        BufferNode._validate_keys(self.input_context_keys)
+        BufferNode._validate_keys(self.pass_through_keys)
         if not isinstance(self._service, RAGService):
             raise NodeException("referenced service is not an instance of " + RAGService.cname())
-        if len(self.output_keys) < 2:
+        if not isinstance(self.output_keys, list) or len(self.output_keys) < 2:
             raise NodeException(self.cname() + " requires at least 2 output_keys")
         if self.input_context_mode not in {"augment", "template_fill"}:
             raise NodeException("input_context_mode must be either 'augment' or 'template_fill'")
+        if self.output_mode == "json":
+            if self.input_context_mode == "template_fill":
+                raise NodeException("JSON output mode cannot be combined with template_fill")
+            if not isinstance(self.pass_through_keys, list):
+                raise NodeException("JSON pass_through_keys must be a list of strings")
+            keys = self.output_keys + self.pass_through_keys
+            BufferNode._validate_keys(keys)
+            if not isinstance(keys[0], str):
+                raise NodeException("JSON output_keys must contain strings")
+            buffer = self.get_buffer()
+            if {"stderr", "exit_code", getattr(buffer, "timestamps_key", "timestamps"), getattr(buffer, "index_key", "index")}.intersection(keys):
+                raise NodeException("JSON output keys must not use reserved diagnostic or buffer metadata names")
 
     def _on_execute(self):
         self._validate_key_value_conflicts()
         if self._uses_legacy_template_question():
             self._validate_template_alignment()
 
-        data = self.get_parent_data()
+        data = data = self.get_parent_data() if len(self._parents) > 0 else {}
         rows = DataUtils.dict_to_list(data) if data else []
         if rows is None:
             rows = []
@@ -127,14 +176,12 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
             else:
                 return
 
-        question_output_key = self.output_keys[0]
-        answer_output_key = self.output_keys[1]
-
         for row in rows:
             question = self._resolve_question(row)
             instruction = self._resolve_instruction(row)
             input_context = self._resolve_input_context(row)
             retrieval_query = self._resolve_retrieval_query(row, question)
+            context_files = self._resolve_context_files(row)
 
             answer = self._service.chat(
                 question=question,
@@ -142,19 +189,24 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
                 input_context=input_context,
                 retrieval_query=retrieval_query,
                 use_rag_context=self.use_rag_context,
+                use_internet_context=self.use_internet_access,
+                context_files=context_files,
             )
-            normalized_answer = self._normalize_answer_for_mode(answer, input_context)
-
-            result = {
-                question_output_key: question,
-                answer_output_key: normalized_answer,
-            }
+            result = {self.output_keys[0]: question}
+            if self.output_mode == "json":
+                try:
+                    result.update(JsonUtils.extract_fields(answer, self.output_keys[1:]))
+                except ValueError as exc:
+                    raise NodeException(str(exc)) from exc
+            else:
+                result[self.output_keys[1]] = self._normalize_answer_for_mode(answer, input_context)
             for key in self.pass_through_keys:
                 if key not in row:
                     raise NodeException("missing configured pass_through key '" + key + "' in row data")
                 result[key] = row[key]
 
-            self.add_data(result)
+            # One-element columns keep JSON and pass-through arrays in one row.
+            self.add_data({key: [value] for key, value in result.items()} if self.output_mode == "json" else result)
 
     def _validate_key_value_conflicts(self):
         pairs = [
@@ -162,6 +214,7 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
             ("instruction", self.instruction_key, self.instruction_value),
             ("retrieval_query", self.retrieval_query_key, self.retrieval_query_value),
             ("input_context", None if len(self.input_context_keys) == 0 else "<keys>", self.input_context_value),
+            ("context_files", self.context_files_key, self.context_files_value),
         ]
         for name, key, value in pairs:
             if key is not None and value is not None:
@@ -175,6 +228,7 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
                 self.instruction_value,
                 self.retrieval_query_value,
                 self.input_context_value,
+                self.context_files_value,
             ]
         )
 
@@ -184,6 +238,7 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
                 self.question_key is not None,
                 self.instruction_key is not None,
                 self.retrieval_query_key is not None,
+                self.context_files_key is not None,
                 len(self.input_context_keys) > 0,
                 len(self.pass_through_keys) > 0,
                 self._uses_legacy_template_question(),
@@ -204,10 +259,32 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
 
     def _resolve_key_or_value(self, row: dict, key: str | None, value: Any, name: str) -> Any:
         if key is not None:
-            if key not in row:
-                raise NodeException("missing configured key '" + key + "' for " + name)
-            return row[key]
+            if key in row:
+                return row[key]
+            return self._resolve_nested_key(row, key, name)
         return value
+
+    def _resolve_nested_key(self, row: dict, key: str, name: str) -> Any:
+        current: Any = row
+        for part in key.split("."):
+            if isinstance(current, dict):
+                if part not in current:
+                    raise NodeException("missing configured key '" + key + "' for " + name)
+                current = current[part]
+                continue
+
+            if isinstance(current, (list, tuple)):
+                try:
+                    idx = int(part)
+                except Exception as exc:
+                    raise NodeException("missing configured key '" + key + "' for " + name) from exc
+                if idx < 0 or idx >= len(current):
+                    raise NodeException("missing configured key '" + key + "' for " + name)
+                current = current[idx]
+                continue
+
+            raise NodeException("missing configured key '" + key + "' for " + name)
+        return current
 
     def _resolve_question(self, row: dict) -> str:
         resolved = self._resolve_key_or_value(row, self.question_key, self.question_value, "question")
@@ -242,6 +319,9 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
                 raise NodeException("missing configured key(s) for input_context: " + ", ".join(missing_keys))
             return {key: row[key] for key in self.input_context_keys}
         return self.input_context_value
+
+    def _resolve_context_files(self, row: dict) -> str | bytes | list[str | bytes] | None:
+        return self._resolve_key_or_value(row, self.context_files_key, self.context_files_value, "context_files")
 
     def _to_prompt_text(self, value: Any) -> str:
         if value is None:

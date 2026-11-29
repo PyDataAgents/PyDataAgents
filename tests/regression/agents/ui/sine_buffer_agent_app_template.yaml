@@ -1,0 +1,14 @@
+port: 8081
+with_api: true
+with_ui: false
+agent:
+  id: A1
+  description: Test AgentApp Template that hosts a SignalBuffer with Sine Data
+  buffer_store:
+    B1:
+      id: B1
+      type: pydag.buffers.SignalBuffer
+      sampling_period: 100
+      capacity: 100
+      signal:
+        type: pydag.buffers.signals.Sine

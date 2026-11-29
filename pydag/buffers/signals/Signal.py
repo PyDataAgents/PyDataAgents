@@ -1,7 +1,6 @@
 from abc import abstractmethod
 from typing import Tuple
-from dataclasses import dataclass, field
-
+from dataclasses import dataclass
 
 from ...agents.Agent import Agent
 from ...agents.AgentElement import AgentElement
@@ -15,20 +14,18 @@ class Signal(AgentElement):
 
     def __post_init__(self):
         super().__post_init__()
-        self.start_time = TimeUtils.utc_ms()
-        self.elapsed_time = 0.0
+        self.start_time : float = 0.0
+        self.elapsed_time : float = 0.0
     
     def _on_install(self, agent : Agent = None):
-        """
-        Resets the signal's start time and elapsed time.
-        """
         self.start_time = TimeUtils.utc_ms()
         self.elapsed_time = 0.0
-    
+        
     def _on_uninstall(self, agent : Agent = None):
-        super()._on_uninstall(agent)
+        self.start_time = 0.0
+        self.elapsed_time = 0.0
                    
-    def set(self, t : int):
+    def set(self, t : float):
         """
         Sets the start time of the signal to a specific timestamp.
         :param t: The timestamp in milliseconds.
@@ -37,7 +34,7 @@ class Signal(AgentElement):
         self.elapsed_time = 0.0
     
     @abstractmethod
-    def value(self, t : int = None) -> Tuple[int, float]:
+    def value(self, t : float = None) -> Tuple[int, float]:
         """
         Returns the current value of the signal for the specified timestamp [ms]
         This method should be implemented by each subclasses.

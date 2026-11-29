@@ -9,12 +9,15 @@ __pycache__
 
 *.spec
 
-
+.env
 *.ini
 
 *.egg-info
 
 *.code-workspace
+
+# exclude nicegui temp folder
+/.nicegui
 
 # exclude llm models
 /resources
@@ -25,32 +28,30 @@ __pycache__
 /tests/**/test_*.html
 
 # test docx files
-/tests/**/*.docx
+/tests/**/*test*.docx
 
 # test images
-/tests/**/image_*.jpg
-/tests/**/image_*.png
-/tests/**/image_*.jpeg
-/tests/**/test_*.jpg
-/tests/**/test_*.jpeg
-/tests/**/test_*.png
+/tests/**/*test_*.jpg
+/tests/**/*test_*.jpeg
+/tests/**/*test_*.png
 
 # test *.zip files
 /tests/**/*.zip
 
 # test video files
-/tests/**/*.mp4
-/tests/**/*.avi
+/tests/**/*test*.mp4
+/tests/**/*test*.avi
 
 # test ical files
-/tests/**/test*.ics
+/tests/**/*test*.ics
+/tests/**/*test*.ical
 
 # test sqlite files
-/tests/**/test*.sqlite
+/tests/**/*test*.sqlite
 
 
 # ignore csv test files
-/tests/**/*test.csv
+/tests/**/*test*.csv
 
 
 # ignore txt test files
@@ -59,5 +60,29 @@ __pycache__
 
 
 # ignore PDF test files
-/tests/**/test_*.pdf
-/tests/**/Test_*.pdf
+/tests/**/*test_*.pdf
+/tests/**/*Test_*.pdf
+
+# ignore test step files
+/tests/**/*test*.stp
+/tests/**/*test_*.step
+
+# ignore test yaml files
+/tests/**/*test*.yaml
+/tests/**/*test*.yml
+
+# ignore test json files
+/tests/**/*test*.json
+
+# ignore test log files
+*test*.log
+
+# ignore test yaml files
+/tests/**/*test*.yaml
+/tests/**/*test*.yml
+
+# ignore extra tests folders
+/tests/**/test_*/
+
+# .save folder for agent persistence
+.save/

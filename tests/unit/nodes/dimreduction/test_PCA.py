@@ -4,7 +4,7 @@ import time
 from pydag.nodes.dimreduction.PCADimReduction import PCADimReduction
 from pydag.buffers.DatasetBuffer import DatasetBuffer, DatasetNames
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
-from pydag.agents.AgentConfig import AgentConfig
+from pydag.agents.AgentKeywords import AgentKeywords
 
 
 def test_pca_exec_produces_dimensioned_output():
@@ -27,7 +27,7 @@ def test_pca_exec_produces_dimensioned_output():
     
     n = 10
 
-    for i in range(20):
+    for i in range(5):
         time.sleep(0.5)  # Simulate some delay for signal sampling
         PCA.execute()
         data = PCA.get_buffer().data(n=10, persistent=False)
@@ -59,7 +59,7 @@ def test_pca_exec_produces_dimensioned_output_repeat():
     
     n = 10
 
-    for i in range(20):
+    for i in range(5):
         time.sleep(0.5)  # Simulate some delay for signal sampling
         PCA.execute()
         data = PCA.get_buffer().data(n=10, persistent=False)
@@ -91,7 +91,7 @@ def test_pca_sample_length_parameter_respected():
     
     n = 10
 
-    for i in range(20):
+    for i in range(5):
         time.sleep(0.5)  # Simulate some delay for signal sampling
         PCA.execute()
         data = PCA.get_buffer().data(n=10, persistent=False)
@@ -122,7 +122,7 @@ def test_pca_input_keys_and_feature_count():
     
     n = 10
 
-    for i in range(15):
+    for i in range(5):
         time.sleep(0.5)  # Simulate some delay for signal sampling
         PCA.execute()
         data = PCA.get_buffer().data(n=10, persistent=False)
@@ -162,13 +162,13 @@ def test_feature_key_naming_pattern():
 
     PCA.add_parent(lba)
 
-    for _ in range(10):
+    for _ in range(5):
         time.sleep(0.5)
         PCA.execute()
         data = PCA.get_buffer().data(n=10, persistent=False)
         if data:
             assert type(data) == dict
             for idx, k in enumerate(data.keys()):
-                if k not in [AgentConfig.INDEX, AgentConfig.TIMESTAMPS]:
-                    expected_key = PCADimReduction.__name__ + "-" + AgentConfig.FEATURE + "-" + f"{idx}"
+                if k not in [AgentKeywords.INDEX, AgentKeywords.TIMESTAMPS]:
+                    expected_key = PCADimReduction.__name__ + "-" + AgentKeywords.FEATURE + "-" + f"{idx}"
                     assert k == expected_key

@@ -1,12 +1,11 @@
 from dataclasses import dataclass, field
 from typing import Dict, Tuple
-from chronos import ChronosPipeline, ChronosBoltPipeline
 import torch
 import os
 
 from ...agents.Agent import Agent
 from ..LearningNode import LearningNode
-from ...agents.AgentConfig import AgentConfig
+from ...agents.AgentKeywords import AgentKeywords
 
 
 
@@ -31,13 +30,15 @@ class ChronosExtractor(LearningNode):
 
     
     def _on_install(self, agent : Agent = None):
-        super()._on_install(agent)    
+        super()._on_install(agent)
+        from chronos import ChronosBoltPipeline, ChronosPipeline
+
         if "bolt" in self.model_name:
-            self._models : ChronosBoltPipeline = ChronosBoltPipeline.from_pretrained(self.model_name,
+            self._models = ChronosBoltPipeline.from_pretrained(self.model_name,
                                                                        device_map="cuda" if torch.cuda.is_available() else "cpu",
                                                                        torch_dtype=torch.bfloat16)
         else:
-            self._models : ChronosPipeline = ChronosPipeline.from_pretrained(self.model_name,
+            self._models = ChronosPipeline.from_pretrained(self.model_name,
                                                                        device_map="cuda" if torch.cuda.is_available() else "cpu",
                                                                        torch_dtype=torch.bfloat16)
 
@@ -54,7 +55,7 @@ class ChronosExtractor(LearningNode):
             if len(data.keys()) == len(self.output_keys):
                 forecast[self.output_keys[i]] = embeddings.tolist()  #convert to list
             else:
-                forecast[self.__class__.__name__ + "-" + AgentConfig.FEATURE + "-" + f"{i}"] = embeddings.tolist()  #convert to list
+                forecast[self.__class__.__name__ + "-" + AgentKeywords.FEATURE + "-" + f"{i}"] = embeddings.tolist()  #convert to list
         
         return forecast, None
     

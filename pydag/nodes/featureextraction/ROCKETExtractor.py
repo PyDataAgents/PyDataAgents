@@ -1,6 +1,5 @@
 from dataclasses import dataclass, field
 from typing import Dict, Tuple
-from sktime.transformations.panel.rocket import Rocket
 import numpy as np
 
 from pydag.nodes.NodeException import NodeException
@@ -8,7 +7,7 @@ from pydag.nodes.NodeException import NodeException
 from ...agents.Agent import Agent
 from ...utils.DataUtils import DataUtils
 from ..LearningNode import LearningNode
-from ...agents.AgentConfig import AgentConfig
+from ...agents.AgentKeywords import AgentKeywords
 
 
 @dataclass
@@ -30,6 +29,8 @@ class ROCKETExtractor(LearningNode):
                 
     def _on_install(self, agent : Agent = None):
         super()._on_install(agent)
+        from sktime.transformations.panel.rocket import Rocket
+
         self._models = Rocket(num_kernels = self.num_of_kernels, n_jobs=-1, normalise=False, random_state=42) # We normalize the data in the LearningNode if required.
         
     
@@ -59,7 +60,7 @@ class ROCKETExtractor(LearningNode):
             if len(data.keys()) == len(self.output_keys):
                 forecast[self.output_keys[i]] = transformed_data.tolist()  #convert to list
             else:
-                forecast[self.__class__.__name__ + "-" + AgentConfig.FEATURE + "-" + f"{i}"] = transformed_data.tolist()  #convert to list
+                forecast[self.__class__.__name__ + "-" + AgentKeywords.FEATURE + "-" + f"{i}"] = transformed_data.tolist()  #convert to list
         
         return forecast, None
 

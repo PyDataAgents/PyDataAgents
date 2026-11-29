@@ -1,14 +1,18 @@
 import configparser
 import os
+import pytest
 
 from pydag.agents.Agent import Agent
-from pydag.services.llm.LLMRestService import LLMRestService
+from pydag.agents.app.AgentApp import AgentApp
+from pydag.services.llm.LLMRestAPI import LLMRestAPI
 from pydag.services.llm.LLMSQLService import LLMSQLService
 
 
 def test_000():
     config = configparser.ConfigParser()
     config.read("config.ini")
+    if not config.has_section("OPENAI") or not config.has_option("OPENAI", "OPENAI_API_KEY"):
+        pytest.skip("Skipping LLMSQLService agent regression test: missing OPENAI_API_KEY in [OPENAI] of config.ini")
     
     ag = Agent()
     
@@ -20,9 +24,9 @@ def test_000():
     lss.sql_connection = "sqlite:///" + os.path.dirname(__file__).replace("\\", "/") + "/Chinook.db"
     
     ag.add_service(lss)
-    
-    lrs = LLMRestService(id="S2", port=10004)
-    
-    ag.add_service(lrs)
-    
-    ag.release()
+
+    app = AgentApp(with_api=True, port=10004)
+    app.set_agent(ag)
+    app.add_api(LLMRestAPI.get_api_router(ag))
+    app.create()
+    app.run()

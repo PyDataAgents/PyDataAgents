@@ -8,7 +8,7 @@ from langchain_unstructured import UnstructuredLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sentence_transformers import SentenceTransformer
 from langchain_community.vectorstores.utils import filter_complex_metadata
-from ...agents.AgentConfig import AgentConfig
+from ...agents.AgentKeywords import AgentKeywords
 from ..Service import Service
 from ..ServiceException import ServiceException
 
@@ -18,8 +18,8 @@ class FileEmbeddingService(Service):
     """
     
     # Constants
-    MODEL_RESOURCE_FOLDER = Path(AgentConfig.MODEL_RESOURCE_FOLDER)
-    EMBEDDINGS_RESOURCE_FOLDER = Path(AgentConfig.EMBEDDINGS_RESOURCE_FOLDER)
+    MODEL_RESOURCE_FOLDER = Path(AgentKeywords.MODEL_RESOURCE_FOLDER)
+    EMBEDDINGS_RESOURCE_FOLDER = Path(AgentKeywords.EMBEDDINGS_RESOURCE_FOLDER)
     
     docs_folder : list[str] | str = field(default=None, metadata={"description": "Folder links to load documents from into embedded store on startup"})
     embedding_model_name : str = field(default="all-MiniLM-L6-v2", metadata={"description": "name of the embedding model to use for embedding store. Currently, only sentence transformer models are supported, e.g. all-MiniLM-L6-v2. See "})
@@ -61,7 +61,13 @@ class FileEmbeddingService(Service):
             model = SentenceTransformer(self.embedding_model_name)
             model.save(str(FileEmbeddingService.MODEL_RESOURCE_FOLDER / self.embedding_model_name))
             logger.debug("downloaded embedding model " + self.embedding_model_name + " to " + str(FileEmbeddingService.MODEL_RESOURCE_FOLDER / self.embedding_model_name))
-        self._embedding_model = HuggingFaceEmbeddings(model_name=os.path.join(str(FileEmbeddingService.MODEL_RESOURCE_FOLDER), self.embedding_model_name))
+        # Return tensors directly to avoid NumPy conversion issues and keep
+        # compatibility with sentence-transformers versions that return lists
+        # when only convert_to_numpy=False is set.
+        self._embedding_model = HuggingFaceEmbeddings(
+            model_name=os.path.join(str(FileEmbeddingService.MODEL_RESOURCE_FOLDER), self.embedding_model_name),
+            encode_kwargs={"convert_to_tensor": True},
+        )
         if self.store_name is None:
             self._embedding_store = Chroma(embedding_function=self._embedding_model)                       
         else:

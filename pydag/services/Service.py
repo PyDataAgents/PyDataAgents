@@ -2,8 +2,10 @@ from __future__ import annotations
 from abc import abstractmethod
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Union
+from loguru import logger
 
 
+from .ServiceException import ServiceException
 from ..agents.AgentStates import AgentElementState, ServiceState
 from ..agents.AgentElement import AgentElement
 
@@ -24,8 +26,7 @@ class Service(AgentElement):
         self._state : Union[ServiceState, AgentElementState] = AgentElementState.UNINSTALLED
     
     def _on_install(self, agent : "Agent" = None):
-        self._agent = agent
-        
+        self._agent = agent        
     
     def _on_uninstall(self, agent : "Agent" = None):
         self._agent : None
@@ -34,9 +35,17 @@ class Service(AgentElement):
         """Start the service and mark it as running.
 
         Implementations should perform any startup tasks required by the service.
+        
+        Raises:
+            ServiceException: if this `Service` cannot be started
         """
-        self._state = ServiceState.RUNNING
-        self._on_start()
+        try:
+            self._check_state(ServiceState.RUNNING)
+            self._state = ServiceState.RUNNING        
+            self._on_start()
+        except ServiceException as e:
+            self._state = AgentElementState.ERROR
+            raise ServiceException(f"Could not start {self.__class__.__name__}") from e
     
     @abstractmethod
     def _on_start(self):
@@ -44,6 +53,9 @@ class Service(AgentElement):
         Implementations should perform any additional startup tasks required by the
         service.
         this method must be implemented with non-blocking behavior
+        
+        Raises:
+            ServiceException: if this `Service` cannot be started
         """      
     
     def stop(self):
@@ -53,8 +65,9 @@ class Service(AgentElement):
         service. Subclasses shall call `super().stop()` to ensure the internal
         `_is_running` flag is cleared (set to False) once the service has stopped.
         """
+        self._check_state(ServiceState.INSTALLED)
         self._on_stop()
-        self._state = ServiceState.STOPPED
+        self._state = ServiceState.INSTALLED
         
     
     @abstractmethod
@@ -63,4 +76,29 @@ class Service(AgentElement):
         Implementations should perform any additional shutdown tasks required by the
         service.
         """
-    
+        
+    def _check_state(self, next_state : AgentElementState):
+        match(next_state):
+            case AgentElementState.UNINSTALLED:
+                if self._state == ServiceState.RUNNING:
+                    raise ServiceException(f"{Service.__name__} {self.id} cannot be running when uninstalling!")
+                
+            case AgentElementState.INSTALLED:
+                # any prior state is allowed
+                return
+                
+            case AgentElementState.ERROR:
+                # any prior state is allowed
+                return
+            
+            case ServiceState.RUNNING:
+                if self._state != ServiceState.INSTALLED:
+                    raise ServiceException(f"{Service.__name__} {self.id} must be installed before starting!")
+                
+    def get_agent(self) -> Agent:
+        """ returns the `Agent`
+
+        Returns:
+            Agent: the application's `Agent`
+        """
+        return self._agent 

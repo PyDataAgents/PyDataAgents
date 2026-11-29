@@ -5,6 +5,10 @@ import time
 class TimeUtils:
     
     @staticmethod
+    def dt_now() -> datetime:
+        return datetime.now()
+    
+    @staticmethod
     def utc_ms():
         t = time.time()
         ts = round(t * 1000, 0)
@@ -71,6 +75,34 @@ class TimeUtils:
         """
         s = dt.strftime(dformat)
         return s
+    
+    @staticmethod
+    def datetime_to_utc(dt : datetime) -> float:
+        """ converts a datetime object to utc timestamp in ms
+
+        Args:
+            dt (datetime): datetime object
+
+        Returns:
+            float: tc timestamp in milliseconds
+        """
+        return dt.timestamp() * 1000.0
+    
+    @staticmethod
+    def str_to_utc(date_str : str, dformat : str = "%Y-%m-%d %H:%M:%S %Z") -> float:
+        """
+        Converts a datetime string to a UTC timestamp in milliseconds.
+        
+        Args:
+            date_str (str): The datetime string to convert.
+            dformat (str, optional): The format of the datetime string. Defaults to "%Y-%m-%d %H:%M:%S %Z".
+        
+        Returns:
+            float: The UTC timestamp in milliseconds.
+        """    
+        dt = datetime.strptime(date_str, dformat)
+        dt = dt.replace(tzinfo=timezone.utc)
+        return dt.timestamp() * 1000.0
     
     @staticmethod
     def str_to_datetime(date_str : str, dformat : str = "%Y-%m-%d %H:%M:%S") -> datetime:

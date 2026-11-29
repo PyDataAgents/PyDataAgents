@@ -1,19 +1,31 @@
-id: Agent [52948d32-e5de-424c-ae43-a91c0c72f206]
-description: null
-buffer_store: {}
-adapter_store: {}
-service_store:
-  SFCService [ba6a7a25-74fe-4918-bae6-f4c0fa7c0c99]:
-    type: pydag.services.statemachine.SFCService
-    id: SFCService [ba6a7a25-74fe-4918-bae6-f4c0fa7c0c99]
-    load_on_install: false
-    auto_start: true
-    observing_time: 0
-    thread_type: INSTANT
-    nodes:
-      StartAction [37164561-0c7e-41ec-8794-1e469fc080d6]:
-        type: pydag.nodes.utils.StartAction
-        id: StartAction [37164561-0c7e-41ec-8794-1e469fc080d6]
-        load_on_install: false
-        child_ids: []
-    retry_error_nodes: false
+host: localhost
+port: 8081
+with_api: false
+api_key_file: null
+with_ui: false
+dark_mode: true
+color_schema: {}
+with_config: false
+agent:
+  id: 25e658f0-22d0-4410-a39d-504f5658f0bb
+  description: null
+  load_on_install: false
+  with_persistence: false
+  save_folder: .save\
+  buffer_store: {}
+  service_store:
+    8064657a-27d8-4a85-b2d0-a14943d1efef:
+      type: pydag.services.statemachine.SFCService
+      id: 8064657a-27d8-4a85-b2d0-a14943d1efef
+      load_on_install: false
+      auto_start: true
+      thread_type: INSTANT
+      observing_time: 0
+      nodes:
+        950f2008-05ec-484c-b781-7c4edbdda2db:
+          type: pydag.nodes.utils.StartAction
+          id: 950f2008-05ec-484c-b781-7c4edbdda2db
+          load_on_install: false
+          child_ids: []
+      retry_error_nodes: false
+ui_pages: []

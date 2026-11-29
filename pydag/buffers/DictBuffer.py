@@ -3,11 +3,12 @@ import copy
 from dataclasses import dataclass, field
 import time
 
+from loguru import logger
+
 
 from ..buffers.BufferException import BufferException
-from ..agents.AgentConfig import AgentConfig
+from ..agents.AgentKeywords import AgentKeywords
 from .Buffer import Buffer
-from ..agents import Agent
 
 
 @dataclass
@@ -46,20 +47,22 @@ class DictBuffer(Buffer):
             list_lengths = [len(v) for v in elements.values() if isinstance(v, list)]
             if list_lengths:
                 first_len = list_lengths[0]
-                if any(l != first_len for l in list_lengths[1:]):
-                    raise ValueError(f"Inconsistent list lengths in batch insert: {list_lengths}")
-                batch_len = first_len
+                max_len = max(list_lengths)
+                batch_len = max_len
+                if any(l != first_len for l in list_lengths[1:]):                    
+                    logger.debug(f"Inconsistent list lengths in batch insert: {list_lengths}")
+                    for k, v in list(elements.items()):
+                        if isinstance(v, list):
+                            if len(v) != batch_len:
+                                elements[k] = v + [None] * (batch_len - len(v))  # pad with None
             else:
                 batch_len = 1  # scalar-only insert
 
-            # Broadcast scalars if any list present
+            # Broadcast samples if any list present
             if batch_len > 1:
                 for k, v in list(elements.items()):
                     if not isinstance(v, list):
-                        if not isinstance(v, (int, float)):
-                            raise ValueError(f"Unsupported type for key '{k}': {type(v)}. Only lists and scalars (int, float) are supported.")
-                        else:
-                            elements[k] = [v] * batch_len
+                        elements[k] = [v] * batch_len
 
             # Prevent empty batch inserts (e.g., pushing a dict with empty lists)
             # This avoids alignment padding and timestamp/index generation on zero-length pushes.
@@ -128,6 +131,12 @@ class DictBuffer(Buffer):
 
             # Insert values
             time_now = time.time_ns() # time in nanoseconds
+            st = time.perf_counter_ns() # start ns timer
+            if time_now <= self._last_timestamp:
+                dt =  st - self._last_timer
+                if dt == 0:
+                    dt = 1  # ensure some positive delta to maintain monotonicity
+                time_now = self._last_timestamp + dt
             for k, v in elements.items():
                 if k not in self._elements:
                     self._elements[k] = []
@@ -137,9 +146,9 @@ class DictBuffer(Buffer):
                 else:
                     # Scalar (batch_len == 1 case)
                     self._elements[k].append(v)
-            time_then = time.time_ns() # time in nanoseconds
-
-            
+            et = time.perf_counter_ns() # end ns timer
+            el = et - st # elapsed time in ns for precise timestamp insertion
+            #time_then = time.time_ns() # time in nanoseconds
 
             # Timestamps handling:
             # If timestamps are enabled and user provides them, they were already inserted above.
@@ -154,7 +163,7 @@ class DictBuffer(Buffer):
                     if batch_len == 1:
                         ts_list = [time_now]
                     else:
-                        interval = (time_then - time_now) / batch_len
+                        interval = el / batch_len
                         ts_list = [int(time_now + interval * i) for i in range(batch_len)]
                     self._elements[self.timestamps_key].extend(ts_list)
 
@@ -187,16 +196,19 @@ class DictBuffer(Buffer):
                     self._elements[self.index_key].extend(index_list)
 
             # Capacity enforcement
-            if self.capacity != AgentConfig.INFINITE_CAPACITY:
+            if self.capacity != AgentKeywords.INFINITE_CAPACITY:
                 final_size = self.size()
                 if final_size > self.capacity:
                     drop = final_size - self.capacity
                     for col, col_data in self._elements.items():
                         del col_data[0:drop]
+            
+            self._last_timer = time.perf_counter_ns()
+            self._last_timestamp = time_now
         else:
             # non dict elements case, force the insertion with a standard key or already present key (but only if only one user-specified key is present)
             if len(self._elements) == 0:
-                dic = {AgentConfig.VALUES: elements}
+                dic = {AgentKeywords.VALUES: elements}
                 self._on_push(dic)
             else:
                 keys = list(self._elements.keys())
@@ -238,8 +250,8 @@ class DictBuffer(Buffer):
             
     def data_with_meta(self, n = 0, persistent = True) -> dict:        
         d = {}
-        d[AgentConfig.DATA] = self.data(n, persistent)
-        d[AgentConfig.META] = self.config_options()
+        d[AgentKeywords.DATA] = self.data(n, persistent)
+        d[AgentKeywords.META] = self.config_options()
         return d
 
     def size(self) -> int:
@@ -256,22 +268,5 @@ class DictBuffer(Buffer):
                 return len(v)
         # Fallback: only timestamps present
         return len(next(iter(self._elements.values())))
-        
-    def to_html(self) -> str:
-        DEFAULT_CELL_STYLE : str = "border: 1px solid black; border-collapse: collapse; padding: 5px"
-        data = self.data()
-        if not data:
-            return "<table></table>"
-        # Exclude timestamps from tabular rows if present
-        display_cols = [k for k in data.keys() if k != self.timestamps_key]
-        if not display_cols:
-            display_cols = list(data.keys())
-        rows = zip(*[data[c] for c in display_cols])
-        html = "<table border='1' style='" + DEFAULT_CELL_STYLE + "'>\n"
-        html += "  <tr>" + "".join(f"<th>{col}</th>" for col in display_cols) + "</tr>\n"
-        for row in rows:
-            html += "  <tr>" + "".join(f"<td>{val}</td>" for val in row) + "</tr>\n"
-        html += "</table>"
-        return html
 
 

@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from loguru import logger
 
+from ...utils.HTMLUtils import HTMLUtils
 from ...utils.FileUtils import FileUtils
 from ...utils.TimeUtils import TimeUtils
 from ..Observer import Observer
@@ -51,7 +52,7 @@ class FolderObserveMailService(ObserverService):
         self._file_history_buffer.capacity = self.max_entries
         self._file_history_buffer.description = "Buffer to keep track of file history in the observed folder."# create new thread for update interval of folder observation
         observer = FolderMailObserver(self)
-        self._observer_thread.add_observer(observer)
+        self.add_observer(observer)
     
     def get_file_history(self) -> DictBuffer:
         return self._file_history_buffer
@@ -61,9 +62,9 @@ class FolderMailObserver(Observer):
     Observer to handle the folder observation events.
     """
     
-    def __init__(self, folderObserveMailService: FolderObserveMailService):
+    def __init__(self, service : FolderObserveMailService):
         super().__init__()
-        self._service = folderObserveMailService
+        self._service = service
             
     def observe(self):
         # Logic to check the folder for new files and send mail if necessary
@@ -99,8 +100,8 @@ class FolderMailObserver(Observer):
         self._service.get_file_history().push(row_data)
         
         # create html table from dictbuffer
-        body = self._service.get_file_history().to_html()
-        body = "<h4>" + FolderObserveMailService.cname() + " - " + self._service.folder + "</h4>\n" + body
+        html_table = HTMLUtils.dict_to_htmltable(self._service.get_file_history().data())
+        body = "<h4>" + FolderObserveMailService.cname() + " - " + self._service.folder + "</h4>\n" + html_table
         
         # add file infos to body
         if self._service.list_files:
@@ -113,8 +114,9 @@ class FolderMailObserver(Observer):
                     COL_LINK: f"<a href='file://{f}'>{f}</a>"
                 }
                 file_buf.push(file_row)
-                        
-            body += file_buf.to_html()
+            
+            html_table = HTMLUtils.dict_to_htmltable(file_buf.data())            
+            body += html_table
             if len(files) > MAX_FILES:
                 body += f"Note: Only the last {MAX_FILES} files are listed."
         

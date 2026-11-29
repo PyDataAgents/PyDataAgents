@@ -9,8 +9,7 @@ from pydag.nodes.featureextraction.ChronosExtractor import ChronosExtractor
 from pydag.nodes.featureextraction.ROCKETExtractor import ROCKETExtractor
 from pydag.nodes.clustering.ShiftMonitoring import ShiftMonitoring
 from pydag.nodes.dimreduction.PCADimReduction import PCADimReduction
-from pydag.services.rest.RestService import RestService
-from pydag.services.statemachine.SimpleActionService import SimpleActionService
+from pydag.services.statemachine.SimpleStatemachine import SimpleStatemachine
 from pydag.agents.Agent import Agent
 from pydag.nodes.featureextraction.PSDExtractor import PSDExtractor
 
@@ -357,7 +356,7 @@ def test_long_agent_mode_with_rest_api():
     _index = signal.data(persistent=True)["index"][-1]
     index_buff.push({"count": _index})
 
-    sm = SimpleActionService() 
+    sm = SimpleStatemachine() 
      
     lba = LinkBufferAction()
     lba.set_buffer(signal)
@@ -378,9 +377,6 @@ def test_long_agent_mode_with_rest_api():
     sm_node.set_buffer(shift_buf)
     sm_node.add_parent(pca)
 
-
-    rs = RestService(port=8008)
-
     # Add buffers
     ag.add_buffer(signal)
     ag.add_buffer(index_buff)
@@ -395,7 +391,6 @@ def test_long_agent_mode_with_rest_api():
     
     # Add Services
     ag.add_service(sm)
-    ag.add_service(rs)
     
     # Start Agent
     ag.release()   

@@ -50,11 +50,10 @@ class WebcamVideoRollbackService(Service):
         self._files = deque()
         self._codec = cv2.VideoWriter.fourcc(*self.codec)
         if not self._vc.isOpened():
-            raise ServiceException("")
-        # check that output folder exists
+            raise ServiceException("No Video Capture could be opened with index " + str(self.camera_index))
         if not FileUtils.exists_folder(self.output_folder):
-            Path(self.output_folder).mkdir(parents=True, exist_ok=True)
-            logger.warning(f"Output folder {self.output_folder} did not exist and was created.")
+            logger.debug("Output folder " + self.output_folder + " does not exist, creating it.")
+            FileUtils.create_dir(self.output_folder)
        
     def _autodetect_resolution(self):
         # Try real frame first
