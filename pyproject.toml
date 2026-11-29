@@ -40,7 +40,7 @@ ui = [
 ]
 
 iiot = [
-   "opcua",
+    "opcua",
     "pyads",
     "sounddevice",
     "paho-mqtt",
@@ -59,7 +59,7 @@ docs = [
   "watchdog",
   "vobject",
   "psutil",
-  "docxtpl",
+  "docform",
   "bs4",
   "lxml",
 ]
@@ -98,10 +98,8 @@ ocr = [
   "pillow",
 ]
 
-sap = []
-
 sftp = [
-  "paramiko"
+  "paramiko",
 ]
 
 llm = [

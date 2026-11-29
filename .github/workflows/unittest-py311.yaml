@@ -1,15 +1,14 @@
-name: Run Unit Tests
+name: Run Unit Tests py311
 
 on:
   workflow_dispatch:
-    paths:
-      - "pydag/**"
-      - "tests/unit**"
-      - "pyproject.toml"   # include dependency changes
   pull_request:
+    branches:
+      - develop
+      - main
     paths:
       - "pydag/**"
-      - "tests/unit**"
+      - "tests/unit/**"
       - "pyproject.toml"
 
 jobs:
@@ -34,7 +33,7 @@ jobs:
             ${{ runner.os }}-pip-
 
       - name: Install project dependencies
-        run: pip install .
+        run: pip install ".[ui, iiot, docs, office, browser, cad, db, dsp, ocr, sftp, llm, sim]"
 
       - name: Install pytest
         run: pip install pytest

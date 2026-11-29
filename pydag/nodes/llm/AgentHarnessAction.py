@@ -74,6 +74,8 @@ class AgentHarnessAction(BufferNode, Action):
             raise NodeException("working_directory must be an existing directory")
         if not os.access(self.working_directory, os.R_OK | os.X_OK):
             raise NodeException("working_directory must be accessible")
+        if self.instruction is None and self.instruction_key is None:
+            raise NodeException("neither instruction nor instruction_key is None")                
         super()._on_install(agent)
         if self.output_mode == "json":
             if not isinstance(self.output_keys, list) or not self.output_keys or not isinstance(self.output_keys[0], str):

@@ -92,7 +92,7 @@ def test_prompt_key_runs_per_selected_row(action, popen, persistent, n):
     ({"prompt": None, "prompt_key": " "}, "prompt_key must be"),
     ({"prompt": None, "prompt_key": 42}, "prompt_key must be"),
     ({"instruction": "rules", "instruction_key": "rules"}, "either instruction or instruction_key"),
-    ({"instruction": None}, "instruction must be"),
+    ({"instruction": None}, "neither instruction nor"),
     ({"instruction": 42}, "instruction must be"),
     ({"instruction_key": ""}, "instruction_key must be"),
     ({"instruction_key": " "}, "instruction_key must be"),
