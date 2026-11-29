@@ -21,6 +21,8 @@ class FFTTransform(BufferNode, Action):
         super()._on_install(agent)
         if len(self.output_keys) > 0 and len(self.output_keys) != len(self.input_keys):
             raise NodeException(f"input_keys ({len(self.input_keys)}) and output_keys ({len(self.output_keys)}) must be the same length")
+        if self.sample_rate is None:
+            raise NodeException("sample_rate must not be None")
         if not math.isfinite(self.sample_rate) or self.sample_rate <= 0:
             raise NodeException("sample_rate must be a finite value greater than zero")
   

@@ -126,4 +126,7 @@ class PlotlifyAction(BufferNode, Action):
         pdoc.generate_doc()
         if self.auto_refresh > 0:
             pdoc.auto_refresh(self.auto_refresh)
-        pdoc.to_file(self.plot_path, open_in_browser=self.open_in_browser)
+        if self.plot_path:
+            pdoc.to_file(self.plot_path, open_in_browser=self.open_in_browser)
+        else:
+            pdoc.to_file(open_in_browser=self.open_in_browser)
