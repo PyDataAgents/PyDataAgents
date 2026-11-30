@@ -5,6 +5,8 @@ import time
 
 from loguru import logger
 
+from pydag.buffers.DataType import DataType
+
 
 from ..buffers.BufferException import BufferException
 from ..agents.AgentKeywords import AgentKeywords
@@ -58,11 +60,11 @@ class DictBuffer(Buffer):
             else:
                 batch_len = 1  # scalar-only insert
 
-            # Broadcast samples if any list present
+            # Broadcast samples for non-list samples            
             if batch_len > 1:
                 for k, v in list(elements.items()):
                     if not isinstance(v, list):
-                        elements[k] = [v] * batch_len
+                        elements[k] = [v] + [None] * (batch_len - 1) # pad non-list element to batchsize
 
             # Prevent empty batch inserts (e.g., pushing a dict with empty lists)
             # This avoids alignment padding and timestamp/index generation on zero-length pushes.

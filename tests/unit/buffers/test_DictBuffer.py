@@ -1,7 +1,10 @@
+import time
+
 import numpy as np
 
 from pydag.agents.AgentKeywords import AgentKeywords
 from pydag.buffers.BufferException import BufferException
+from pydag.buffers.DataType import DataType
 from pydag.buffers.DictBuffer import DictBuffer
 
 def test_config_options_introspection():
@@ -272,6 +275,7 @@ def test_when_inconsistent_length_values():
     buf.install()
     buf.push({"value1": [100, 200], "value2": [0, 1, 2]})
     data = buf.data()
+    print(data)
     non_null_counts = [
         sum(value is not None for value in values)
         for values in data.values()
@@ -309,10 +313,19 @@ def test_timestamps_with_broadcasted_scalars():
     buf.install()
     buf.push({"a": [1, 2, 3], "b": 9})
     data = buf.data()
+    print(data)
     ts = data.get(buf.timestamps_key)
     assert ts is not None
     assert len(ts) == 3
     assert all(t is not None for t in ts)
+    
+def test_broadcasted_scalars():
+    buf = DictBuffer(timestamps_enabled=False)
+    buf.install()
+    buf.push({"a": [1, 2, 3], "b": 9})
+    print(buf.data())
+    buf.push({"a": [4, 6], "b": 1.5})
+    print(buf.data())
 
 def test_push_dict_with_empty_list():
     buf = DictBuffer(timestamps_enabled=True)
@@ -355,11 +368,12 @@ def test_timestamps_monotonicity_across_mixed_batches():
 def test_timestamps_mixed_provided_then_missing():
     buf = DictBuffer(timestamps_enabled=True)
     buf.install()
-    import time as _time
-    now = _time.time_ns()
+    now = time.time_ns()
     provided = [now - 2, now - 1 , now]
     buf.push({"a": [9, 10, 11], buf.timestamps_key: provided})
+    time.sleep(0.01)
     buf.push({"a": [12]})
+    time.sleep(0.01)
     buf.push({"a": [12, 14, 15]})    
     data = buf.data()
     ts = data.get(buf.timestamps_key)
