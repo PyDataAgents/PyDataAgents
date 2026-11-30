@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from itertools import product
 import re
 from typing import Union
 import sympy as sp
@@ -199,6 +200,37 @@ class FormulaEngine:
         targets_units: keys of the target symbols and their required units, z.B. {"sigma": "MPa"}
 
         returns the target results
+        """
+        # check if there are SymbolInputs with non-scalar value
+        list_symbols : list[str] = []
+        list_values : list[list] = []
+        si : SymbolInput
+        for k, si in input_values.items():
+            if isinstance(si.value, list):
+                list_symbols.append(k)
+                list_values.append(si.value)
+        if len(list_symbols) > 0:
+            value_tuples = list(product(*list_values))
+            copied_input_values = input_values.copy()
+            all_targets_values : dict[str, list] = {}
+            for k, _ in targets_units.items():
+                all_targets_values[k] = []
+            v = 0
+            for vt in value_tuples:
+                copied_input_values[list_symbols[v]] = SymbolInput(value=vt[v], unit=input_values[list_symbols[v]].unit)                
+                v += 1
+                target_values = FormulaEngine._solve(formula_set, copied_input_values, targets_units)
+                for k, tv in target_values.items():
+                    if k in all_targets_values:
+                        all_targets_values[k].append(tv)
+            return all_targets_values
+        else:
+            return FormulaEngine._solve(formula_set, input_values, targets_units)
+        
+    @staticmethod
+    def _solve(formula_set : FormulaSet, input_values : dict[str, SymbolInput], targets_units : dict[str, str]) -> dict:
+        """
+        solve for scalar SymbolInput
         """
         equations_available : dict[int, Formula] = formula_set.formulas.copy()
         equations_solvable : dict[int, sp.Eq] = {}

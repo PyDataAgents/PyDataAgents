@@ -29,7 +29,7 @@ class SymbolMeta:
 
 @dataclass(frozen=True)
 class SymbolInput:
-    value : int | float
+    value : int | float | list
     unit : str  # SI-kohärente Einheit, z.B. "Pa", "N*m", "m**4", "dimensionless"
 
 @dataclass
