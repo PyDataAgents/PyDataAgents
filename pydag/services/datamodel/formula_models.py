@@ -121,9 +121,9 @@ class Lookup:
                 raise ValueError("query inputs must be either str or float")
         result : pd.DataFrame = df.query(q)[self.target]
         match self.return_type:
-            case LookupReturnType.SINGLE.value:                
-                return result.iloc[0]
-            case LookupReturnType.LIST.value:                
+            case LookupReturnType.SINGLE.value:
+                return result.iloc[0].item()
+            case LookupReturnType.LIST.value:
                 return result.tolist()
             case LookupReturnType.DICT.value:
                 return result.to_dict()
