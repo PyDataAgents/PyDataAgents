@@ -62,6 +62,7 @@ docs = [
   "docform",
   "bs4",
   "lxml",
+  "plotly",
 ]
 
 office = [
