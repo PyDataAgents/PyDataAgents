@@ -89,6 +89,15 @@ def test_engine_example1_metrisches_gewinde():
     res : dict = FormulaEngine.solve(fs, inputs, {"P": "mm"})
     print(res)
     
+def test_engine_list_input_metrisches_gewinde():
+    inputs = {
+            "D": SymbolInput(unit="mm", value=[10.0, 24.0])
+    }
+    fp : str = os.path.dirname(__file__) + os.sep + "metrisches_gewinde_geometrie.yaml"
+    fs : FormulaSet = FormulaRegistry._load_yaml(fp)
+    res : dict = FormulaEngine.solve(fs, inputs, {"P": "mm"})
+    print(res)
+    
 def test_minus_set():
     A = set(["A", "B", "C"])
     B = set(["A", "B"])

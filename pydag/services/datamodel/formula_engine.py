@@ -215,10 +215,11 @@ class FormulaEngine:
             all_targets_values : dict[str, list] = {}
             for k, _ in targets_units.items():
                 all_targets_values[k] = []
-            v = 0
             for vt in value_tuples:
-                copied_input_values[list_symbols[v]] = SymbolInput(value=vt[v], unit=input_values[list_symbols[v]].unit)                
-                v += 1
+                v = 0
+                for ls in list_symbols:
+                    copied_input_values[ls] = SymbolInput(value=vt[v], unit=input_values[ls].unit)                
+                    v += 1
                 target_values = FormulaEngine._solve(formula_set, copied_input_values, targets_units)
                 for k, tv in target_values.items():
                     if k in all_targets_values:
