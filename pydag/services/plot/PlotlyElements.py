@@ -412,6 +412,12 @@ class Title:
         self.text = text
         return self  # optional, for fluent chaining
 
+class TickMode(str, Enum):
+    AUTO = "auto"
+    LINEAR = "linear"
+    ARRAY = "array"
+    SYNC = "sync"
+
 @dataclass    
 class Axis:
     
@@ -419,7 +425,7 @@ class Axis:
     title : Title = None
     scaleanchor : Optional[str] = None
     scaleratio : int = 0
-    autotick : bool = True
+    tickmode : Optional[str] = TickMode.AUTO.value
     zeroline : bool = True
     showline : bool = False
     showgrid : bool = True
@@ -439,8 +445,8 @@ class Axis:
         self.title.text = title
         return self
 
-    def set_autotick(self, autotick: bool) -> "Axis":
-        self.autotick = autotick
+    def set_tickmode(self, tickmode : str | TickMode) -> "Axis":
+        self.tickmode = tickmode.value if isinstance(tickmode, TickMode) else tickmode
         return self
 
     def set_zeroline(self, zeroline: bool) -> "Axis":
