@@ -298,6 +298,7 @@ Extras below are installed from the checkout using `python -m pip install ".[ext
 | Language models and retrieval | [LLMService](pydag/services/llm/LLMService.py), [RAGService](pydag/services/llm/RAGService.py), [LLMChatAction](pydag/nodes/llm/LLMChatAction.py) | `llm`; provider credentials or a local model server, and embedding/model resources as applicable. |
 | Coding-agent execution | [AgentHarnessAction](pydag/nodes/llm/AgentHarnessAction.py) | Separately installed and authenticated Codex CLI on PATH, plus an accessible working directory. |
 | SFTP transfers | [SFTPAction](pydag/nodes/sftp/SFTPAction.py) | `sftp`; an SSH/SFTP server and authentication. |
+| Vision based AgentElements | [WebcamService](pydag/services/webcam/WebcamService.py) | `vision`; a connected webcam and OpenCV dependencies. |
 
 LLM functionality includes configurable providers, message history, file context, and optional internet context. Provider support varies by operation: inspect `LLMService` for file handling and provider constraints. Internet context requires a Tavily key. `AgentHarnessAction` invokes the external CLI under the account running the agent; configure its working directory and permissions accordingly.
 

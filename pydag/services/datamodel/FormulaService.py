@@ -10,6 +10,9 @@ from pydag.services.datamodel.formula_registries import FormulaRegistry, Materia
 
 @dataclass
 class FormulaService(Service):
+    """ 
+    A `Service` that provides access to a library of engineering formulas and materials. It allows users to list available formula categories, search for formulas, retrieve detailed information about specific formulas, and solve formulas given known values and desired target units. The service also provides a list of supported units for calculations.
+    """
     
     formula_sources : list[str] = field()
     material_sources : list[str] = field()

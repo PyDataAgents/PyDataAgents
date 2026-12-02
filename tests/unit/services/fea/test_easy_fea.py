@@ -1,8 +1,9 @@
-from EasyFEA import Display, ElemType, Models, Simulations
-from EasyFEA.Geoms import Domain
 import matplotlib
+#matplotlib.use("Agg")  # non-GUI backend, comment if you want to see the plots
 import matplotlib.pyplot as plt
-matplotlib.use("Agg")  # non-GUI backend, comment if you want to see the plots
+
+from EasyFEA import ElemType, Matplotlib, Models, Simulations
+from EasyFEA.Geoms import Domain
 
 def test_000():
     # ----------------------------------------------
@@ -13,7 +14,7 @@ def test_000():
 
     domain = Domain((0, 0), (L, h), h / 3)
     mesh = domain.Mesh_2D([], ElemType.QUAD9, isOrganised=True)
-    Display.Plot_Mesh(mesh)
+    Matplotlib.Plot_Mesh(mesh)
 
     # ----------------------------------------------
     # Simulation
@@ -37,9 +38,9 @@ def test_000():
     # ----------------------------------------------
     # Results
     # ----------------------------------------------
-    Display.Plot_Mesh(simu, deformFactor=10)
-    Display.Plot_BoundaryConditions(simu)
-    Display.Plot_Result(simu, "uy", plotMesh=True)
-    Display.Plot_Result(simu, "Svm", plotMesh=True, ncolors=11)
+    Matplotlib.Plot_Mesh(simu, deformFactor=10)
+    Matplotlib.Plot_BoundaryConditions(simu)
+    Matplotlib.Plot(simu, "uy", plotMesh=True)
+    Matplotlib.Plot(simu, "Svm", plotMesh=True, nColors=11)
     
     plt.show()

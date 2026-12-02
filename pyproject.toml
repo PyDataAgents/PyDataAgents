@@ -120,6 +120,10 @@ llm = [
   "spacy",
 ]
 
+vision= [
+  "opencv-python",
+]
+
 sim = [
   "ross-rotordynamics",
   "EasyFEA",

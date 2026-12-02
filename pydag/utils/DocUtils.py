@@ -6,6 +6,7 @@ import re
 from typing import List, Dict, Set
 
 from loguru import logger
+from matplotlib import lines
 
 from ..agents.AgentElement import AgentElement
 from .ClassUtils import ClassUtils
@@ -270,7 +271,8 @@ def generate_readme(class_data: List[Dict], output_file: Path, name : str, with_
                     # Otherwise, guess a placeholder value based on the type
                     value = guess_placeholder_value(field["type"], field["name"])
                 init_args.append(f"{field['name']}={value}")
-            lines.append(f"{re.sub(r'(?<!^)([A-Z])', r'_\1', cls['name']).lower()} = {cls['name']}(")
+            instance_name = re.sub(r"(?<!^)([A-Z])", r"_\1", cls["name"]).lower()
+            lines.append(f"{instance_name} = {cls['name']}(")
             if init_args:
                 lines.append("\t" + ",\n\t".join(init_args))
                 lines.append(")")
