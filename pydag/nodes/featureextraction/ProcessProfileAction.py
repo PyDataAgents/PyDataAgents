@@ -54,7 +54,7 @@ class ProcessProfileAction(BufferNode, Action):
         # raise exc on wrong number of keys
         if len(data) != 2:
             raise NodeException(f"{self.__class__.__name__} always requires exactly 2 input keys (timestamp and process variable, in this order)")   
-        it = iter(data)
+        it = iter(data.values())
         timestamps = next(it)
         process = next(it)
         new_data = self._analyze_profile(timestamps, process)
