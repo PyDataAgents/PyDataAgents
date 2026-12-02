@@ -1,8 +1,9 @@
 import os
 
 from pydag.agents.Agent import Agent
+from pydag.agents.app.AgentApp import AgentApp
+from pydag.services.datamodel.DataModelRestAPI import DataModelRestAPI
 from pydag.services.datamodel.DataModelService import DataModelService
-from pydag.services.datamodel.DataModelRestService import DataModelRestService
 
 def test_000():
     
@@ -13,8 +14,9 @@ def test_000():
     dms.model_path = os.path.dirname(__file__) + os.sep + "SimpleDataModel.py"
     
     agent.add_service(dms)
-    
-    dmrs = DataModelRestService(port=8092)
-    agent.add_service(dmrs)
-    
-    agent.release()
+        
+    app = AgentApp(port=8092, with_ui=True, with_api=True, dark_mode=False)
+    app.set_agent(agent)
+    app.add_ui_page(DataModelRestAPI.get_api_router(agent))
+    app.create(no_default_apis=True)
+    app.run()

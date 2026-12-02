@@ -1,7 +1,7 @@
 import ast
 import inspect
 from pathlib import Path
-from dataclasses import dataclass, field
+from dataclasses import Field, dataclass, field, fields
 import threading
 from typing import TYPE_CHECKING, Any
 import uuid
@@ -92,8 +92,8 @@ class DataModelService(Service):
         self._method_input_vars : dict[str, list[str]] = None
         self._method_output_vars : dict[str, list[str]] = None        
         self._method_arguments : dict[str, int] = {}
-        self._model_input_vars : set[str] = set()
-        self._model_output_vars : set[str] = set()
+        self._model_input_vars : dict[str, str] = dict()
+        self._model_output_vars : dict[str, str] = dict()
     
     def set_model(self, model_class : type):
         """ sets the model class for this service, this method can be used instead of specifying `model_path` and `model_name`
@@ -108,7 +108,7 @@ class DataModelService(Service):
         
         
     def _on_install(self, agent : Agent = None):
-        super()._on_install(agent)        
+        super()._on_install(agent)
         self._find_model_class()
         self._find_methods()
         self._find_method_vars()
@@ -119,11 +119,18 @@ class DataModelService(Service):
     def _on_stop(self):
         return
 
-    def create_session(self) -> str:
-        session_id = str(uuid.uuid4())
+    def create_session(self, session_id : str = None) -> str:
+        if not session_id:
+            session_id = str(uuid.uuid4())
         self._sessions[session_id] = DataModelSession()
         self._session_locks[session_id] = asyncio.Lock()
         return session_id
+    
+    def get_sessions(self) -> dict[str, int]:
+        s = dict()
+        for key, session in self._sessions.items():
+            s[key] = len(session.get_model_ids())
+        return s
     
     async def updates(self, session_id : str, model_id : str, property_value_pairs : dict):
         """
@@ -137,7 +144,8 @@ class DataModelService(Service):
             model : DataModel = session.get_model(model_id)
             if not model:
                 # create a new empty model
-                model = ClassUtils.load_instance(self.model_path, self.model_name)
+                model = self._model_class()
+                #model = ClassUtils.load_instance(self.model_path, self.model_name)
                 model.model_id = model_id
                 session.add_model(model)
             
@@ -168,24 +176,25 @@ class DataModelService(Service):
         """ runs all methods once and returns how many were executed based on data model values availability
         """
         m : int = 0
-        for name, method in self._methods:
-            input_vars = self._method_input_vars[name]
-            method_ready : bool = True
-            # check if method is ready based on set inputs
-            for input_var in input_vars:
-                if not data_model.has_value(input_var):
-                    method_ready = False
-                    break
-            if method_ready:
-                # check if the method has output variables that are blocked
-                for blocked_var in blocked_vars:
-                    if not blocked_var in self._method_output_vars[name]:
-                        # check whether to pass only model or lookup as well
-                        if self._method_arguments[name] > 1:
-                            method(data_model, self)
-                        else:                 
-                            method(data_model)
-                        m = m + 1
+        for name, method in self._methods.items():
+            if name in self._method_input_vars:
+                input_vars = self._method_input_vars[name]
+                method_ready : bool = True
+                # check if method is ready based on set inputs
+                for input_var in input_vars:
+                    if not data_model.has_value(input_var):
+                        method_ready = False
+                        break
+                if method_ready:
+                    # check if the method has output variables that are blocked
+                    for blocked_var in blocked_vars:
+                        if not blocked_var in self._method_output_vars[name]:
+                            # check whether to pass only model or lookup as well
+                            if self._method_arguments[name] > 1:
+                                method(data_model, self)
+                            else:                 
+                                method(data_model)
+                            m = m + 1
         return m                
     
     def _find_model_class(self):
@@ -198,15 +207,17 @@ class DataModelService(Service):
             
                 
     def _find_methods(self):
-        self._methods = inspect.getmembers(self._model_class, predicate=inspect.isfunction)
-        for name, method in self._methods:
+        methods = inspect.getmembers(self._model_class, predicate=inspect.isfunction)
+        self._methods = dict()
+        for name, method in methods:
             sig = inspect.signature(method)
             params = sig.parameters
             num_args = len([
                 p for p in params.values()
                 if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) and p.default == p.empty
             ])
-            self._method_arguments[name] = num_args
+            self._methods[f"{self.model_name}.{name}"] = method
+            self._method_arguments[f"{self.model_name}.{name}"] = num_args
     
     def _find_method_vars(self):
         script_path = Path(self.model_path).resolve()
@@ -214,7 +225,7 @@ class DataModelService(Service):
         # Parse file into AST
         tree = ast.parse(source_code)
         
-        # collect all mthod inputs and outputs
+        # collect all method inputs and outputs
         visitor1 = DataModelReadAccessVisitor()
         visitor1.visit(tree)
         read_vars : dict = visitor1.read_accesses
@@ -238,15 +249,31 @@ class DataModelService(Service):
         out_vars : set
         for k, out_vars in write_vars.items():
             for ov in out_vars:
-                self._model_output_vars.add(ov)
+                self._model_output_vars.update({ov: ov})
         input_vars : set
         for k, input_vars in read_vars.items():
             for iv in input_vars:
                 if iv not in self._model_output_vars:
-                    self._model_input_vars.add(iv)
+                    self._model_input_vars.update({iv: iv})
+                    
+        # collect special input/output variables:
+        field : Field
+        for field in fields(self._model_class):
+            ut = field.metadata.get("ui_type", None)
+            if ut:
+                match ut:
+                    case "image":
+                        self._model_output_vars.update({field.name: field.name})
+                    case "video":
+                        self._model_output_vars.update({field.name: field.name})
+                    case "audio":
+                        self._model_output_vars.update({field.name: field.name})
+                    case "file":
+                        self._model_input_vars.update({field.name: field.name})
             
         # validate if method properties exist in model properties
-        data_model = ClassUtils.load_instance(self.model_path, self.model_name)
+        #data_model = ClassUtils.load_instance(self.model_path, self.model_name)
+        data_model = self._model_class()
         self._validate_properties(data_model, all_vars)
         
     def _validate_properties(self, data_model : DataModel, properties : set):
@@ -271,6 +298,15 @@ class DataModelService(Service):
     
     def get_source(self) -> str:
         return Path(self.model_path).read_text(encoding="utf-8")
+    
+    def get_input_variables(self) -> dict[str, str]:
+        return self._model_input_vars
+
+    def get_output_variables(self) -> dict[str, str]:
+        return self._model_output_vars
+    
+    def get_model_class(self) -> type:
+        return self._model_class
 
 class DataModelReadAccessVisitor(ast.NodeVisitor):
     def __init__(self):

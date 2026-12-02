@@ -24,33 +24,7 @@ def test_url_navigate():
     
     bas.stop()
     bas.uninstall()
-    
-def test_link_click():
-    
-    bas = BrowserAutomationService()
-    bas.install()
-    bas.start()
-    
-    buna = BrowserUrlNavigateAction(url="https://www.selenium.dev/")
-    buna.set_service(bas)
-    buna.install()
-    buna.execute()
-    
-    time.sleep(3)
-    
-    bcea = BrowserClickElementAction(xpath="(//div[@class='selenium-button-container'])[1]")
-    bcea.set_service(bas)
-    bcea.install()
-    bcea.execute()
-        
-    time.sleep(3)
-        
-    buna.uninstall()
-    bcea.uninstall()
-    
-    bas.stop()
-    bas.uninstall()
-    
+      
     
 def test_get_element_texts():
     
@@ -139,5 +113,30 @@ def test_set_element_action():
     bgea.execute()
     
     print(bgea.get_buffer().data())
+    
+def test_element_click1():
+    bas = BrowserAutomationService()
+    bas.install()
+    bas.start()
+    
+    buna = BrowserUrlNavigateAction(url="https://finance.yahoo.com/")
+    buna.set_service(bas)
+    buna.install()
+    buna.execute()
+    
+    time.sleep(3)
+        
+    bcea = BrowserClickElementAction(xpath="(//button[contains(@class, 'didomi-components-button')])[1]")
+    bcea.set_service(bas)
+    bcea.install()
+    bcea.execute()
+        
+    time.sleep(3)
+        
+    buna.uninstall()
+    bcea.uninstall()
+    
+    bas.stop()
+    bas.uninstall()
     
     

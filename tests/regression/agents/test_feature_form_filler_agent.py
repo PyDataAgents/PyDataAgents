@@ -44,7 +44,7 @@ from pydag.nodes.llm.LLMChatAction import LLMChatAction
 from pydag.services.ThreadType import ThreadType
 from pydag.services.documents.FileEmbeddingService import FileEmbeddingService
 from pydag.services.llm.RAGService import RAGService
-from pydag.services.statemachine.SimpleActionService import SimpleActionService
+from pydag.services.statemachine.SimpleStatemachine import SimpleStatemachine
 
 
 def _repo_root() -> Path:
@@ -439,7 +439,7 @@ def test_feature_form_filler_agent_end_to_end_local_example():
     )
     write_pdf_form_action.add_parent(llm_fill_action)
 
-    action_service = SimpleActionService(
+    action_service = SimpleStatemachine(
         id="FORM_FILLER_ACTION_SERVICE_LOCAL",
         thread_type=ThreadType.ONLY_ONCE.value,
     )
@@ -455,7 +455,7 @@ def test_feature_form_filler_agent_end_to_end_local_example():
 
     try:
         agent.release(blocking=False)
-        action_service.get_observer_thread()._thread.join(timeout=240)
+        action_service._thread.join(timeout=240)
         _assert_form_pipeline_result(
             list_files_action=list_files_action,
             read_pdf_form_action=read_pdf_form_action,
@@ -523,7 +523,7 @@ def test_feature_form_filler_agent_end_to_end_openai_example():
     llm_fill_action.add_parent(read_pdf_form_action)
     llm_fill_action.set_service(rag_service)
 
-    action_service = SimpleActionService(
+    action_service = SimpleStatemachine(
         id="FORM_FILLER_ACTION_SERVICE_OPENAI",
         thread_type=ThreadType.ONLY_ONCE.value,
     )
@@ -538,7 +538,7 @@ def test_feature_form_filler_agent_end_to_end_openai_example():
 
     try:
         agent.release(blocking=False)
-        action_service.get_observer_thread()._thread.join(timeout=240)
+        action_service._thread.join(timeout=240)
         llm_data = llm_fill_action.get_buffer().data()
         read_data = read_pdf_form_action.get_buffer().data()
         if "answer" not in llm_data or len(llm_data.get("answer", [])) == 0:
@@ -636,7 +636,7 @@ def test_feature_form_filler_agent_end_to_end_openai_nordlichter_context3():
     llm_fill_action.add_parent(read_pdf_form_action)
     llm_fill_action.set_service(rag_service)
 
-    action_service = SimpleActionService(
+    action_service = SimpleStatemachine(
         id="FORM_FILLER_ACTION_SERVICE_OPENAI_NORDLICHTER",
         thread_type=ThreadType.ONLY_ONCE.value,
     )
@@ -651,7 +651,7 @@ def test_feature_form_filler_agent_end_to_end_openai_nordlichter_context3():
 
     try:
         agent.release(blocking=False)
-        action_service.get_observer_thread()._thread.join(timeout=240)
+        action_service._thread.join(timeout=240)
 
         listed_data = list_files_action.get_buffer().data()
         assert listed_data.get("values", []) == [str(pdf_path)]

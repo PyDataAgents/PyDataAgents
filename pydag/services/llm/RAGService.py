@@ -9,30 +9,37 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_unstructured import UnstructuredLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_core.runnables import RunnableWithMessageHistory
-from langchain_core.chat_history import InMemoryChatMessageHistory
+from langchain_core.documents import Document
 from sentence_transformers import SentenceTransformer
 from langchain_community.vectorstores.utils import filter_complex_metadata
 from langchain_core.runnables import RunnableMap
-from pydag.agents.AgentConfig import AgentConfig
+from pydag.agents.AgentKeywords import AgentKeywords
 
 from ..llm.LLMService import LLMService
+from ...utils.LLMUtils import build_message_history_input, compile_message_history_graph, get_message_content
 from ...services.ServiceException import ServiceException
 
 
 @dataclass
 class RAGService(LLMService):
-    """Retrieval Augmented Generation (RAG) Service for document based LLM knowledge retrieval in chat form."""
+    """Retrieval Augmented Generation (RAG) Service for document based LLM knowledge retrieval in chat form.
+
+    Optional per-call file context is accepted through `chat(..., context_files=...)`.
+    External URLs, local file URLs, local paths absolute or relative to the
+    current working directory, data URIs, plain base64 strings, raw bytes, or
+    lists of those values are accepted. File inputs are supported only for
+    OPENAI and AZURE. OLLAMA file handling is not implemented yet; supplying
+    files with OLLAMA emits a warning and continues text-only.
+    """
 
     # Constants
-    MODEL_RESOURCE_FOLDER = Path(AgentConfig.MODEL_RESOURCE_FOLDER)
+    MODEL_RESOURCE_FOLDER = Path(AgentKeywords.MODEL_RESOURCE_FOLDER)
     CHROMA_DB_FILENAMES = {"chroma.db", "chroma.sqlite3"}
 
     document_links : list[str] = field(default_factory=list, metadata={"description": "list of document links to load into embedded store on startup"})
     ignore_invalid_documents: bool = field(default=False, metadata={"description": "deprecated compatibility field (no-op)"})
     embedding_model_name: str = field(default="all-MiniLM-L6-v2", metadata={"description": "name of the embedding model to use for embedding store"})
-    persist_directory: str = field(default=None, metadata={"description": "directory for persisting the embedded store"})
-    vector_store_path: str = field(default=None, metadata={"description": "path to existing chroma.db/chroma.sqlite3 file or its directory. Use this, if a pre-existing vector store should be used. If both vector_store_path and persist_directory are provided, vector_store_path takes precedence."})
+    vector_store_path: str = field(default=None, metadata={"description": "path to a Chroma vector store directory or chroma.db/chroma.sqlite3 file. If omitted, an in-memory vector store is used."})
 
     def __post_init__(self):
         super().__post_init__()
@@ -97,43 +104,44 @@ class RAGService(LLMService):
             prompt = ChatPromptTemplate.from_messages([
                 ("system", self.system_message),
                 MessagesPlaceholder(variable_name="history"),
-                ("human", "Question:\n{question}\n\nInstruction:\n{instruction}\n\nLocal Input Context:\n{input_context}\n\nRetrieved Context:\n{context}"),
+                ("human", "Question:\n{question}\n\nInstruction:\n{instruction}\n\nLocal Input Context:\n{input_context}\n\nRetrieved Context:\n{context}\n\nInternet Context:\n{internet_context}"),
             ])
 
-            retrieval_chain = (
-                {
-                    "question": lambda x: x["question"],
-                    "instruction": lambda x: x.get("instruction", ""),
-                    "input_context": lambda x: x.get("input_context", ""),
-                    "retrieval_query": lambda x: x.get("retrieval_query", x["question"]),
-                    "use_rag_context": lambda x: x.get("use_rag_context", True),
-                    "history": lambda x: x["history"],
-                }
-                | RunnableMap({
-                    "context": lambda x: self._get_retrieved_context_text(
-                        retrieval_query=x["retrieval_query"],
-                        use_rag_context=x["use_rag_context"],
-                    ),
-                    "history": lambda x: x["history"],
-                    "question": lambda x: x["question"],
-                    "instruction": lambda x: x["instruction"],
-                    "input_context": lambda x: x["input_context"],
-                })
-                | prompt
-                | self._llm
-            )
+            chain = prompt | self._llm
 
-            self._langchain = RunnableWithMessageHistory(
-                retrieval_chain,
-                get_session_history=self._get_session_history,
-                input_messages_key="question",     # where to pull current user input
-                history_messages_key="history"  # matches MessagesPlaceholder
-            )
+            def call_model(state, history_messages):
+                retrieved_context = self._get_retrieved_context_text(
+                    retrieval_query=state["retrieval_query"],
+                    use_rag_context=state["use_rag_context"],
+                )
+                if self._context_files_supplied(state.get("context_files")):
+                    return self._invoke_model_with_context_files(
+                        prompt_text=self._format_rag_prompt_text(
+                            question=state["question"],
+                            instruction=state["instruction"],
+                            input_context=state["input_context"],
+                            retrieved_context=retrieved_context,
+                            internet_context=state.get("internet_context", ""),
+                        ),
+                        context_files=state["context_files"],
+                        history_messages=history_messages,
+                        system_message=self.system_message,
+                    )
+                return chain.invoke({
+                    "context": retrieved_context,
+                    "history": history_messages,
+                    "question": state["question"],
+                    "instruction": state["instruction"],
+                    "input_context": state["input_context"],
+                    "internet_context": state.get("internet_context", ""),
+                })
+
+            self._langchain = compile_message_history_graph(call_model)
 
         else:
             prompt = ChatPromptTemplate.from_messages([
                 ("system", self.system_message),
-                ("human", "Question:\n{question}\n\nInstruction:\n{instruction}\n\nLocal Input Context:\n{input_context}\n\nRetrieved Context:\n{context}"),
+                ("human", "Question:\n{question}\n\nInstruction:\n{instruction}\n\nLocal Input Context:\n{input_context}\n\nRetrieved Context:\n{context}\n\nInternet Context:\n{internet_context}"),
             ])
 
             self._langchain = (
@@ -152,6 +160,7 @@ class RAGService(LLMService):
                     "question": lambda x: x["question"],
                     "instruction": lambda x: x["instruction"],
                     "input_context": lambda x: x["input_context"],
+                    "internet_context": lambda x: x.get("internet_context", ""),
                 })
                 | prompt
                 | self._llm
@@ -164,13 +173,6 @@ class RAGService(LLMService):
         self._embedding_store = None
         self._embedding_model = None
         self._retriever = None
-        self._session_histories = {}
-
-    def _get_session_history(self, session_id: str):
-        """Returns a persistent chat history for a given session."""
-        if session_id not in self._session_histories:
-            self._session_histories[session_id] = InMemoryChatMessageHistory()
-        return self._session_histories[session_id]
 
     def _serialize_input_context(self, input_context: str | dict | list | None) -> str:
         if input_context is None:
@@ -182,20 +184,42 @@ class RAGService(LLMService):
         except Exception:
             return str(input_context)
 
+    def _format_rag_prompt_text(
+        self,
+        question: str,
+        instruction: str,
+        input_context: str,
+        retrieved_context: str,
+        internet_context: str,
+    ) -> str:
+        """Render the final prompt payload with instructions kept separate from runtime context."""
+        return (
+            "Question:\n"
+            + str(question)
+            + "\n\nInstruction:\n"
+            + str(instruction)
+            + "\n\nLocal Input Context:\n"
+            + str(input_context)
+            + "\n\nRetrieved Context:\n"
+            + str(retrieved_context)
+            + "\n\nInternet Context:\n"
+            + str(internet_context)
+        )
+
     def _get_retrieved_context_text(self, retrieval_query: str, use_rag_context: bool = True) -> str:
         if not use_rag_context:
             return ""
         if retrieval_query is None or str(retrieval_query).strip() == "":
             return ""
-        docs = self._retriever.get_relevant_documents(str(retrieval_query))
+        retrieval_query = str(retrieval_query)
+        if hasattr(self._retriever, "invoke"):
+            docs = self._retriever.invoke(retrieval_query)
+        else:
+            docs = self._retriever.get_relevant_documents(retrieval_query)
         return "\n\n".join([getattr(doc, "page_content", str(doc)) for doc in docs])
 
     def _resolve_vector_store_directory(self):
         configured_path = self.vector_store_path
-        if configured_path and self.persist_directory:
-            logger.warning("Both vector_store_path and persist_directory are configured. vector_store_path takes precedence.")
-        if configured_path is None:
-            configured_path = self.persist_directory
         if configured_path is None:
             return None
 
@@ -225,6 +249,32 @@ class RAGService(LLMService):
         else:
             extension = os.path.splitext(document_link)[1].lower()
         return extension in self._non_text_extensions
+
+    def _document_extension(self, document_link: str) -> str:
+        if self._is_document_link_url(document_link):
+            path = urlparse(document_link).path
+        else:
+            path = document_link
+        return os.path.splitext(path)[1].lower()
+
+    def _load_pdf_documents(self, document_link: str):
+        from pypdf import PdfReader
+
+        reader = PdfReader(document_link)
+        return [
+            Document(
+                page_content=page.extract_text() or "",
+                metadata={"source": document_link, "page": page_index},
+            )
+            for page_index, page in enumerate(reader.pages)
+        ]
+
+    def _load_documents(self, document_link: str):
+        if not self._is_document_link_url(document_link) and self._document_extension(document_link) == ".pdf":
+            return self._load_pdf_documents(document_link)
+
+        loader = UnstructuredLoader(document_link, strategy="auto")
+        return loader.load()
 
     def add_documents(self, document_links: list[str] | str):
         if isinstance(document_links, str):
@@ -258,8 +308,7 @@ class RAGService(LLMService):
         if self._is_non_text_document(document_link):
             logger.warning("skipping non-text file " + document_link + " for embedding")
             return
-        loader = UnstructuredLoader(document_link, strategy="auto")
-        documents = loader.load()
+        documents = self._load_documents(document_link)
         # filter for complex data
         filtered_docs = filter_complex_metadata(documents)  # Filter out documents with complex metadata that cannot be processed by the embedding model
         # Split into chunks
@@ -282,37 +331,64 @@ class RAGService(LLMService):
         input_context: str | dict | list | None = None,
         retrieval_query: str | None = None,
         use_rag_context: bool = True,
+        use_internet_context: bool | None = None,
+        context_files: str | bytes | list[str | bytes] | None = None,
         session_id: str = "DEFAULT_SESSION",
     ) -> str:
         """Chat with RAG-backed context.
 
         Args:
             question: The final task/question the model must answer. This is what the generated answer should respond to.
-            instruction: Rules on how to answer (format, style, constraints, priorities).
+            instruction: Prompt instructions rendered under the `Instruction:` section; use for answer rules, format, style, constraints, and priorities.
             input_context: Additional runtime context passed directly from parent buffers (not retrieved from vector DB).
             retrieval_query: The query used only for document retrieval from the vector store.
             use_rag_context: Set to False to disable retrieval and answer only from the prompt payload.
+            use_internet_context: Optional per-call internet context override. False disables internet context for this call.
+            context_files: Optional file context. Accepts external URLs,
+            local file URLs, local paths absolute or relative to the current
+            working directory, data URIs, plain base64 strings, raw bytes, or
+            lists of those values. File inputs are supported only for OPENAI
+            and AZURE.
             session_id: Session id used for retained message history.
         """
         if question is None or str(question).strip() == "":
             raise ServiceException("question must not be empty for " + self.cname())
 
+        context_files = self._prepare_context_files_for_provider(context_files)
         payload = {
             "question": str(question),
             "instruction": "" if instruction is None else str(instruction),
             "input_context": self._serialize_input_context(input_context),
             "retrieval_query": str(question) if retrieval_query is None else str(retrieval_query),
             "use_rag_context": bool(use_rag_context),
+            "internet_context": self._get_internet_context_text(
+                str(question) if retrieval_query is None else str(retrieval_query),
+                use_internet_context=use_internet_context,
+            ),
+            "context_files": context_files,
         }
 
         if self.retain_messages:
             ai_message = self._langchain.invoke(
-                payload,
-                config={"configurable": {"session_id": session_id}},
+                build_message_history_input(payload),
+                config={"configurable": {"thread_id": session_id}},
             )
         else:
-            ai_message = self._langchain.invoke(payload)
-        if isinstance(ai_message, str):
-            return ai_message
-        else:
-            return ai_message.content
+            if self._context_files_supplied(context_files):
+                ai_message = self._invoke_model_with_context_files(
+                    prompt_text=self._format_rag_prompt_text(
+                        question=payload["question"],
+                        instruction=payload["instruction"],
+                        input_context=payload["input_context"],
+                        retrieved_context=self._get_retrieved_context_text(
+                            retrieval_query=payload["retrieval_query"],
+                            use_rag_context=payload["use_rag_context"],
+                        ),
+                        internet_context=payload["internet_context"],
+                    ),
+                    context_files=context_files,
+                    system_message=self.system_message,
+                )
+            else:
+                ai_message = self._langchain.invoke(payload)
+        return get_message_content(ai_message)

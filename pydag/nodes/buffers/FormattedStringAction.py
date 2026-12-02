@@ -3,12 +3,11 @@ import re
 
 from ..NodeException import NodeException
 from ...utils.DataUtils import DataUtils
-from ...utils.NodeUtils import NodeUtils
 from ...buffers.DataType import DataType
 from ...buffers.ListBuffer import ListBuffer
 from ...buffers.DictBuffer import DictBuffer
 from ...agents.Agent import Agent
-from ...agents.AgentConfig import AgentConfig
+from ...agents.AgentKeywords import AgentKeywords
 from ..Action import Action
 from ..BufferNode import BufferNode
 
@@ -23,8 +22,7 @@ class FormattedStringAction(BufferNode, Action):
     template : str = field(default=None, metadata={"description": "string template to insert the data from the parent buffer into, e.g. 'Hi {}, are you from {}'"})
                 
     def _on_install(self, agent : Agent = None):
-        NodeUtils.validate_key_names("input_keys", self.input_keys)
-        NodeUtils.validate_key_names("output_keys", self.output_keys)
+        BufferNode._on_install(self, agent)
         if self._buffer is None:
             if agent is not None:
                 if self.buffer_id is not None:
@@ -34,9 +32,9 @@ class FormattedStringAction(BufferNode, Action):
                         self.buffer_id = buf.id
                 else:
                     if len(self.output_keys) == 1:
-                        self._buffer = DictBuffer(id=self.id + "-BUFFER", capacity=AgentConfig.INFINITE_CAPACITY, data_type=DataType.STRING)
+                        self._buffer = DictBuffer(id=self.id + "-BUFFER", capacity=AgentKeywords.INFINITE_CAPACITY, data_type=DataType.STRING)
                     else:
-                        self._buffer = ListBuffer(id=self.id + "-BUFFER", capacity=AgentConfig.INFINITE_CAPACITY, data_type=DataType.STRING)
+                        self._buffer = ListBuffer(id=self.id + "-BUFFER", capacity=AgentKeywords.INFINITE_CAPACITY, data_type=DataType.STRING)
                     self.buffer_id = self._buffer.id
                     self._buffer.install(agent)
                     agent.add_buffer(self._buffer)                
@@ -46,7 +44,7 @@ class FormattedStringAction(BufferNode, Action):
                 else:
                     self._buffer = ListBuffer()
                 self._buffer.install(agent)
-                self._buffer.capacity = AgentConfig.INFINITE_CAPACITY
+                self._buffer.capacity = AgentKeywords.INFINITE_CAPACITY
                 self._buffer.data_type = DataType.STRING
         
     def _on_execute(self):

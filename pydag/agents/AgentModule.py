@@ -1,14 +1,10 @@
 class AgentModule:
     
     @staticmethod
-    def load_core_modules():
-        # adapters
-        
+    def load_core_modules():        
         # services
-        import pydag.services.rest.RestService
         import pydag.services.ObserverService
-        import pydag.services.mappings.MappingService
-        import pydag.services.statemachine.SimpleActionService
+        import pydag.services.MappingService
         import pydag.services.statemachine.SimpleStatemachine
         import pydag.services.statemachine.SFCService
         import pydag.services.plot.PlotlifyService
@@ -24,19 +20,17 @@ class AgentModule:
     
     @staticmethod
     def load_iiot_modules(skip_ads : bool = False):
-        # adapters
-        if not skip_ads:
-            import pydag.adapters.ads.AdsAdapter
-        import pydag.adapters.mqtt.MQTTAdapter
-        import pydag.adapters.audio.AudioAdapter
-        import pydag.adapters.opcua.OpcUaAdapter
-        import pydag.adapters.s7.S7Adapter
-        import pydag.adapters.socket.SerialAdapter
-        import pydag.adapters.socket.TCPClientAdapter
-        import pydag.adapters.socket.WebSocketAdapter
-        import pydag.adapters.socket.ifmvse.VSEAdapter
-        
         # services
+        if not skip_ads:
+            import pydag.services.ads.AdsService
+        import pydag.services.mqtt.MQTTService
+        import pydag.services.audio.AudioService
+        import pydag.services.opcua.OpcUaService
+        import pydag.services.s7.S7Service
+        import pydag.services.socket.SerialService
+        import pydag.services.socket.TCPClientService
+        import pydag.services.socket.WebSocketService
+        import pydag.services.socket.ifmvse.VSEService        
         import pydag.services.office.MSGraphService
         
         # nodes
@@ -47,7 +41,6 @@ class AgentModule:
     
     @staticmethod
     def load_database_modules():
-        # adapters
         
         # services
         
@@ -57,7 +50,6 @@ class AgentModule:
     
     @staticmethod
     def load_document_modules():
-        # adapters
         
         # services
         
@@ -67,11 +59,9 @@ class AgentModule:
     
     @staticmethod
     def load_llm_modules():
-        # adapters
         
         # services
         import pydag.services.llm.LLMService
-        import pydag.services.llm.LLMRestService
         import pydag.services.llm.LLMSQLService
         import pydag.services.llm.RAGService
         
@@ -79,16 +69,13 @@ class AgentModule:
         import pydag.nodes.llm.LLMChatAction
         import pydag.nodes.llm.LLMOCRAction
         import pydag.nodes.llm.LLMScriptElement
-        import pydag.nodes.llm.LLMImageAnalysisAction
         
         return
     
     @staticmethod
     def load_vision_modules():
-        # adapters
-        import pydag.adapters.vision.WebcamAdapter
-        
         # services
+        import pydag.services.vision.WebcamService        
         import pydag.services.vision.WebcamVideoRollbackService
         
         # nodes

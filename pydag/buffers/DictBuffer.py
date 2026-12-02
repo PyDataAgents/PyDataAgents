@@ -3,9 +3,13 @@ import copy
 from dataclasses import dataclass, field
 import time
 
+from loguru import logger
+
+from pydag.buffers.DataType import DataType
+
 
 from ..buffers.BufferException import BufferException
-from ..agents.AgentConfig import AgentConfig
+from ..agents.AgentKeywords import AgentKeywords
 from .Buffer import Buffer
 
 
@@ -45,20 +49,22 @@ class DictBuffer(Buffer):
             list_lengths = [len(v) for v in elements.values() if isinstance(v, list)]
             if list_lengths:
                 first_len = list_lengths[0]
-                if any(l != first_len for l in list_lengths[1:]):
-                    raise ValueError(f"Inconsistent list lengths in batch insert: {list_lengths}")
-                batch_len = first_len
+                max_len = max(list_lengths)
+                batch_len = max_len
+                if any(l != first_len for l in list_lengths[1:]):                    
+                    logger.debug(f"Inconsistent list lengths in batch insert: {list_lengths}")
+                    for k, v in list(elements.items()):
+                        if isinstance(v, list):
+                            if len(v) != batch_len:
+                                elements[k] = v + [None] * (batch_len - len(v))  # pad with None
             else:
                 batch_len = 1  # scalar-only insert
 
-            # Broadcast scalars if any list present
+            # Broadcast samples for non-list samples            
             if batch_len > 1:
                 for k, v in list(elements.items()):
                     if not isinstance(v, list):
-                        if not isinstance(v, (int, float)):
-                            raise ValueError(f"Unsupported type for key '{k}': {type(v)}. Only lists and scalars (int, float) are supported.")
-                        else:
-                            elements[k] = [v] * batch_len
+                        elements[k] = [v] + [None] * (batch_len - 1) # pad non-list element to batchsize
 
             # Prevent empty batch inserts (e.g., pushing a dict with empty lists)
             # This avoids alignment padding and timestamp/index generation on zero-length pushes.
@@ -192,7 +198,7 @@ class DictBuffer(Buffer):
                     self._elements[self.index_key].extend(index_list)
 
             # Capacity enforcement
-            if self.capacity != AgentConfig.INFINITE_CAPACITY:
+            if self.capacity != AgentKeywords.INFINITE_CAPACITY:
                 final_size = self.size()
                 if final_size > self.capacity:
                     drop = final_size - self.capacity
@@ -204,7 +210,7 @@ class DictBuffer(Buffer):
         else:
             # non dict elements case, force the insertion with a standard key or already present key (but only if only one user-specified key is present)
             if len(self._elements) == 0:
-                dic = {AgentConfig.VALUES: elements}
+                dic = {AgentKeywords.VALUES: elements}
                 self._on_push(dic)
             else:
                 keys = list(self._elements.keys())
@@ -246,8 +252,8 @@ class DictBuffer(Buffer):
             
     def data_with_meta(self, n = 0, persistent = True) -> dict:        
         d = {}
-        d[AgentConfig.DATA] = self.data(n, persistent)
-        d[AgentConfig.META] = self.config_options()
+        d[AgentKeywords.DATA] = self.data(n, persistent)
+        d[AgentKeywords.META] = self.config_options()
         return d
 
     def size(self) -> int:

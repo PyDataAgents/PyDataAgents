@@ -5,19 +5,18 @@ import pytest
 
 pytest.importorskip("mistralai")
 
-from pydag.agents.AgentConfig import AgentConfig
+from pydag.agents.AgentKeywords import AgentKeywords
 from pydag.buffers.ListBuffer import ListBuffer
 from pydag.nodes.buffers.ClearBufferAction import ClearBufferAction
 from pydag.nodes.buffers.CopyDataAction import CopyDataAction
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.nodes.documents.ConvertFile2Base64Action import ConvertFile2Base64Action
-from pydag.nodes.triggers.ObserverTriggerAction import ObserverTriggerAction
+from pydag.nodes.ObserverTriggerAction import ObserverTriggerAction
 from pydag.services.ThreadType import ThreadType
 from pydag.services.llm.RAGService import RAGService
 from pydag.nodes.llm.LLMOCRAction import LLMOCRAction
 from pydag.agents.Agent import Agent
-from pydag.services.statemachine.SimpleActionService import SimpleActionService
-from pydag.services.rest.RestService import RestService
+from pydag.services.statemachine.SimpleStatemachine import SimpleStatemachine
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.documents.ListFilesAction import ListFilesAction
 from pydag.nodes.script.ScriptAction import ScriptAction
@@ -35,7 +34,7 @@ def test_multiple_files():
 
     # Define agent and services
     ag = Agent(id="A1")
-    sas = SimpleActionService(id="SAS1", thread_type=ThreadType.INSTANT.value)
+    sas = SimpleStatemachine(id="SAS1", thread_type=ThreadType.INSTANT.value)
     llms = RAGService(api_key=config["OPENAI"]["OPENAI_API_KEY"], model="gpt-4o", model_provider="OPENAI")
     #llms.start()
 
@@ -119,7 +118,7 @@ def test_multiple_files_with_copyaction():
 
     # Define agent and services
     ag = Agent(id="A1")
-    sas = SimpleActionService(thread_type=ThreadType.INSTANT.value)
+    sas = SimpleStatemachine(thread_type=ThreadType.INSTANT.value)
     llms = RAGService(api_key=config["OPENAI"]["OPENAI_API_KEY"], model="gpt-4o", model_provider="OPENAI")
     #llms.start()
     
@@ -184,7 +183,7 @@ def test_ocr_agent_restapi():
     
     ag = Agent(description="OCR Image Analysis Agent with REST API")
     
-    b64_buf = ListBuffer(id="B64-BUF", capacity=AgentConfig.INFINITE_CAPACITY)
+    b64_buf = ListBuffer(id="B64-BUF", capacity=AgentKeywords.INFINITE_CAPACITY)
     b64_ocr_buf = ListBuffer(id="B64-OCR-BUF", capacity=1)
     q_buf = DictBuffer(id="Q-BUF", capacity=1)
     a_buf = DictBuffer(id="A-BUF", capacity=1)
@@ -194,13 +193,11 @@ def test_ocr_agent_restapi():
     ag.add_buffer(q_buf)
     ag.add_buffer(a_buf)    
     
-    rs = RestService(id="REST-SERVICE", port=10901)
     llms = RAGService(id="LLM-SERVICE", api_key=config["OPENAI"]["OPENAI_API_KEY"], model="gpt-4o", model_provider="OPENAI")
     
-    ag.add_service(rs)
     ag.add_service(llms)
     
-    sas1 = SimpleActionService(id="SAS1", thread_type=ThreadType.TRIGGERED.value) 
+    sas1 = SimpleStatemachine(id="SAS1", thread_type=ThreadType.TRIGGERED.value) 
     
     otn1 = ObserverTriggerAction(id="TA1")
     otn1.set_service(sas1)
@@ -223,7 +220,7 @@ def test_ocr_agent_restapi():
     ag.add_service(sas1)
     
      
-    sas2 = SimpleActionService(id="SAS2", thread_type=ThreadType.TRIGGERED.value)
+    sas2 = SimpleStatemachine(id="SAS2", thread_type=ThreadType.TRIGGERED.value)
       
     otn2 = ObserverTriggerAction(id="TA2")
     otn2.set_service(sas2)

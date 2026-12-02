@@ -7,7 +7,7 @@ import torch
 
 from ...agents.Agent import Agent
 from ..LearningNode import LearningNode
-from ...agents.AgentConfig import AgentConfig
+from ...agents.AgentKeywords import AgentKeywords
 
 
 @dataclass
@@ -55,44 +55,44 @@ class RegressionTransform(LearningNode):
             return self.output_keys[index]
         if default_key is not None:
             return default_key
-        return f"{self.cname()}-{AgentConfig.FEATURE}-{index}"
+        return f"{self.cname()}-{AgentKeywords.FEATURE}-{index}"
           
     def infer(self, data : dict, meta : dict = None) -> Tuple[Dict, Dict]:
-        if self.model_name == "Tirex":
-            forecast = {}
-            forecast_index = 0
-            for d in data.values():
-                x = torch.as_tensor(d, dtype=torch.float32)
-                x = x.view(-1, x.shape[-1])
-                _, fc = self._models.forecast(
-                    context=x,
-                    prediction_length=self.prediction_length,
-                    output_type="torch",
-                )
-                for row in fc:
-                    forecast[self._forecast_key(forecast_index, len(data))] = row.reshape(-1).cpu().tolist()
-                    forecast_index += 1
-            return forecast, None
+        match self.model_name:
+            case "Tirex":
+                forecast = {}
+                forecast_index = 0
+                for d in data.values():
+                    x = torch.as_tensor(d, dtype=torch.float32)
+                    x = x.view(-1, x.shape[-1])
+                    _, fc = self._models.forecast(
+                        context=x,
+                        prediction_length=self.prediction_length,
+                        output_type="torch",
+                    )
+                    for row in fc:
+                        forecast[self._forecast_key(forecast_index, len(data))] = row.reshape(-1).cpu().tolist()
+                        forecast_index += 1
+                return forecast, None
 
-
-        elif self.model_name == "CHRONOS":
-            forecast = {}
-            for i, key in enumerate(data.keys()):
-                context = torch.tensor(np.asarray(data[key]), dtype=torch.float32).view(1, -1)
-                y_pred = self._models.predict(
-                    context=context,
-                    prediction_length=self.prediction_length,
-                    limit_prediction_length=False,
-                )
-                if isinstance(y_pred, torch.Tensor):
-                    # Chronos returns samples; reduce to a single forecast vector.
-                    if y_pred.ndim >= 3:
-                        y_pred = y_pred.mean(dim=1)
-                    y_pred = y_pred.reshape(-1).cpu().tolist()
-                else:
-                    y_pred = np.asarray(y_pred).reshape(-1).tolist()
-                forecast[self._forecast_key(i, len(data), f"{key}-{AgentConfig.FEATURE}-{self.model_name}-{i}")] = y_pred
-            return forecast, None
+            case "CHRONOS":
+                forecast = {}
+                for i, key in enumerate(data.keys()):
+                    tensor = torch.tensor(np.asarray(data[key]), dtype=torch.float32).view(1, -1)
+                    y_pred = self._models.predict(
+                        inputs=tensor,
+                        prediction_length=self.prediction_length,
+                        limit_prediction_length=False,
+                    )
+                    if isinstance(y_pred, torch.Tensor):
+                        # Chronos returns samples; reduce to a single forecast vector.
+                        if y_pred.ndim >= 3:
+                            y_pred = y_pred.mean(dim=1)
+                        y_pred = y_pred.reshape(-1).cpu().tolist()
+                    else:
+                        y_pred = np.asarray(y_pred).reshape(-1).tolist()
+                    forecast[self._forecast_key(i, len(data), f"{key}-{AgentKeywords.FEATURE}-{self.model_name}-{i}")] = y_pred
+                return forecast, None
 
     
 

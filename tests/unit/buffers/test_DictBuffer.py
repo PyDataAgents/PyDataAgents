@@ -1,7 +1,10 @@
+import time
+
 import numpy as np
 
-from pydag.agents.AgentConfig import AgentConfig
+from pydag.agents.AgentKeywords import AgentKeywords
 from pydag.buffers.BufferException import BufferException
+from pydag.buffers.DataType import DataType
 from pydag.buffers.DictBuffer import DictBuffer
 
 def test_config_options_introspection():
@@ -222,8 +225,8 @@ def test_push_non_dict_list2():
     buf.push([1.0, 2.0, 3.0, 4.0])
     
     d = buf.data()
-    assert AgentConfig.VALUES in d, "data key should be " + AgentConfig.VALUES
-    assert len(d[AgentConfig.VALUES]) == 4, "data should be of size 4"
+    assert AgentKeywords.VALUES in d, "data key should be " + AgentKeywords.VALUES
+    assert len(d[AgentKeywords.VALUES]) == 4, "data should be of size 4"
 
 def test_push_non_dict_exception():
     # test pushing a list of dictionaries (batch of individual rows)
@@ -266,13 +269,22 @@ def test_meta_only_both_columns_are_rejected():
     buf.push({"C1": 1, "C2": 2})
     assert buf.size() == 1, "After real data push, size should be 1"
 
-def test_raised_value_when_incosistent_length_metadata_only():
-    # Meta-only payloads with inconsistent lengths should raise ValueError before insertion.
+def test_when_inconsistent_length_values():
+    # here: inconsistent lengths are added by design, to test if None padding is done correctly.
     buf = DictBuffer(capacity=10, timestamps_enabled=True, index_enabled=True)
     buf.install()
-    import pytest
-    with pytest.raises(ValueError):
-        buf.push({buf.timestamps_key: [100, 200], buf.index_key: [0, 1, 2]})
+    buf.push({"value1": [100, 200], "value2": [0, 1, 2]})
+    data = buf.data()
+    print(data)
+    non_null_counts = [
+        sum(value is not None for value in values)
+        for values in data.values()
+        if isinstance(values, list)
+    ]
+    assert all(count != non_null_counts[0] for count in non_null_counts[1:]), (
+        f"Non-null sample counts are all equal: {non_null_counts}"
+    )
+
 
 def test_timestamps_generated_on_subsequent_scalar_pushes():
     buf = DictBuffer(timestamps_enabled=True)
@@ -301,10 +313,19 @@ def test_timestamps_with_broadcasted_scalars():
     buf.install()
     buf.push({"a": [1, 2, 3], "b": 9})
     data = buf.data()
+    print(data)
     ts = data.get(buf.timestamps_key)
     assert ts is not None
     assert len(ts) == 3
     assert all(t is not None for t in ts)
+    
+def test_broadcasted_scalars():
+    buf = DictBuffer(timestamps_enabled=False)
+    buf.install()
+    buf.push({"a": [1, 2, 3], "b": 9})
+    print(buf.data())
+    buf.push({"a": [4, 6], "b": 1.5})
+    print(buf.data())
 
 def test_push_dict_with_empty_list():
     buf = DictBuffer(timestamps_enabled=True)
@@ -347,14 +368,16 @@ def test_timestamps_monotonicity_across_mixed_batches():
 def test_timestamps_mixed_provided_then_missing():
     buf = DictBuffer(timestamps_enabled=True)
     buf.install()
-    import time as _time
-    now = _time.time_ns()
-    provided = [now, now -1 , now -2]
+    now = time.time_ns()
+    provided = [now - 2, now - 1 , now]
     buf.push({"a": [9, 10, 11], buf.timestamps_key: provided})
+    time.sleep(0.01)
     buf.push({"a": [12]})
-    buf.push({"a": [12, 14, 15]})
+    time.sleep(0.01)
+    buf.push({"a": [12, 14, 15]})    
     data = buf.data()
     ts = data.get(buf.timestamps_key)
+    print(ts)
     assert ts is not None
     assert len(ts) == 7
     assert ts[:3] == provided

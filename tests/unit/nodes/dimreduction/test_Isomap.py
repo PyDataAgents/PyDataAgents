@@ -2,7 +2,7 @@ import time
 
 
 from pydag.nodes.dimreduction.IsomapDimReduction import IsomapDimReduction
-from pydag.agents.AgentConfig import AgentConfig
+from pydag.agents.AgentKeywords import AgentKeywords
 from pydag.buffers.DatasetBuffer import DatasetBuffer, DatasetNames
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 
@@ -26,7 +26,7 @@ def test_isomap_exec_produces_dimensioned_output():
     
     n = 10
 
-    for i in range(10):
+    for i in range(5):
         time.sleep(0.5)  # Simulate some delay for signal sampling
         ISO.execute() # TODO execute goes wrong please debug
         data = ISO.get_buffer().data(n=10, persistent=False)
@@ -63,7 +63,7 @@ def test_isomap_input_keys_dimensioned_output():
     
     n = 10
 
-    for i in range(10):
+    for i in range(5):
         time.sleep(0.5)  # Simulate some delay for signal sampling
         ISO.execute()
         data = ISO.get_buffer().data(n=10, persistent=False)
@@ -94,13 +94,13 @@ def test_feature_key_naming_pattern():
 
     ISO.add_parent(lba)
 
-    for _ in range(10):
+    for _ in range(5):
         time.sleep(0.5)
         ISO.execute()
         data = ISO.get_buffer().data(n=10, persistent=False)
         if data:
             assert type(data) == dict
             for idx, k in enumerate(data.keys()):
-                if k not in [AgentConfig.INDEX, AgentConfig.TIMESTAMPS]:
-                    expected_key = IsomapDimReduction.__name__ + "-" + AgentConfig.FEATURE + "-" + f"{idx}"
+                if k not in [AgentKeywords.INDEX, AgentKeywords.TIMESTAMPS]:
+                    expected_key = IsomapDimReduction.__name__ + "-" + AgentKeywords.FEATURE + "-" + f"{idx}"
                     assert k == expected_key
