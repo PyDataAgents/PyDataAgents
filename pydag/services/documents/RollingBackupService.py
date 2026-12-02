@@ -21,12 +21,18 @@ class Backup:
     timestamp : datetime
 
 @dataclass
-class RollingBackupService(ObserverService):
+class RollingBackupService(ObserverService):    
+    """ The `Service` observes a source folder or files and copies each existing source into the
+    target directory, optionally storing backups as ZIP archives. Create timestamped backups of configured files and directories. When
+    ``max_backups`` is greater than zero, older backups are pruned according
+    to ``discard_mode`` (equidistant or oldest). Backup names use
+    ``backup_date_prefix`` as their timestamp format.
+    """
     
     source : list[str] | str = field(default_factory=list, metadata={"description": "a list or single folder path or filepath of which backups shall be made"})
     target : str = field(default=None, metadata={"description": "target folder to store the backups"})
     max_backups : int = field(default=0, metadata={"description": "defaults to 0, which means no maximum amount"})
-    discard_mode : str = field(default=DiscardMode.EQUIDISTANT.value, metadata={"description": f"specifies how to discard backups if the `max_backups` property is exceeded, options are: {" | ".join(member.value for member in DiscardMode)}"})
+    discard_mode : str = field(default=DiscardMode.EQUIDISTANT.value, metadata={"description": f"specifies how to discard backups if the `max_backups` property is exceeded, options are: {' | '.join(member.value for member in DiscardMode)}"})
     backup_date_prefix : str = field(default="%Y%m%d%H%M%S", metadata={"description": "timestamp formatted in the specified way, that is attached in front of filename"})
     zipped : bool = field(default=False, metadata={"description": "specifies whether the backup files are being zipped in target"})
     
