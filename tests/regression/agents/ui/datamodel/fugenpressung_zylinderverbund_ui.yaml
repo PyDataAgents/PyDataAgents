@@ -1,0 +1,46 @@
+formula_set_ids: 
+  - fugenpressung_zylinderverbund
+tabs:
+  - name: Übermaß berechnen
+    description_de: Berechnung des notwendigen Übermaßes bei gegebenem Drehmoment
+    inputs:
+      - M_t
+      - µ_ru
+      - S_r
+      - E_A -> E@mechanical_properties@Material_1
+      - E_I -> E@mechanical_properties@Material_2
+      - nu_A -> nu@mechanical_properties@Material_1
+      - nu_I -> nu@mechanical_properties@Material_2
+      - D_F
+      - l_F
+      - D_aA
+      - D_iI
+      - R_el_A -> R_p02@mechanical_properties@Material_1
+      - R_el_I -> R_p02@mechanical_properties@Material_2
+      - R_zA
+      - R_zI
+    outputs:
+      - U_i
+      - p
+      - S_pA
+      - S_pI
+
+  - name: Drehmoment berechnen
+    description_de: Berechnung des übertragbaren Drehmoments auf Basis eines gegebenen Übermaßes
+    inputs:
+      - U_i
+      - µ_ru
+      - S_r
+      - E_A -> E@mechanical_properties@Material_1
+      - E_I -> E@mechanical_properties@Material_2
+      - nu_A -> nu@mechanical_properties@Material_1
+      - nu_I -> nu@mechanical_properties@Material_2
+      - D_F
+      - l_F
+      - D_aA
+      - D_iI
+      - R_zA
+      - R_zI
+    outputs:
+      - M_t
+      - p

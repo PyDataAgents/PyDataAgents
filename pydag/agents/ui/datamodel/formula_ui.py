@@ -103,7 +103,7 @@ class HomeUi:
         from nicegui import ui
 
         for layout_path in sorted(self.layout_dir.glob('*.yaml')):
-            page = FormulaUI(layout_path, registry=self.registry)
+            page = FormulaUI(layout_path, f_registry=self.registry)
             formula_set = page.formula_set
             if formula_set.id not in self._routes:
                 route = f'{path.rstrip("/")}/{formula_set.id}'
@@ -179,7 +179,7 @@ class FormulaUI:
     creates a standalone route. NiceGUI is only imported when rendering.
     """
 
-    def __init__(self, yaml_path: str | Path, registry: FormulaRegistry | None = None):
+    def __init__(self, yaml_path: str | Path, f_registry: FormulaRegistry | None = None):
         with Path(yaml_path).open(encoding='utf-8') as stream:
             layout = yaml.safe_load(stream)
         if isinstance(layout, dict) and 'formula_set_id' not in layout:
@@ -188,7 +188,7 @@ class FormulaUI:
                 layout['formula_set_id'] = ids[0]
         if not isinstance(layout, dict) or not isinstance(layout.get('formula_set_id'), str):
             raise ValueError('The layout requires a formula_set_id.')
-        self.formula_set = (registry or FormulaRegistry()).formula(layout['formula_set_id'])
+        self.formula_set = (f_registry or FormulaRegistry()).formula(layout['formula_set_id'])
         self.tabs = layout.get('tabs')
         if not isinstance(self.tabs, list) or not self.tabs:
             raise ValueError('The layout requires a non-empty tabs list.')
