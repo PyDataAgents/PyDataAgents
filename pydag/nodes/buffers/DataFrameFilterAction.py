@@ -10,6 +10,10 @@ from ..NodeException import NodeException
 
 @dataclass
 class DataFrameFilterAction(BufferNode, Action):
+    """ 
+    An action that filters data in a buffer node using pandas DataFrame operations. It allows filtering rows based on a specified condition and selecting specific columns to include in the output.
+    """
+    
     
     row_filter : str = field(default=None, metadata={"description": "pandas filter command to apply to filter the rows of the buffer converted to dataframe"})
     column_filter : list[str] = field(default_factory=list, metadata={"description": "list of columns to filter for"})        
