@@ -1,5 +1,7 @@
 from abc import ABC
-from dataclasses import dataclass, field, fields
+import ast
+from dataclasses import Field, dataclass, field, fields
+from pathlib import Path
 from typing import Any
 import uuid
 from loguru import logger
@@ -53,6 +55,12 @@ class DataModel(ABC):
     alias : str = field(default=None, metadata={"description": "short name of the model, must not be unique across sessions, but within sessions", "hidden": False})
     version : str = field(default=None, metadata={"description": "version of the model", "hidden": False})
     language : str = field(default=None, metadata={"description": "language code, in order to select language corresponding outputs", "hidden": False})
+    
+    def __post_init__(self):
+        self._method_input_vars: dict = {}
+        self._method_output_vars: dict = {}
+        self._model_input_vars: dict = {}
+        self._model_output_vars: dict = {}
         
     def set_property(self, property_name : str, value : Any):
         """ sets the property specified by `property_name` to the given `value`
@@ -140,3 +148,130 @@ class DataModel(ABC):
                 str: fully qualified class name
         """
         return f"{self.__class__.__module__}.{self.__class__.__qualname__}"
+    
+    def _find_method_vars(self):
+        script_path = Path(__file__).resolve()
+        source_code = script_path.read_text(encoding="utf-8")
+        # Parse file into AST
+        tree = ast.parse(source_code)
+        
+        # collect all method inputs and outputs
+        visitor1 = DataModelReadAccessVisitor()
+        visitor1.visit(tree)
+        read_vars : dict = visitor1.read_accesses
+        visitor2 = DataModelWriteAccessVisitor()
+        visitor2.visit(tree)
+        write_vars : dict = visitor2.write_accesses
+        all_vars = set()
+        for key, wv in write_vars.items():
+            all_vars.update(wv)
+            if key in read_vars:
+                rv : list = read_vars[key]                
+                all_vars.update(rv)
+                for v in wv:
+                    if v in rv:
+                        rv.remove(v)
+                read_vars[key] = rv               
+        self._method_input_vars = read_vars
+        self._method_output_vars = write_vars
+        
+        # collect all input and output model variables
+        out_vars : set
+        for k, out_vars in write_vars.items():
+            for ov in out_vars:
+                self._model_output_vars.update({ov: ov})
+        input_vars : set
+        for k, input_vars in read_vars.items():
+            for iv in input_vars:
+                if iv not in self._model_output_vars:
+                    self._model_input_vars.update({iv: iv})
+                    
+        # collect special input/output variables:
+        field : Field
+        for field in fields(self.__class__):
+            ut = field.metadata.get("ui_type", None)
+            if ut:
+                match ut:
+                    case "image":
+                        self._model_output_vars.update({field.name: field.name})
+                    case "video":
+                        self._model_output_vars.update({field.name: field.name})
+                    case "audio":
+                        self._model_output_vars.update({field.name: field.name})
+                    case "file":
+                        self._model_input_vars.update({field.name: field.name})
+            
+        # validate if method properties exist in model properties
+        #data_model = ClassUtils.load_instance(self.model_path, self.model_name)
+        self._validate_properties(all_vars)
+
+    def _validate_properties(self, properties : set):
+        for prop in properties:
+            if not self.has_property(prop):
+                raise ServiceException(f"the script calls a property '{prop}', that does not exist in the model")
+
+    
+class DataModelReadAccessVisitor(ast.NodeVisitor):
+    def __init__(self):
+        self.read_accesses = {}   # function_name -> set of property names
+        self.current_func = None
+        self.current_class = None
+
+    def visit_ClassDef(self, node):
+        # Enter the class
+        previous_class = self.current_class
+        self.current_class = node.name
+        self.generic_visit(node)
+        self.current_class = previous_class  # restore previous class after leaving
+
+    def visit_FunctionDef(self, node):
+         # Only track methods inside a class
+        if self.current_class is None:
+            return
+        # track which function we are in
+        qualified_name = f"{self.current_class}.{node.name}"
+        self.current_func = qualified_name
+        self.read_accesses[qualified_name] = set()
+        self.generic_visit(node)
+        self.current_func = None
+
+    def visit_Attribute(self, node):
+        # check for "dm.something"
+        if isinstance(node.value, ast.Name) and node.value.id == "self":
+            # Are we inside a store (= assignment target) or a read?
+            if not isinstance(getattr(node, "ctx", None), ast.Store):
+                if self.current_func:
+                    self.read_accesses[self.current_func].add(node.attr)
+        self.generic_visit(node)
+
+class DataModelWriteAccessVisitor(ast.NodeVisitor):
+    def __init__(self):
+        self.write_accesses = {}   # function_name -> set of property names
+        self.current_func = None
+        self.current_class = None
+    
+    def visit_ClassDef(self, node):
+        # Enter the class
+        previous_class = self.current_class
+        self.current_class = node.name
+        self.generic_visit(node)
+        self.current_class = previous_class  # restore previous class after leaving 
+
+    def visit_FunctionDef(self, node):
+        if self.current_class is None:
+            return
+        # Track the current function (with class)
+        qualified_name = f"{self.current_class}.{node.name}"
+        self.current_func = qualified_name
+        self.write_accesses[qualified_name] = set()
+        self.generic_visit(node)
+        self.current_func = None
+
+    def visit_Attribute(self, node):
+        # check for "dm.something"
+        if isinstance(node.value, ast.Name) and node.value.id == "self":
+            # Are we inside a store (= assignment target) or a read?
+            if isinstance(getattr(node, "ctx", None), ast.Store):
+                if self.current_func:
+                    self.write_accesses[self.current_func].add(node.attr)
+        self.generic_visit(node)
