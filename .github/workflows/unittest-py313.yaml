@@ -42,7 +42,7 @@ jobs:
         run: pip install ".[ui, iiot, dcos, office, browser, cad, db, dsp, ocr, sap, sftp, llm, vision, sim]"
 
       - name: Install pytest
-        run: pip install pytest
+        run: pip install pytest, pytest-asyncio
 
       - name: Run unit tests
         run: pytest tests/unit --junitxml=unit-test-results.xml
