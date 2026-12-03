@@ -61,6 +61,7 @@ class DataModel(ABC):
         self._method_output_vars: dict = {}
         self._model_input_vars: dict = {}
         self._model_output_vars: dict = {}
+        self._find_method_vars()
         
     def set_property(self, property_name : str, value : Any):
         """ sets the property specified by `property_name` to the given `value`
@@ -208,7 +209,7 @@ class DataModel(ABC):
     def _validate_properties(self, properties : set):
         for prop in properties:
             if not self.has_property(prop):
-                raise ServiceException(f"the script calls a property '{prop}', that does not exist in the model")
+                raise KeyError(f"the script calls a property '{prop}', that does not exist in the model")
 
     
 class DataModelReadAccessVisitor(ast.NodeVisitor):
