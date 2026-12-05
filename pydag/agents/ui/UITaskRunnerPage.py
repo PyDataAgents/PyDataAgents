@@ -2,10 +2,10 @@ from typing import Any
 from nicegui import ui
 from nicegui.element import Element
 
-from ..agents.Agent import Agent
-from ..services.Service import Service
-from ..services.tasks.TaskRunnerService import TaskRunnerService
-from .UIElements import UIPage
+from pydag.agents.Agent import Agent
+from pydag.services.Service import Service
+from pydag.services.tasks.TaskRunnerService import TaskRunnerService
+from pydag.agents.ui.UIElements import UIPage
 
 DO_FILTER : bool = False
 

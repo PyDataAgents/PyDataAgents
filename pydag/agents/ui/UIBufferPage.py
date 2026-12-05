@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 
 from nicegui import ui
 
-from pydag.ui.UIElements import PlotCard, UIPage
+from pydag.agents.ui.UIElements import PlotCard, UIPage
 
 
 @dataclass

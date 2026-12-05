@@ -4,7 +4,7 @@ from nicegui import ui
 
 from pydag.agents.Agent import Agent
 from pydag.agents.app.AgentApp import AgentApp
-from pydag.agents.ui.UIDataModelPage import UIDataModelPage
+from pydag.agents.ui.UIDataModelPage2 import UIDataModelPage
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.agents.ui.UIBufferPage import UIBufferPage
 from pydag.agents.ui.UIElements import BufferTable, EditableTable, PlotCard

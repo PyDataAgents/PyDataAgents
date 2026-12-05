@@ -7,7 +7,7 @@ from nicegui import ui
 
 from loguru import logger
 
-from .UIElements import UIComponent, UIPage
+from pydag.agents.ui.UIElements import UIComponent, UIPage
 
 
 PLOT_TYPES = {

@@ -1,6 +1,6 @@
 import time
 from pydag.agents.Agent import Agent
-from pydag.agents.app.AgentApp import AgentApp
+from pydag.app.AgentApp import AgentApp
 from pydag.buffers.ListBuffer import ListBuffer
 from pydag.buffers.DataType import DataType
 from pydag.services.MappingType import MappingType

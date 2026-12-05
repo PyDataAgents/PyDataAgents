@@ -12,14 +12,14 @@ from nicegui.elements.video import Video
 from nicegui.elements.upload import Upload
 from nicegui.elements.select import Select
 
-from .UIException import UIException
-from .UIElements import EditableTable, UIPage
-from ..services.datamodel.DataModel import DataModel
-from ..services.datamodel.DataModelService import DataModelService
+from pydag.agents.ui.UIException import UIException
+from pydag.agents.ui.UIElements import EditableTable, UIPage
+from pydag.services.datamodel.DataModel import DataModel
+from pydag.services.datamodel.DataModelService import DataModelService
 
 
 @dataclass
-class UIDataModelPage(UIPage):
+class UIDataModelPage2(UIPage):
     """ UI page for displaying `DataModelService`. """
     
     path : str = field(default="/data_model", metadata={"description": ""})

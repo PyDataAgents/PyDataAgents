@@ -2,9 +2,9 @@ from dataclasses import dataclass, field
 
 from nicegui import ui
 
-from ..services.Service import Service
-from ..buffers.Buffer import Buffer
-from .UIElements import AgentElementConfigForm, UIPage
+from pydag.services.Service import Service
+from pydag.buffers.Buffer import Buffer
+from pydag.agents.ui.UIElements import AgentElementConfigForm, UIPage
 
 
 @dataclass

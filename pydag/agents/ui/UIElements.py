@@ -11,16 +11,16 @@ from nicegui.element import Element
 import plotly.graph_objs as go
 
 
-from ..utils.DataUtils import DataUtils
-from ..agents.AgentKeywords import AgentKeywords
-from ..agents.AgentElement import AgentElement
-from ..agents.AgentStates import AgentElementState, ServiceState, BufferState, NodeState
-from ..buffers.TimedBuffer import TimedBuffer
-from ..buffers.Buffer import Buffer
+from pydag.utils.DataUtils import DataUtils
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.agents.AgentElement import AgentElement
+from pydag.agents.AgentStates import AgentElementState, ServiceState, BufferState, NodeState
+from pydag.buffers.TimedBuffer import TimedBuffer
+from pydag.buffers.Buffer import Buffer
 
 if TYPE_CHECKING:
-    from ..agents.Agent import Agent
-    from ..agents.app.AgentApp import AgentApp
+    from pydag.agents.Agent import Agent
+    from pydag.agents.app.AgentApp import AgentApp
 
 class UIType(str, enum.Enum):
     PLOT = "PLOT"

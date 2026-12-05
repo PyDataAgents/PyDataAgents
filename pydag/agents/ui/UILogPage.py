@@ -2,7 +2,7 @@ from __future__ import annotations
 from nicegui import ui
 
 from pydag.agents.Agent import Agent
-from pydag.ui.UIElements import UIPage
+from pydag.agents.ui.UIElements import UIPage
 from pydag.utils.logs.LogUtils import LOGS
 from pydag.utils.logs.LogStore import LogEntry
 

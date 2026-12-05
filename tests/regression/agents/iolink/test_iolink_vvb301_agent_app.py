@@ -2,7 +2,7 @@
 import os
 
 from pydag.agents.Agent import Agent
-from pydag.agents.app.AgentApp import AgentApp
+from pydag.app.AgentApp import AgentApp
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.services.ThreadType import ThreadType
 from pydag.services.iolink.IOLinkService import IOLinkService

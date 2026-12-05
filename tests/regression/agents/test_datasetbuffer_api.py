@@ -1,5 +1,5 @@
 from pydag.agents.Agent import Agent
-from pydag.agents.app.AgentApp import AgentApp
+from pydag.app.AgentApp import AgentApp
 from pydag.buffers.DatasetBuffer import DatasetBuffer
 
 

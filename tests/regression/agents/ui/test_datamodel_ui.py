@@ -1,6 +1,6 @@
 from pydag.agents.Agent import Agent
 from pydag.agents.app.AgentApp import AgentApp
-from pydag.agents.ui.UIDataModelPage import UIDataModelPage
+from pydag.agents.ui.UIDataModelPage2 import UIDataModelPage
 from pydag.services.datamodel.DataModelService import DataModelService
 from tests.unit.services.datamodel.SimpleDataModel import SimpleDataModel
 

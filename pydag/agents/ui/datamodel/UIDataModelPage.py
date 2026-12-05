@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from typing import Any, Tuple, get_origin
 import uuid
-
+import copy
 from nicegui import app, ui
 from nicegui.element import Element
 from nicegui.elements.image import Image
@@ -12,9 +12,9 @@ from nicegui.elements.video import Video
 from nicegui.elements.upload import Upload
 from nicegui.elements.select import Select
 
-from pydag.ui.UIException import UIException
+from pydag.agents.ui.UIException import UIException
 from pydag.agents.Agent import Agent
-from pydag.ui.UIElements import EditableTable, UIPage
+from pydag.agents.ui.UIElements import EditableTable, UIPage
 from pydag.services.datamodel.DataModel import DataModel
 
 
@@ -31,13 +31,12 @@ class UIDataModelPage(UIPage):
         self._nc : int = columns
         self._columns : list[Element] = []
         self._ui_field_elements : dict[str, Element] = {}
-        self._ui_session_id_elem : Element = None
-        self._ui_model_id_elem : Element = None
         self._suspend_on_change: bool = False
         
     def _render(self):
+        dm : DataModel = copy.copy(self._dm)
         self.create_header(f"Data Model {self._dm.__name__} - Dashboard")
-        doc : str = self._dm.__doc__
+        doc : str = dm
         # add global css 
         ui.add_head_html("""
             <style>
@@ -50,14 +49,14 @@ class UIDataModelPage(UIPage):
             </style>
         """)
         ui.label(doc)
-        self._create_fields()
-        ui.timer(0, self._init_model_session, once=True)
+        self._create_fields(dm)
+        ui.timer(0, self._update_fields(dm), once=True)
         
-    def _create_fields(self):        
-        data_fields : Tuple[Field] = fields(self._dm.__class__)        
+    def _create_fields(self, dm : DataModel):        
+        data_fields : Tuple[Field] = fields(dm.__class__)        
         field : Field
-        input_vars : dict[str, str] = self._dm.get_input_variables()
-        output_vars : dict[str, str] = self._dm.get_output_variables()
+        input_vars : dict[str, str] = dm.get_input_variables()
+        output_vars : dict[str, str] = dm.get_output_variables()
         
         # go through all fields an search for design choices regarding number of columns and field groups       
         for col in self._columns:
@@ -161,7 +160,7 @@ class UIDataModelPage(UIPage):
                                     else:
                                         raise UIException("type table requires ui_options")
                                 case "file":
-                                    elem = ui.upload(on_upload=lambda data, name=n: self._on_change(data, name=name))
+                                    elem = ui.upload(on_upload=lambda data, name=n: self._on_change(dm, name=name, e=data))
                                 case "audio":
                                     elem = ui.audio(src=v)
                                     if o:
@@ -221,7 +220,7 @@ class UIDataModelPage(UIPage):
                                 elem = ui.input(label=l, value=v).classes("border border-gray-300")
                         if n in input_vars:
                             if isinstance(elem, EditableTable):
-                                elem.on_change(lambda data, name=n: self._on_change(data, name=name))
+                                elem.on_change(lambda data, name=n: self._on_change(dm, name=name, e=data))
                             elif isinstance(elem, Select):
                                 elem.on_value_change(self._on_change)
                             elif isinstance(elem, Upload):
@@ -242,13 +241,11 @@ class UIDataModelPage(UIPage):
                 if h:
                     f -= 1
 
-    async def _on_change(self, e, name : str = None):
+    async def _on_change(self, dm : DataModel, name : str = None, e : Any = None):
         if self._suspend_on_change:
             return
         self._suspend_on_change = True
         try:
-            session_id = self._ui_session_id_elem.value
-            model_id = self._ui_model_id_elem.value
             if isinstance(e, list):
                 property_name = name
                 value = e
@@ -262,19 +259,17 @@ class UIDataModelPage(UIPage):
             else:
                 property_name = e.sender.props.get("name")
                 value = e.sender.value
-            await self._dm.set_property(property_name, value)
+            await dm.set_property(property_name, value)
             # update ui elements
-            self._update_fields()
-            with self._ui_session_id_elem:
-                ui.notify(f"{DataModel.__name__} [{model_id}] updated in session [{session_id}]", color="green", position="bottom")
+            self._update_fields(dm)
         except Exception as e:
             print(e)
         finally:
             self._suspend_on_change = False
         
-    def _update_fields(self):
-        if self._dm:
-            data : dict[str, Any] = self._dm.to_dict()
+    def _update_fields(self, dm : DataModel):
+        if dm:
+            data : dict[str, Any] = dm.to_dict()
             for k, v in data.items():
                 if k in self._ui_field_elements:
                     if isinstance(self._ui_field_elements[k], Image) or isinstance(self._ui_field_elements[k], Audio) or isinstance(self._ui_field_elements[k], Video):
@@ -291,18 +286,6 @@ class UIDataModelPage(UIPage):
                     if isinstance(self._ui_field_elements[k], Select):
                         if "data-options" in self._ui_field_elements[k]._props:
                             option_name : str = self._ui_field_elements[k]._props["data-options"]
-                            options : list | dict = self._dm.get_value(option_name)
+                            options : list | dict = dm.get_value(option_name)
                             self._ui_field_elements[k].set_options(options)
-                                                
-    async def _init_model_session(self):
-        with ui.footer().classes("bg-primary text-white"):
-            with ui.row().classes("w-1/2 items-center gap-4"):
-                self._ui_session_id_elem = ui.input(label="Session ID", value="session_id").props("readonly name=session_id input-class=text-white label-color=white").classes("flex-1 text-white").style("width: fit-content")
-                self._ui_model_id_elem = ui.input(label="Model ID", value="model_id").props("readonly name=model_id input-class=text-white label-color=white").classes("flex-1 text-white")
-        # update the fields with the current model data
-        self._update_fields()
-
-    async def _load_session_ids(self) -> Tuple[str, str]:
-        session_id = await ui.run_javascript("localStorage.session_id")
-        model_id = await ui.run_javascript("localStorage.model_id")
-        return session_id, model_id
+     

@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from pydag.ui.UIPlotPage import (
+from pydag.agents.ui.UIPlotPage import (
     _AxisSelection,
     _AxisSelector,
     _PlotDefinition,

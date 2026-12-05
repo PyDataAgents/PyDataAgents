@@ -1,6 +1,6 @@
 import sys
 from pydag.agents.AgentModule import AgentModule
-from pydag.agents.app.AgentApp import AgentApp
+from pydag.app.AgentApp import AgentApp
 
 if __name__ == "__main__":
     #AgentModule.load_iiot_modules(skip_ads=True)      

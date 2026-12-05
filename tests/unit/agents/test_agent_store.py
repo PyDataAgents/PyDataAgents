@@ -1,6 +1,6 @@
 import os
 
-from pydag.agents.AgentStore import AgentStore
+from pydag.agents.app.AgentStore import AgentStore
 
 
 def test_agent_template_loading():
