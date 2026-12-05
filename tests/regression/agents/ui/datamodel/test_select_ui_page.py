@@ -1,8 +1,8 @@
 from pydag.agents.Agent import Agent
 from pydag.agents.app.AgentApp import AgentApp
-from pydag.agents.ui.UIDataModelPage2 import UIDataModelPage
+from pydag.agents.ui.UIDataModelPage2 import UIDataModelPage2
 from pydag.services.datamodel.DataModelService import DataModelService
-from tests.regression.agents.ui.SelectDataModel import SelectDataModel
+from tests.regression.agents.ui.datamodel.SelectDataModel import SelectDataModel
 
 def test_000():
     ag = Agent()
@@ -13,6 +13,6 @@ def test_000():
     
     app = AgentApp(port=8081, with_ui=True, with_api=False, dark_mode=False)
     app.set_agent(ag)
-    app.add_ui_page(UIDataModelPage(ag, dms))
+    app.add_ui_page(UIDataModelPage2(ag, dms))
     app.create()
     app.run()
