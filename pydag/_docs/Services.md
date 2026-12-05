@@ -20,6 +20,7 @@
 | [`CsvReadService`](#csvreadservice-in-pydagservicescsvcsvreadservicepy) | `MappingService` for reading data from CSV files.     |
 | [`CsvWriteService`](#csvwriteservice-in-pydagservicescsvcsvwriteservicepy) | `WriteService` for writing data to CSV files.     |
 | [`DataModelService`](#datamodelservice-in-pydagservicesdatamodeldatamodelservicepy) | `Service` that enables modeling of data, in terms of script based computations on complex data relationships (e.g. to model machine elements or similar)<br>Model execution / model handlerthis file aggregates a chain of method calls, depending on the dependencies of the methods on dataclass variables.This means that only those methods are executed whose variables have changed.The model handler also registers variable inputs (from outside) and method outputs and then initiates the execution of methods accordingly.<br><br>Example of a model file:```pythonimport pandas as pdfrom pydag.services.datamodel.DataModel import DataModel@dataclassclass SimpleDataModel(DataModel):    a : float = field(default=None, metadata={"description": "variable 1"})    b : float = field(default=None, metadata={"description": "variable 2"})    c : float = field(default=None, metadata={"description": "variable 3", "hidden": True})    t : str = field(default=None, metadata={"description": "text variable 1", "hidden": True})    def method1(self):        self.b = self.a * 2 + 10.0        self.c = self.a + self.c        def method2(self):        self.t = f"Hello World {self.c}"        def method3(self, dms : DataModelService):        df = dms.lookup_table('NAME_OF_TABLE')        values = df.query(f"COL1 > 30 and COL2 <= {self.a}")        self.value = values["COL1"].to_list()[0]    ```<br>The model files always have to inherit from `DataModel`, they are `dataclasses` and all properties should be introduced as `fields`.<br><br>As an additional argument to `DataModel` methods the argument `dms` of type `DataModelService` can be passed, which allows acces to the lookup-tables via dms.lookup_store([Name of the table]) with Pandas Dataframes can be provided in order to lookup values based on model variables |
+| [`FormulaService`](#formulaservice-in-pydagservicesdatamodelformulaservicepy) |  |
 | [`MultiModelService`](#multimodelservice-in-pydagservicesdatamodelmultimodelservicepy) | `Service` that allows the management of multiple `Datamodel`s at once, enhancing the `DataModelService` capabilities     |
 | [`InfluxDbService`](#influxdbservice-in-pydagservicesdbinfluxdbservicepy) | `MappingService` thats reads or writes to InfluxDB.<br>Address Schema:<br>address = "b=[bucket];m=[measurement];f=[field]" |
 | [`SQLService`](#sqlservice-in-pydagservicesdbsqlservicepy) |  |
@@ -34,7 +35,7 @@
 | [`FolderObserveMailService`](#folderobservemailservice-in-pydagservicesdocumentsfolderobservemailservicepy) | `Service` to observe a folder for new files and alert by mail on events. |
 | [`NpzService`](#npzservice-in-pydagservicesdocumentsnpzservicepy) | `MappingService` that retrieves data from a *.npz numpy file         |
 | [`Backup`](#backup-in-pydagservicesdocumentsrollingbackupservicepy) |  |
-| [`RollingBackupService`](#rollingbackupservice-in-pydagservicesdocumentsrollingbackupservicepy) |  |
+| [`RollingBackupService`](#rollingbackupservice-in-pydagservicesdocumentsrollingbackupservicepy) | The `Service` observes a source folder or files and copies each existing source into thetarget directory, optionally storing backups as ZIP archives. Create timestamped backups of configured files and directories. When``max_backups`` is greater than zero, older backups are pruned accordingto ``discard_mode`` (equidistant or oldest). Backup names use``backup_date_prefix`` as their timestamp format. |
 | [`HttpService`](#httpservice-in-pydagserviceshttphttpservicepy) | `MappingService` for reading and writing data from/to http endpoints     |
 | [`IOLinkService`](#iolinkservice-in-pydagservicesiolinkiolinkservicepy) | A `ReadService`, that reads process data from an IOLink Device via IoT API.The endpoint 'http://{self.host}/iolinkmaster/port[{self.port}]/iolinkdevice/pdin/getdata' is used for data collection.In order to serve the data correctly into `Buffer`s, an IODD schema file has to be provided (as .zip or .xml).The `MappingService` `addresses` property can be used to extract only partial data, by specifying the required keys as list. |
 | [`VVB301Service`](#vvb301service-in-pydagservicesiolinksensorsvvb301servicepy) | A `MappingService` that reads BLOB data from IOLink Device VVB301         |
@@ -47,6 +48,7 @@
 | [`OpcUaService`](#opcuaservice-in-pydagservicesopcuaopcuaservicepy) | `MappingService` for reading and writing data from/to OPC UA servers.     |
 | [`DashPlotService`](#dashplotservice-in-pydagservicesplotdashplotservicepy) |  |
 | [`PlotlifyService`](#plotlifyservice-in-pydagservicesplotplotlifyservicepy) |  |
+| [`PlotlyService`](#plotlyservice-in-pydagservicesplotplotlyservicepy) |  |
 | [`S7Service`](#s7service-in-pydagservicess7s7servicepy) | `MappingService`reading from and writing to S7 PLCs.     |
 | [`SAPNetWeaverRFCService`](#sapnetweaverrfcservice-in-pydagservicessapsapnetweaverrfcservicepy) |  |
 | [`SAPODataService`](#sapodataservice-in-pydagservicessapsapodataservicepy) |  |
@@ -663,6 +665,31 @@ data_model_service = DataModelService(
 ```
 
 [Go to Summary](#summary)
+## `FormulaService` (in `pydag\services\datamodel\FormulaService.py`)
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
+| `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
+| `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
+| `formula_sources` | `list[str]` | `"<string>"` |  |
+| `material_sources` | `list[str]` | `"<string>"` |  |
+
+
+```python
+# Example usage of `FormulaService`
+from pydag.services.datamodel.FormulaService import FormulaService  # Adjust import if needed
+
+formula_service = FormulaService(
+	auto_start=True,
+	id="<string>",
+	load_on_install=False,
+	formula_sources="<string>",
+	material_sources="<string>"
+)
+```
+
+[Go to Summary](#summary)
 ## `MultiModelService` (in `pydag\services\datamodel\MultiModelService.py`)
 
 `Service` that allows the management of multiple `Datamodel`s at once, enhancing the `DataModelService` capabilities
@@ -1106,7 +1133,7 @@ npz_service = NpzService(
 | `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
 | `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
 | `path` | `Path` | `"<value>"` |  |
-| `timestamp` | `datetime` | `"2026-11-29T20:44:17Z"  # datetime as ISO string` |  |
+| `timestamp` | `datetime` | `"2026-12-02T21:12:41Z"  # datetime as ISO string` |  |
 
 
 ```python
@@ -1117,13 +1144,18 @@ backup = Backup(
 	id="<string>",
 	load_on_install=False,
 	path="<value>",
-	timestamp="2026-11-29T20:44:17Z"  # datetime as ISO string
+	timestamp="2026-12-02T21:12:41Z"  # datetime as ISO string
 )
 ```
 
 [Go to Summary](#summary)
 ## `RollingBackupService` (in `pydag\services\documents\RollingBackupService.py`)
 
+The `Service` observes a source folder or files and copies each existing source into the
+target directory, optionally storing backups as ZIP archives. Create timestamped backups of configured files and directories. When
+``max_backups`` is greater than zero, older backups are pruned according
+to ``discard_mode`` (equidistant or oldest). Backup names use
+``backup_date_prefix`` as their timestamp format.
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
@@ -1626,6 +1658,27 @@ dash_plot_service = DashPlotService(
 from pydag.services.plot.PlotlifyService import PlotlifyService  # Adjust import if needed
 
 plotlify_service = PlotlifyService(
+	auto_start=True,
+	id="<string>",
+	load_on_install=False
+)
+```
+
+[Go to Summary](#summary)
+## `PlotlyService` (in `pydag\services\plot\PlotlyService.py`)
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
+| `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
+| `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
+
+
+```python
+# Example usage of `PlotlyService`
+from pydag.services.plot.PlotlyService import PlotlyService  # Adjust import if needed
+
+plotly_service = PlotlyService(
 	auto_start=True,
 	id="<string>",
 	load_on_install=False

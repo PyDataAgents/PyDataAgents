@@ -4,7 +4,13 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
-      - develop
+      - main
+    paths:
+      - "pydag/**"
+      - "tests/unit/**"
+      - "pyproject.toml"
+  push:
+    branches:
       - main
     paths:
       - "pydag/**"
@@ -33,10 +39,10 @@ jobs:
             ${{ runner.os }}-pip-
 
       - name: Install project dependencies
-        run: pip install ".[ui, iiot, docs, office, browser, cad, db, dsp, ocr, sftp, llm, sim]"
+        run: pip install ".[ui, iiot, docs, office, browser, cad, db, dsp, ocr, sftp, llm, vision, sim]"
 
       - name: Install pytest
-        run: pip install pytest
+        run: pip install pytest, pytest-asyncio
 
       - name: Run unit tests
         run: pytest tests/unit --junitxml=unit-test-results.xml

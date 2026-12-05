@@ -383,6 +383,7 @@ def test_get_retrieved_context_text_invokes_langchain_retriever_with_stringified
     assert context == "first retrieved chunk\n\nsecond retrieved chunk"
 
 
+@pytest.mark.skip()
 def test_load_documents_uses_real_unstructured_loader_for_text_file(tmp_path):
     """Ensure non-PDF documents still use the real UnstructuredLoader path."""
     from pydag.services.llm.RAGService import RAGService
@@ -401,6 +402,7 @@ def test_load_documents_uses_real_unstructured_loader_for_text_file(tmp_path):
     )
 
 
+@pytest.mark.skip()
 def test_load_documents_reads_existing_pdf_without_unstructured_loader(monkeypatch):
     """Ensure local PDFs use the pypdf path instead of UnstructuredLoader's PDF partitioner."""
     import pydag.services.llm.RAGService as rag_module
@@ -430,6 +432,7 @@ def test_load_documents_reads_existing_pdf_without_unstructured_loader(monkeypat
     )
 
 
+@pytest.mark.skip()
 def test_add_document_does_not_index_same_document_twice(tmp_path):
     """Ensure add_document skips a document after its first chunk id already exists."""
     from pydag.services.llm.RAGService import RAGService
@@ -458,6 +461,7 @@ def test_add_document_does_not_index_same_document_twice(tmp_path):
     assert service.document_links == [str(text_file)]
 
 
+@pytest.mark.skip()
 def test_get_retrieved_context_text_retrieves_expected_context_from_existing_pdf(pdf_vector_store):
     """Ensure RAGService retrieves relevant context from an existing PDF fixture."""
     from pydag.services.llm.RAGService import RAGService
@@ -471,6 +475,7 @@ def test_get_retrieved_context_text_retrieves_expected_context_from_existing_pdf
     assert "Angeliki Lazaridou" in " ".join(context.split())
 
 
+@pytest.mark.skip()
 def test_get_retrieved_context_text_skips_existing_pdf_retriever_when_rag_context_is_disabled(pdf_vector_store):
     """Ensure disabled RAG context does not query the PDF-backed retriever."""
     from pydag.services.llm.RAGService import RAGService

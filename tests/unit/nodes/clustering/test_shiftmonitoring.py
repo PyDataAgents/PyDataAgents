@@ -47,6 +47,7 @@ def test_pca_returns_last_n_samples():
             assert l_1 > 0 and l_1 == n, f"Data length out of bounds: {l_1}"
             
     sine_buff.uninstall()
+    time.sleep(1)
 
 
 
@@ -84,6 +85,9 @@ def test_shift_monitoring_with_pca_on_sine():
         shift.execute()
         data = shift.get_buffer().data(persistent=True) # We extract the last two samples
         print(data)
+        
+    sine_buff.uninstall()
+    time.sleep(1)
 
 
 
@@ -114,7 +118,8 @@ def test_shift_monitoring_raw_sine_no_features():
             assert len(list(data.values())[0]) == 1 # Always one value is returned
             assert len(list(data.values())) == 6 # Signal buffer returns four keys: values-decision, values-shift, timestamps-decision and timestamps-shift and for each key one value is returned + timestamps and index
 
-
+    sine_buff.uninstall()
+    time.sleep(1)
 
 def test_shift_monitoring_raw_sine_more_inference_samples():
     "Test 002 but with more inference samples."
@@ -146,6 +151,9 @@ def test_shift_monitoring_raw_sine_more_inference_samples():
                 assert len(list(data.values())) == 6 # Signal buffer returns keys: values-decision, values-shift, timestamps-decision and timestamps-shift  and for each key one value is returned + timestamps and index
                 assert all([isinstance(val, list) for val in data.values()]), "Values are not stored as lists."
                 assert len(set([len(val) for val in data.values()])) == 1 # All lists must have the same length.
+    
+    sine_buff.uninstall()
+    time.sleep(1)
 
 def test_shift_monitoring_raw_sine_return_input_values():
     "Test 002 but with more inference samples and input values returned"
@@ -177,6 +185,9 @@ def test_shift_monitoring_raw_sine_return_input_values():
                 assert len(list(data.values())) == 12 # Signal buffer returns: values-decision, values-shift, timestamps-decision, timestamps-shift values-0, values-1, values-2, timestamps-0, timestamps-1, timestamps-2 + timestamps and index
                 assert all([isinstance(val, list) for val in data.values()]), "Values are not stored as lists."
                 assert len(set([len(val) for val in data.values()])) == 1 # All lists must have the same length.
+    
+    sine_buff.uninstall()
+    time.sleep(1)
 
 
 def test_shift_monitoring_return_input_two_channels():
@@ -209,6 +220,8 @@ def test_shift_monitoring_return_input_two_channels():
                 assert all([isinstance(val, list) for val in data.values()]), "Values are not stored as lists."
                 assert len(set([len(val) for val in data.values()])) == 1 # All lists must have the same length.
 
+    sine_buff.uninstall()
+    time.sleep(1)
 
 
 
@@ -239,15 +252,13 @@ def test_shift_monitoring_on_ucr_car_dataset():
                 assert all([isinstance(val, list) for val in data.values()]), "Values are not stored as lists."
                 assert len(set([len(val) for val in data.values()])) == 1 # All lists must have the same length.
 
-
+    signal.uninstall()
+    time.sleep(1)
 
 
 def test_shift_monitoring_on_blobs_detects_shifts():
     "Test Functionality on Blobs data without feature extraction to really identify shifts in data."
     "Test that the returned data is correctly formatted as lists and has a consistent length."
-
-    
-
     signal = DatasetBuffer(dataset_name="Blobs", sort_by_y=True)
     signal.install()
     
@@ -298,4 +309,7 @@ def test_shift_monitoring_on_blobs_detects_shifts():
                 pass
                 #fig.savefig(f"C:/Users/tobia/Python Scripts/PyDataAgents-DataElements/resources/outputs/shiftmonitoring_test007_plot_iteration{i}.png")
             fig.show()
+        
+    signal.uninstall()
+    time.sleep(1)
 

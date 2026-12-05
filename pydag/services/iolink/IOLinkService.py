@@ -69,7 +69,7 @@ class IOLinkService(ReadService):
                     a += 1
             else:
                 if len(self.get_buffers()) != len(self._pdin_schema["fields"]):
-                    raise ServiceException((f"Number of fields in schema ({len(self._pdin_schema["fields"])}) must match the number of {Buffer.__name__}s ({len(self.get_buffers)})"))
+                    raise ServiceException((f"Number of fields in schema ({len(self._pdin_schema['fields'])}) must match the number of {Buffer.__name__}s ({len(self.get_buffers)})"))
                 schema_iter = iter(self._pdin_schema["fields"])
                 for key, buffer in self.get_buffers().items():
                     field = next(schema_iter)
