@@ -14,8 +14,8 @@ from nicegui.elements.select import Select
 
 from .UIException import UIException
 from .UIElements import EditableTable, UIPage
-from ...services.datamodel.DataModel import DataModel
-from ...services.datamodel.DataModelService import DataModelService
+from ..services.datamodel.DataModel import DataModel
+from ..services.datamodel.DataModelService import DataModelService
 
 
 @dataclass

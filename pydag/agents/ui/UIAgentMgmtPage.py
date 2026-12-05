@@ -2,8 +2,8 @@ from dataclasses import dataclass, field
 
 from nicegui import ui
 
-from ...services.Service import Service
-from ...buffers.Buffer import Buffer
+from ..services.Service import Service
+from ..buffers.Buffer import Buffer
 from .UIElements import AgentElementConfigForm, UIPage
 
 

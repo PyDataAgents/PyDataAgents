@@ -1,10 +1,10 @@
 from __future__ import annotations
 from nicegui import ui
 
-from ..Agent import Agent
-from .UIElements import UIPage
-from ...utils.logs.LogUtils import LOGS
-from ...utils.logs.LogStore import LogEntry
+from pydag.agents.Agent import Agent
+from pydag.ui.UIElements import UIPage
+from pydag.utils.logs.LogUtils import LOGS
+from pydag.utils.logs.LogStore import LogEntry
 
 class UILogPage(UIPage):
 
@@ -23,7 +23,7 @@ class UILogPage(UIPage):
         @ui.page(self.path)
         def page():
             self._render()
-            self._timer = ui.timer(self._refresh_interval, self.refresh)
+            self._timer = ui.timer(self.refresh_interval, self.refresh)
 
     def _render(self):
         self.create_header(self.__class__.__name__)

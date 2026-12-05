@@ -11,17 +11,17 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 
-from ...utils.ClassUtils import ClassUtils
-from ..api.AgentRESTAPI import AgentRESTAPI
-from ..api.BufferRESTAPI import BufferRESTAPI
-from ..api.NodeRESTAPI import NodeRESTAPI
-from ..api.RESTAPIManager import APIRole, RESTAPIManager
-from ..api.ServiceRESTAPI import ServiceRESTAPI
-from ..ui.UIAgentMgmtPage import UIAgentMgmtPage
-from ..ui.UIBufferPage import UIBufferPage
-from ..ui.UIElements import UIHomePage, UIPage
-from ..AgentException import AgentException
-from ..Agent import Agent
+from pydag.utils.ClassUtils import ClassUtils
+from pydag.agents.api.AgentRESTAPI import AgentRESTAPI
+from pydag.agents.api.BufferRESTAPI import BufferRESTAPI
+from pydag.agents.api.NodeRESTAPI import NodeRESTAPI
+from pydag.agents.api.RESTAPIManager import APIRole, RESTAPIManager
+from pydag.agents.api.ServiceRESTAPI import ServiceRESTAPI
+from pydag.agents.ui.UIAgentMgmtPage import UIAgentMgmtPage
+from pydag.agents.ui.UIBufferPage import UIBufferPage
+from pydag.agents.ui.UIElements import UIHomePage, UIPage
+from pydag.agents.AgentException import AgentException
+from pydag.agents.Agent import Agent
 
 
 @dataclass

@@ -1,6 +1,6 @@
 import os
 
-from pydag.agents.AgentStore import AgentStore
+from pydag.agents.app.AgentStore import AgentStore
 from pydag.agents.app.AgentApp import AgentApp
 from pydag.agents.auth.Auth import AuthManager
 from pydag.agents.app.AgentStoreApp import AgentStoreApp

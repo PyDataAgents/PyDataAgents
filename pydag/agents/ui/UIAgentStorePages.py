@@ -5,18 +5,16 @@ import json
 from nicegui import app, ui
 from typing import TYPE_CHECKING
 
+
+from pydag.agents.Agent import Agent
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.agents.app.AgentApp import AgentApp
+from pydag.agents.auth.Auth import AuthManager, TokenManager
+from pydag.agents.ui.UIElements import UIPage
+
 if TYPE_CHECKING:
     from pydag.agents.app.AgentStoreApp import AgentStoreApp
-
-
-from ..Agent import Agent
-from ..AgentKeywords import AgentKeywords
-from ..app.AgentApp import AgentApp
-from ..auth.Auth import AuthManager, TokenManager
-from .UIElements import UIPage
-
-if TYPE_CHECKING:
-    from ..AgentStore import AgentStore
+    from pydag.agents.app.AgentStore import AgentStore
     
 def requires_role(*roles, login_url="/login"):
     def decorator(func):

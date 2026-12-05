@@ -5,15 +5,15 @@ from pydantic import BaseModel, Field
 
 
 from .RESTAPIManager import APIRole, RESTAPIManager
-from ...buffers.DictBuffer import DictBuffer
-from ..AgentKeywords import AgentKeywords
-from ...utils.DataUtils import DataUtils
-from ...buffers.Buffer import Buffer
-from ...buffers.DataType import DataType
-from ...utils.ClassUtils import ClassUtils
+from ..buffers.DictBuffer import DictBuffer
+from ..agents.AgentKeywords import AgentKeywords
+from ..utils.DataUtils import DataUtils
+from ..buffers.Buffer import Buffer
+from ..buffers.DataType import DataType
+from ..utils.ClassUtils import ClassUtils
 
 if TYPE_CHECKING:
-    from ..Agent import Agent
+    from ..agents.Agent import Agent
  
 class BufferDefinition(BaseModel):
     type : str = Field(default=DictBuffer.__module__, title="type of the buffer to create")

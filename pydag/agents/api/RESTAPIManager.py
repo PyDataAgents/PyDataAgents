@@ -9,10 +9,10 @@ from fastapi import Depends, HTTPException, Security
 from fastapi.security import APIKeyHeader
 
 
-from ...utils.HTMLUtils import HTMLUtils
+from ..utils.HTMLUtils import HTMLUtils
 
 if TYPE_CHECKING:
-    from ..Agent import Agent
+    from ..agents.Agent import Agent
 
 class APIRole(str, Enum):
     ADMIN = "ADMIN"

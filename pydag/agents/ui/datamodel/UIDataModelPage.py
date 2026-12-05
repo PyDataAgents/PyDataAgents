@@ -12,9 +12,9 @@ from nicegui.elements.video import Video
 from nicegui.elements.upload import Upload
 from nicegui.elements.select import Select
 
-from pydag.agents.ui.UIException import UIException
+from pydag.ui.UIException import UIException
 from pydag.agents.Agent import Agent
-from pydag.agents.ui.UIElements import EditableTable, UIPage
+from pydag.ui.UIElements import EditableTable, UIPage
 from pydag.services.datamodel.DataModel import DataModel
 
 

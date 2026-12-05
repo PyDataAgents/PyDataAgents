@@ -6,10 +6,10 @@ from typing import Any
 import uuid
 from loguru import logger
 
-from .app.AgentApp import AgentApp
-from .app.AppException import AppException
-from .AgentKeywords import AgentKeywords
-from ..utils.FileUtils import FileUtils
+from pydag.app.AgentApp import AgentApp
+from pydag.app.AppException import AppException
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.utils.FileUtils import FileUtils
 
 def _run_app_process(app_config: dict) -> None:
     aa : AgentApp = AgentApp.load(app_config)

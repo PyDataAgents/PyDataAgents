@@ -7,9 +7,9 @@ from loguru import logger
 from nicegui import ui
 
 
-from ..app.AgentApp import AgentApp
-from ..ui.UIAgentStorePages import UIAgentStoreLoginPage, UIAgentStorePage
-from ..AgentStore import AgentStore
+from pydag.agents.app.AgentApp import AgentApp
+from pydag.agents.ui.UIAgentStorePages import UIAgentStoreLoginPage, UIAgentStorePage
+from pydag.agents.app.AgentStore import AgentStore
 
 
 @dataclass

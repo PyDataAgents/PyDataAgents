@@ -4,13 +4,13 @@ from fastapi import APIRouter, Depends, Path, Query
 from pydantic import BaseModel, Field
 
 
-from .RESTAPIManager import APIRole, RESTAPIManager
-from ..AgentKeywords import AgentKeywords
-from ...services.Service import Service
-from ...utils.ClassUtils import ClassUtils
+from pydag.agents.api.RESTAPIManager import APIRole, RESTAPIManager
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.services.Service import Service
+from pydag.utils.ClassUtils import ClassUtils
 
 if TYPE_CHECKING:
-    from ..Agent import Agent
+    from pydag.agents.Agent import Agent
 
 class ServiceDefinition(BaseModel):
     definition : Dict[str, Any] = Field(default=None, title="service config")

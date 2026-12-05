@@ -6,18 +6,18 @@ import uuid
 from loguru import logger
 
 
-from .AgentStates import AgentElementState, ServiceState
-from ..utils.ClassUtils import ClassUtils
-from .AgentElementException import AgentElementException
-from .AgentException import AgentException
-from ..nodes.Node import Node
-from .AgentElement import AgentElement
-from ..services.statemachine.StatemachineService import StatemachineService
-from .AgentKeywords import AgentKeywords
+from pydag.agents.AgentStates import AgentElementState, ServiceState
+from pydag.utils.ClassUtils import ClassUtils
+from pydag.agents.AgentElementException import AgentElementException
+from pydag.agents.AgentException import AgentException
+from pydag.nodes.Node import Node
+from pydag.agents.AgentElement import AgentElement
+from pydag.services.statemachine.StatemachineService import StatemachineService
+from pydag.agents.AgentKeywords import AgentKeywords
 
 if TYPE_CHECKING:
-    from ..buffers.Buffer import Buffer
-    from ..services.Service import Service
+    from pydag.buffers.Buffer import Buffer
+    from pydag.services.Service import Service
 
 
 @dataclass

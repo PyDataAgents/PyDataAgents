@@ -2,9 +2,9 @@ from typing import Any
 from nicegui import ui
 from nicegui.element import Element
 
-from ..Agent import Agent
-from ...services.Service import Service
-from ...services.tasks.TaskRunnerService import TaskRunnerService
+from ..agents.Agent import Agent
+from ..services.Service import Service
+from ..services.tasks.TaskRunnerService import TaskRunnerService
 from .UIElements import UIPage
 
 DO_FILTER : bool = False

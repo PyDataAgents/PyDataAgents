@@ -4,11 +4,11 @@ from fastapi import APIRouter, Depends, Path
 from pydantic import BaseModel, Field
 
 
-from .RESTAPIManager import APIRole, RESTAPIManager
-from ..AgentElement import AgentElement
+from pydag.agents.api.RESTAPIManager import APIRole, RESTAPIManager
+from pydag.agents.AgentElement import AgentElement
 
 if TYPE_CHECKING:
-    from ..Agent import Agent
+    from pydag.agents.Agent import Agent
 
 class ElementDefinition(BaseModel):
     prop : str = Field(default=None, title="the property to change")
@@ -24,7 +24,7 @@ class AgentRESTAPI:
     @staticmethod
     def get_api_router(agent : Agent, path : str = "/api/v1/agent") -> APIRouter:
         
-        from ..Agent import Agent 
+        from pydag.agents.Agent import Agent 
         router = APIRouter(prefix=path, tags=[Agent.__name__])
         
         @router.get("/")

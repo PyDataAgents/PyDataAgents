@@ -3,7 +3,7 @@ import os
 from loguru import logger
 from nicegui import ui
 
-from pydag.agents.AgentStore import AgentStore
+from pydag.agents.app.AgentStore import AgentStore
 from pydag.agents.auth.Auth import AuthManager
 
 

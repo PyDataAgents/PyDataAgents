@@ -14,7 +14,7 @@ def test_simple_datamodel_ui():
     
     app = AgentApp(port=8081, with_ui=True, with_api=False, dark_mode=False)
     app.set_agent(ag)
-    app.add_ui_page(UIDataModelPage(ag, dms, columns=2))
+    app.add_ui_page(UIDataModelPage(dms, columns=2))
     app.create()
     app.run()
     

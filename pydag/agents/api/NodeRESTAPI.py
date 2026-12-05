@@ -4,16 +4,16 @@ from fastapi import APIRouter, Depends, Path
 from pydantic import BaseModel, Field
 
 
-from ...services.Service import Service
-from ...nodes.TriggerAction import TriggerAction
-from ...services.statemachine.StatemachineService import StatemachineService
-from ..AgentKeywords import AgentKeywords
-from ...utils.ClassUtils import ClassUtils
-from ...nodes.Node import Node
+from ..services.Service import Service
+from ..nodes.TriggerAction import TriggerAction
+from ..services.statemachine.StatemachineService import StatemachineService
+from ..agents.AgentKeywords import AgentKeywords
+from ..utils.ClassUtils import ClassUtils
+from ..nodes.Node import Node
 from .RESTAPIManager import APIRole, RESTAPIManager
 
 if TYPE_CHECKING:
-    from ..Agent import Agent
+    from ..agents.Agent import Agent
 
 class NodeDefinition(BaseModel):
     definition : Dict[str, Any] = Field(default=None, title="node config")

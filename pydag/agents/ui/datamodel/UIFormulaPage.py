@@ -9,7 +9,7 @@ import yaml
 
 
 from pydag.agents.app.AgentApp import AgentApp
-from pydag.agents.ui.UIElements import UIPage
+from pydag.ui.UIElements import UIPage
 from pydag.services.datamodel.FormulaModels import SymbolInput
 from pydag.services.datamodel.FormulaService import FormulaEngine, FormulaService
 

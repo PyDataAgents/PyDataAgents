@@ -6,7 +6,7 @@ import os
 
 
 from pydag.agents.AgentKeywords import AgentKeywords
-from pydag.agents.AgentStore import AgentStore
+from pydag.agents.app.AgentStore import AgentStore
 from pydag.agents.app.AgentApp import AgentApp
 
 

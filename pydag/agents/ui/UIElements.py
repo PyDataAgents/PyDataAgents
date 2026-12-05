@@ -11,16 +11,16 @@ from nicegui.element import Element
 import plotly.graph_objs as go
 
 
-from ...utils.DataUtils import DataUtils
-from ..AgentKeywords import AgentKeywords
-from ..AgentElement import AgentElement
-from ..AgentStates import AgentElementState, ServiceState, BufferState, NodeState
-from ...buffers.TimedBuffer import TimedBuffer
-from ...buffers.Buffer import Buffer
+from ..utils.DataUtils import DataUtils
+from ..agents.AgentKeywords import AgentKeywords
+from ..agents.AgentElement import AgentElement
+from ..agents.AgentStates import AgentElementState, ServiceState, BufferState, NodeState
+from ..buffers.TimedBuffer import TimedBuffer
+from ..buffers.Buffer import Buffer
 
 if TYPE_CHECKING:
-    from ..Agent import Agent
-    from ..app.AgentApp import AgentApp
+    from ..agents.Agent import Agent
+    from ..agents.app.AgentApp import AgentApp
 
 class UIType(str, enum.Enum):
     PLOT = "PLOT"
