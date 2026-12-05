@@ -13,7 +13,6 @@ from nicegui.elements.upload import Upload
 from nicegui.elements.select import Select
 
 from .UIException import UIException
-from ..Agent import Agent
 from .UIElements import EditableTable, UIPage
 from ...services.datamodel.DataModel import DataModel
 from ...services.datamodel.DataModelService import DataModelService
@@ -26,8 +25,7 @@ class UIDataModelPage(UIPage):
     path : str = field(default="/data_model", metadata={"description": ""})
     upload_folder : str = field(default=None, metadata={"description": "default folder for uploads, this folder must be specified before ui elements like Upload can work"})    
     
-    def __init__(self, agent : Agent, dms : DataModelService, columns : int = 1):
-        super().__init__(agent)
+    def __init__(self, dms : DataModelService, columns : int = 1):
         self._dms : DataModelService = dms
         self._nc : int = columns
         self._columns : list[Element] = []

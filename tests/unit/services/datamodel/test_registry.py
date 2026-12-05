@@ -1,8 +1,9 @@
 import os
 
-from pydag.services.datamodel.formula_models import FormulaSet
-from pydag.services.datamodel.formula_registries import FormulaRegistry
-
+from pydag.services.datamodel.FormulaModels import FormulaSet
+from pydag.services.datamodel.FormulaRegistry import FormulaRegistry
+from pydag.services.datamodel.MaterialRegistry import MaterialRegistry
+    
 
 def test_formula_set_load():
     fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung_zylinderverbund.yaml"
@@ -16,7 +17,13 @@ def test_formula_set_load2():
 
 def test_formula_registry():
     fr = FormulaRegistry(model_sources=[os.path.dirname(__file__) + os.sep])
-    
+    fr.install()
     print(len(fr.formula_sets()))
     assert len(fr.formula_sets()) > 0
+    
+def test_material_registry():
+    mr = MaterialRegistry(material_sources=[os.path.dirname(__file__) + os.sep + "materials" + os.sep])
+    mr.install()
+    print(len(mr.materials()))
+    assert len(mr.materials()) > 0
     

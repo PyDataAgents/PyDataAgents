@@ -8,9 +8,9 @@ from typing import Mapping
 
 import yaml
 
-from pydag.services.datamodel.formula_engine import FormulaEngine
-from pydag.services.datamodel.formula_models import SymbolInput
-from pydag.services.datamodel.formula_registries import FormulaRegistry
+from pydag.services.datamodel.FormulaService import FormulaEngine
+from pydag.services.datamodel.FormulaModels import SymbolInput
+from pydag.services.datamodel.FormulaRegistry import FormulaRegistry
 
 
 """Generate NiceGUI calculation forms from a YAML layout.

@@ -8,16 +8,20 @@ from typing import get_type_hints, get_origin, get_args
 
 import yaml
 
-from pydag.services.datamodel.formula_models import FormulaSet
+from pydag.agents.Agent import Agent
+from pydag.services.datamodel.Registry import Registry
+from pydag.services.datamodel.FormulaModels import FormulaSet
 
 
 @dataclass
-class FormulaRegistry():
+class FormulaRegistry(Registry):
     
     model_sources : list[str] = field(default_factory=lambda: [os.path.dirname(__file__) + os.sep + "models"], metadata={"description": "folders to load the formula models from"})
     
     def __post_init__(self):
         self._formula_sets : dict[str, FormulaSet] = {}
+    
+    def _on_install(self, agent : Agent = None):
         fo : str
         for fo in self.model_sources:
             p : Path = Path(fo)
@@ -27,12 +31,18 @@ class FormulaRegistry():
                         fs : FormulaSet = FormulaRegistry._load_yaml(file.absolute())
                         self._formula_sets[fs.id] = fs
     
+    def _on_start(self):
+        return
+    
+    def _on_stop(self):
+        return
+    
     @staticmethod
     def _load_yaml(file_path : str) -> FormulaSet:
         fs : FormulaSet = None
         with open(file_path, encoding="utf-8", mode="r") as f:
             data : dict = yaml.safe_load(f)
-            fs = FormulaRegistry._dataclass_from_dict(FormulaSet, data)
+            fs = Registry._dataclass_from_dict(FormulaSet, data)
         return fs
         
     @staticmethod
@@ -44,11 +54,11 @@ class FormulaRegistry():
                 continue
             value = data[f.name]
             field_type = type_hints.get(f.name, f.type)
-            kwargs[f.name] = FormulaRegistry._convert_value(field_type, value)
+            kwargs[f.name] = FormulaRegistry._convert_equation(field_type, value)
         return clazz(**kwargs)
     
     @staticmethod
-    def _convert_value(field_type, value):
+    def _convert_equation(field_type, value):
         origin = get_origin(field_type)
         args = get_args(field_type)
 
@@ -59,7 +69,7 @@ class FormulaRegistry():
                 return [FormulaRegistry._parse_equation(x) for x in value]
 
             return [
-                FormulaRegistry._convert_value(element_type, item)
+                FormulaRegistry._convert_equation(element_type, item)
                 for item in value
             ]
 
@@ -70,14 +80,14 @@ class FormulaRegistry():
                 d : dict = {}
                 for k, v in value.items():
                     if "=" in v:
-                        d.update({FormulaRegistry._convert_value(key_type, k): FormulaRegistry._parse_equation(v)})
+                        d.update({FormulaRegistry._convert_equation(key_type, k): FormulaRegistry._parse_equation(v)})
                     else:
-                        d.update({FormulaRegistry._convert_value(key_type, k): FormulaRegistry._convert_value(value_type, v)})
+                        d.update({FormulaRegistry._convert_equation(key_type, k): FormulaRegistry._convert_equation(value_type, v)})
                 return d
             else:
                 return {
-                    FormulaRegistry._convert_value(key_type, k):
-                    FormulaRegistry._convert_value(value_type, v)
+                    FormulaRegistry._convert_equation(key_type, k):
+                    FormulaRegistry._convert_equation(value_type, v)
                     for k, v in value.items()
                 }
 
@@ -144,6 +154,3 @@ class FormulaRegistry():
             if not q or q in haystack:
                 results.append(f)
         return results
-
-class MaterialRegistry():
-    pass

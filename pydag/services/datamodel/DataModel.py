@@ -1,10 +1,15 @@
 from abc import ABC
 import ast
 from dataclasses import Field, dataclass, field, fields
+import inspect
 from pathlib import Path
 from typing import Any
 import uuid
 from loguru import logger
+import pandas as pd
+
+from pydag.agents.Agent import Agent
+from pydag.buffers.Buffer import Buffer
 
 @dataclass
 class DataModel(ABC):
@@ -57,11 +62,14 @@ class DataModel(ABC):
     language : str = field(default=None, metadata={"description": "language code, in order to select language corresponding outputs", "hidden": False})
     
     def __post_init__(self):
+        self._methods: dict = {}
+        self._method_arguments: dict = {}
         self._method_input_vars: dict = {}
         self._method_output_vars: dict = {}
         self._model_input_vars: dict = {}
         self._model_output_vars: dict = {}
         self._find_method_vars()
+        self._find_methods()
         
     def set_property(self, property_name : str, value : Any):
         """ sets the property specified by `property_name` to the given `value`
@@ -150,6 +158,65 @@ class DataModel(ABC):
         """
         return f"{self.__class__.__module__}.{self.__class__.__qualname__}"
     
+    async def updates(self, property_value_pairs : dict):
+        """
+        runs all methods over and over again until there is no more updates based on current available model values
+        for the given `property_value_pairs`
+        """
+        self.set_properties(property_value_pairs)
+        last_success_methods = 0
+        success_methods = self._run_methods(list(property_value_pairs.keys()))
+        # run as long as the number of methods being run successful increases or all methods were run
+        while success_methods > last_success_methods and success_methods is not len(self._methods):
+            last_success_methods = success_methods
+            success_methods = self._run_methods(list(property_value_pairs.keys()))
+
+    async def update(self, property_name : str, value : Any):
+        """ 
+        runs all methods over and over again until there is no more updates based on current available model values
+        for the given `property_name` and `value`
+        """
+        await self.updates({property_name: value})
+
+    def lookup_table(self, table_name : str, agent : Agent) -> pd.DataFrame:
+        buf : Buffer = agent.get_buffer(table_name)
+        if  buf:
+            df = pd.DataFrame(buf.data())
+            return df    
+        else:
+            return None
+
+    def _run_methods(self, agent : Agent, blocked_vars : str = None) -> int:
+        """ runs all methods once and returns how many were executed based on data model values availability
+        """
+        m : int = 0
+        for name, method in self._methods.items():
+            if name in self._method_input_vars:
+                input_vars = self._method_input_vars[name]
+                method_ready : bool = True
+                # check if method is ready based on set inputs
+                for input_var in input_vars:
+                    if not self.has_value(input_var):
+                        method_ready = False
+                        break
+                if method_ready:
+                    # check if the method has output variables that are blocked
+                    for blocked_var in blocked_vars:
+                        if not blocked_var in self._method_output_vars[name]:
+                            # check whether to pass only model or lookup as well
+                            if self._method_arguments[name] > 1:
+                                method(self, agent)
+                            else:
+                                method(self)
+                            m = m + 1
+        return m 
+    
+    def get_input_variables(self) -> dict[str, str]:
+            return self._model_input_vars
+    
+    def get_output_variables(self) -> dict[str, str]:
+        return self._model_output_vars
+    
     def _find_method_vars(self):
         script_path = Path(__file__).resolve()
         source_code = script_path.read_text(encoding="utf-8")
@@ -205,6 +272,19 @@ class DataModel(ABC):
         # validate if method properties exist in model properties
         #data_model = ClassUtils.load_instance(self.model_path, self.model_name)
         self._validate_properties(all_vars)
+
+    def _find_methods(self):
+        methods = inspect.getmembers(self.__class__, predicate=inspect.isfunction)
+        self._methods = dict()
+        for name, method in methods:
+            sig = inspect.signature(method)
+            params = sig.parameters
+            num_args = len([
+                p for p in params.values()
+                if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) and p.default == p.empty
+            ])
+            self._methods[f"{self.__class__.__name__}.{name}"] = method
+            self._method_arguments[f"{self.__class__.__name__}.{name}"] = num_args
 
     def _validate_properties(self, properties : set):
         for prop in properties:

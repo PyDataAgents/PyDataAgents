@@ -2,9 +2,9 @@ import os
 
 import pandas as pd
 
-from pydag.services.datamodel.formula_engine import FormulaEngine
-from pydag.services.datamodel.formula_models import FormulaSet, SymbolInput
-from pydag.services.datamodel.formula_registries import FormulaRegistry
+from pydag.services.datamodel.FormulaService import FormulaEngine
+from pydag.services.datamodel.FormulaModels import FormulaSet, SymbolInput
+from pydag.services.datamodel.FormulaRegistry import FormulaRegistry
 
 
 def test_engine_example1_fugenpressung():
@@ -23,7 +23,7 @@ def test_engine_example1_fugenpressung():
         "p": SymbolInput(unit="MPa", value=90.0)
     }
     
-    fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung_zylinderverbund.yaml"
+    fp : str = os.path.dirname(__file__) + os.sep + "models" + os.sep + "fugenpressung_zylinderverbund.yaml"
     fs : FormulaSet = FormulaRegistry._load_yaml(fp)
     res : dict = FormulaEngine.solve(fs, inputs, {"U_i": "mm"})
     print(res)
@@ -46,7 +46,7 @@ def test_engine_example2_fugenpressung():
         "U_i": SymbolInput(unit="µm", value=75.0)
     }
     
-    fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung_zylinderverbund.yaml"
+    fp : str = os.path.dirname(__file__) + os.sep + "models" + os.sep + "fugenpressung_zylinderverbund.yaml"
     fs : FormulaSet = FormulaRegistry._load_yaml(fp)
     res : dict = FormulaEngine.solve(fs, inputs, {"U_w": "µm", "p": "MPa"})
     print(res)
@@ -71,7 +71,7 @@ def test_engine_example3_fugenpressung():
         "p": SymbolInput(unit="MPa", value=50.0)
     }
     
-    fp : str = os.path.dirname(__file__) + os.sep + "fugenpressung_zylinderverbund.yaml"
+    fp : str = os.path.dirname(__file__) + os.sep + "models" + os.sep + "fugenpressung_zylinderverbund.yaml"
     fs : FormulaSet = FormulaRegistry._load_yaml(fp)
     res : dict = FormulaEngine.solve(fs, inputs, {"U_i": "µm", "Q_I": "dimensionless"})
     print(res)
@@ -84,7 +84,7 @@ def test_engine_example1_metrisches_gewinde():
     inputs = {
             "D": SymbolInput(unit="mm", value=24.0)
     }
-    fp : str = os.path.dirname(__file__) + os.sep + "metrisches_gewinde_geometrie.yaml"
+    fp : str = os.path.dirname(__file__) + os.sep + "models" + os.sep + "metrisches_gewinde_geometrie.yaml"
     fs : FormulaSet = FormulaRegistry._load_yaml(fp)
     res : dict = FormulaEngine.solve(fs, inputs, {"P": "mm"})
     print(res)
@@ -93,7 +93,7 @@ def test_engine_list_input_metrisches_gewinde():
     inputs = {
             "D": SymbolInput(unit="mm", value=[10.0, 24.0])
     }
-    fp : str = os.path.dirname(__file__) + os.sep + "metrisches_gewinde_geometrie.yaml"
+    fp : str = os.path.dirname(__file__) + os.sep + "models" + os.sep + "metrisches_gewinde_geometrie.yaml"
     fs : FormulaSet = FormulaRegistry._load_yaml(fp)
     res : dict = FormulaEngine.solve(fs, inputs, {"P": "mm"})
     print(res)
