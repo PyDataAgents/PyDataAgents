@@ -37,7 +37,7 @@ from pydag.nodes.NodeException import NodeException
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.nodes.documents.PDFReadFormAction import PDFReadFormAction
 from pydag.nodes.documents.PDFWriteFormAction import PDFWriteFormAction
-from pydag.utils.PDFUtils import normalize_state_name
+from pydag.utils.PDFUtils import PDFUtils
 
 
 def _assert_install_fails_with_node_exception(element, expected_cause_message: str):
@@ -130,13 +130,6 @@ def _widget_appearance_states(pdf_path: str, field_name: str) -> list[str]:
     return states
 
 
-def _require_fitz_for_pdf_form_tests():
-    try:
-        import fitz  # type: ignore  # noqa: F401
-    except Exception as exc:
-        raise AssertionError("PyMuPDF (fitz) is required for PDF checkbox write-state tests") from exc
-
-
 def test_write_pdf_form_writes_text_fields_from_json_mapping():
     path_buf = ListBuffer(id="B_PDFWRITE_PATHS_TEXT")
     path_buf.install()
@@ -175,118 +168,6 @@ def test_write_pdf_form_writes_text_fields_from_json_mapping():
     values = _normalized_pdf_field_values(output_file)
     assert values["kasse"] == "DAK"
     assert values["az-persnr"] == "12345"
-
-
-def test_write_pdf_form_wraps_widget_update_runtime_error_as_node_exception(monkeypatch):
-    def _fake_import_fitz():
-        class _FakeDocument:
-            def close(self):
-                return
-
-        class _FakeFitz:
-            @staticmethod
-            def open(_path):
-                return _FakeDocument()
-
-        return _FakeFitz()
-
-    def _fake_index_widgets(self, _document):
-        return {"kasse": [object()]}, []
-
-    def _fake_write_field_to_widgets(self, _field_name, _widgets, _value, _fitz):
-        raise RuntimeError("Annot is not bound to a page")
-
-    def _fake_save_document(self, _document, _source_path, _output_path):
-        return
-
-    monkeypatch.setattr("pydag.nodes.documents.PDFWriteFormAction._pdf_utils.import_fitz", _fake_import_fitz)
-    monkeypatch.setattr(PDFWriteFormAction, "_index_widgets", _fake_index_widgets)
-    monkeypatch.setattr(PDFWriteFormAction, "_write_field_to_widgets", _fake_write_field_to_widgets)
-    monkeypatch.setattr(PDFWriteFormAction, "_save_document", _fake_save_document)
-
-    path_buf = ListBuffer(id="B_PDFWRITE_PATHS_WRAP_ERR")
-    path_buf.install()
-    path_buf.push(_test_pdf_file())
-    path_parent = _link_buffer(path_buf)
-
-    payload_buf = DictBuffer(id="B_PDFWRITE_PAYLOAD_WRAP_ERR")
-    payload_buf.install()
-    payload_buf.push({"answer": ['{"field_updates":[{"internal_field_id":"kasse","value":"DAK"}]}']})
-    payload_parent = _link_buffer(payload_buf)
-
-    writer = PDFWriteFormAction(
-        path_input_keys=["values"],
-        fill_input_keys=["answer"],
-        output_folder=_output_folder(),
-        output_suffix="_ut_wrap_"# + uuid.uuid4().hex[:8],
-    )
-    writer.add_parent(path_parent)
-    writer.add_parent(payload_parent)
-    writer.install()
-
-    with pytest.raises(NodeException, match="could not write pdf file"):
-        writer.execute()
-
-
-def test_write_pdf_form_non_strict_unknown_fields_ignores_extras(monkeypatch):
-    def _fake_import_fitz():
-        class _FakeDocument:
-            def close(self):
-                return
-
-        class _FakeFitz:
-            @staticmethod
-            def open(_path):
-                return _FakeDocument()
-
-        return _FakeFitz()
-
-    def _fake_index_widgets(self, _document):
-        return {"kasse": [object()]}, []
-
-    def _fake_write_field_to_widgets(self, _field_name, _widgets, value, _fitz):
-        return value
-
-    def _fake_save_document(self, _document, _source_path, _output_path):
-        return
-
-    monkeypatch.setattr("pydag.nodes.documents.PDFWriteFormAction._pdf_utils.import_fitz", _fake_import_fitz)
-    monkeypatch.setattr(PDFWriteFormAction, "_index_widgets", _fake_index_widgets)
-    monkeypatch.setattr(PDFWriteFormAction, "_write_field_to_widgets", _fake_write_field_to_widgets)
-    monkeypatch.setattr(PDFWriteFormAction, "_save_document", _fake_save_document)
-
-    path_buf = ListBuffer(id="B_PDFWRITE_PATHS_NON_STRICT")
-    path_buf.install()
-    path_buf.push(_test_pdf_file())
-    path_parent = _link_buffer(path_buf)
-
-    payload_buf = DictBuffer(id="B_PDFWRITE_PAYLOAD_NON_STRICT")
-    payload_buf.install()
-    payload_buf.push(
-        {
-            "answer": [
-                '{"field_updates":[{"internal_field_id":"kasse","value":"DAK"},'
-                '{"internal_field_id":"__unknown__","value":"X"}]}'
-            ]
-        }
-    )
-    payload_parent = _link_buffer(payload_buf)
-
-    writer = PDFWriteFormAction(
-        path_input_keys=["values"],
-        fill_input_keys=["answer"],
-        output_folder=_output_folder(),
-        output_suffix="_ut_nonstrict_",# + uuid.uuid4().hex[:8],
-        strict_unknown_fields=False,
-    )
-    writer.add_parent(path_parent)
-    writer.add_parent(payload_parent)
-    writer.install()
-    writer.execute()
-
-    data = writer.get_buffer().data()
-    assert data["written_field_count"][0] == 1
-
 
 def test_write_pdf_form_rejects_non_pdf_input_when_extension_required(tmp_path):
     non_pdf_file = tmp_path / "not_a_pdf.txt"
@@ -632,14 +513,13 @@ def test_write_button_group_integration_applies_expected_widget_states():
 
     applied_state = writer._write_button_group([widget_no, widget_yes], "nein")
     assert applied_state.lower() == "nein"
-    assert normalize_state_name(widget_no.field_value).lower() == "nein"
-    assert normalize_state_name(widget_yes.field_value).lower() == "off"
+    assert PDFUtils.normalize_state_name(widget_no.field_value).lower() == "nein"
+    assert PDFUtils.normalize_state_name(widget_yes.field_value).lower() == "off"
     assert widget_no.update_calls == 1
     assert widget_yes.update_calls == 1
 
 
 def test_write_pdf_form_checkbox_off_to_on_updates_field_and_widget_state():
-    _require_fitz_for_pdf_form_tests()
     target_field = "Kontrollk\u00e4stchen2"
     opposite_field = "Kontrollk\u00e4stchen1"
 

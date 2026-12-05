@@ -3,7 +3,7 @@ from __future__ import annotations
 import unicodedata
 from typing import Any
 
-from ..nodes.NodeException import NodeException
+import pymupdf
 
 
 class PDFUtils:
@@ -19,25 +19,15 @@ class PDFUtils:
     )
 
     @staticmethod
-    def import_fitz():
-        """Import and return the fitz module (PyMuPDF)."""
-        try:
-            import fitz  # type: ignore
-
-            return fitz
-        except Exception as exc:
-            raise NodeException("PyMuPDF (fitz) is required. Please install it: pip install PyMuPDF") from exc
-
-    @staticmethod
     def clean_text(text: Any) -> str:
         """Collapse whitespace in a string to single spaces."""
         return " ".join(str(text).split())
 
     @staticmethod
-    def classify_widget_type(widget: Any, fitz: Any) -> str:
+    def classify_widget_type(widget: Any) -> str:
         """Categorize a PyMuPDF widget into a simplified type string."""
         code = getattr(widget, "field_type", None)
-        mapping = {getattr(fitz, name, object()): kind for name, kind in PDFUtils._WIDGET_TYPES}
+        mapping = {getattr(pymupdf, name, object()): kind for name, kind in PDFUtils._WIDGET_TYPES}
         if code in mapping:
             return mapping[code]
 
@@ -53,7 +43,7 @@ class PDFUtils:
             if token in type_string:
                 return kind
 
-        if code == getattr(fitz, "PDF_WIDGET_TYPE_BUTTON", object()):
+        if code == getattr(pymupdf, "PDF_WIDGET_TYPE_BUTTON", object()):
             return "unknown" if PDFUtils.is_push_button(widget) else "checkbox"
         return "unknown"
 
@@ -147,27 +137,3 @@ class PDFUtils:
         text = unicodedata.normalize("NFKD", text)
         text = text.encode("ascii", "ignore").decode("ascii")
         return "".join(ch for ch in text if ch.isalnum())
-
-
-import_fitz = PDFUtils.import_fitz
-clean_text = PDFUtils.clean_text
-classify_widget_type = PDFUtils.classify_widget_type
-is_push_button = PDFUtils.is_push_button
-collect_button_states = PDFUtils.collect_button_states
-flatten_state_values = PDFUtils.flatten_state_values
-normalize_state_name = PDFUtils.normalize_state_name
-ascii_fold = PDFUtils.ascii_fold
-canonicalize_field_key = PDFUtils.canonicalize_field_key
-
-__all__ = [
-    "PDFUtils",
-    "ascii_fold",
-    "canonicalize_field_key",
-    "classify_widget_type",
-    "clean_text",
-    "collect_button_states",
-    "flatten_state_values",
-    "import_fitz",
-    "is_push_button",
-    "normalize_state_name",
-]

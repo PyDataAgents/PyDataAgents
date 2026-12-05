@@ -5,10 +5,12 @@ import json
 import re
 from typing import Any
 
+import pymupdf
+
 from ...agents.Agent import Agent
 from ...buffers.DictBuffer import DictBuffer
 from ...utils.FileUtils import FileUtils
-from ...utils.PDFUtils import PDFUtils as _pdf_utils
+from ...utils.PDFUtils import PDFUtils
 from ..Action import Action
 from ..BufferNode import BufferNode
 from ..NodeException import NodeException
@@ -210,9 +212,8 @@ class PDFReadFormAction(BufferNode, Action):
         raise NodeException("unsupported parent data type for file path extraction: " + str(type(value)))
 
     def _read_pdf(self, file_path: str) -> dict[str, Any]:
-        fitz = _pdf_utils.import_fitz()
         try:
-            document = fitz.open(file_path)
+            document : pymupdf.Document = pymupdf.open(file_path)
         except Exception as exc:
             raise NodeException("could not read pdf file " + str(file_path)) from exc
 
@@ -222,13 +223,13 @@ class PDFReadFormAction(BufferNode, Action):
             extracted_fields: list[dict[str, Any]] = []
 
             for page_index in range(document.page_count):
-                page = document.load_page(page_index)
-                page_text = _pdf_utils.clean_text(page.get_text("text"))
+                page : pymupdf.Page = document.load_page(page_index)
+                page_text = PDFUtils.clean_text(page.get_text("text"))
                 if page_text != "":
                     full_text_parts.append(page_text)
 
-                words = self._extract_words(page, fitz)
-                blocks = self._extract_blocks(page, fitz)
+                words = self._extract_words(page)
+                blocks = self._extract_blocks(page)
                 widgets = page.widgets()
                 if widgets is None:
                     continue
@@ -239,8 +240,7 @@ class PDFReadFormAction(BufferNode, Action):
                         widget=widget,
                         page_index=page_index,
                         words=words,
-                        blocks=blocks,
-                        fitz=fitz,
+                        blocks=blocks
                     )
                     if field_payload is None:
                         continue
@@ -269,31 +269,30 @@ class PDFReadFormAction(BufferNode, Action):
         widget: Any,
         page_index: int,
         words: list[dict[str, Any]],
-        blocks: list[dict[str, Any]],
-        fitz: Any,
+        blocks: list[dict[str, Any]]
     ) -> dict[str, Any] | None:
         field_name = self._resolve_field_name(document, widget).strip()
         if field_name == "":
             return None
 
-        rect = self._to_rect(widget, fitz)
+        rect = self._to_rect(widget)
         if rect is None:
             return None
 
         tooltip = self._resolve_tooltip(document, widget)
-        field_type = _pdf_utils.classify_widget_type(widget, fitz)
+        field_type = PDFUtils.classify_widget_type(widget)
         is_writable = self._is_writable_widget(widget, field_type)
-        button_states = _pdf_utils.collect_button_states(widget)
+        button_states = PDFUtils.collect_button_states(widget)
         if field_type in self.BUTTON_FIELD_TYPES:
-            visual_label = self._sanitize_label_text(self._infer_visual_label(rect, words, fitz))
+            visual_label = self._sanitize_label_text(self._infer_visual_label(rect, words))
         else:
-            visual_label = self._sanitize_label_text(self._infer_text_visual_label(rect, words, fitz))
+            visual_label = self._sanitize_label_text(self._infer_text_visual_label(rect, words))
         if visual_label == "" and tooltip != "":
             visual_label = self._sanitize_label_text(tooltip)
-        page_context = self._sanitize_context_text(self._infer_page_context(rect, blocks, fitz))
-        option_text = self._sanitize_label_text(self._infer_option_text(rect, words, fitz, field_type, visual_label))
-        question_text = self._sanitize_context_text(self._infer_question_text(rect, blocks, fitz))
-        section_header = self._sanitize_context_text(self._infer_section_header(rect, blocks, fitz))
+        page_context = self._sanitize_context_text(self._infer_page_context(rect, blocks))
+        option_text = self._sanitize_label_text(self._infer_option_text(rect, words, field_type, visual_label))
+        question_text = self._sanitize_context_text(self._infer_question_text(rect, blocks))
+        section_header = self._sanitize_context_text(self._infer_section_header(rect, blocks))
         context_signature = self._build_context_signature(
             section_header=section_header,
             question_text=question_text,
@@ -340,54 +339,54 @@ class PDFReadFormAction(BufferNode, Action):
             "button_states": button_states,
         }
 
-    def _extract_metadata(self, document: Any) -> dict[str, Any]:
+    def _extract_metadata(self, document : pymupdf.Document) -> dict[str, Any]:
         metadata: dict[str, Any] = {"pages": int(document.page_count)}
         raw = getattr(document, "metadata", None)
         if isinstance(raw, dict):
             for key, value in raw.items():
                 if value is None:
                     continue
-                cleaned = _pdf_utils.clean_text(str(value))
+                cleaned = PDFUtils.clean_text(str(value))
                 if cleaned == "":
                     continue
                 metadata[str(key)] = cleaned
         return metadata
 
-    def _extract_text_rect_items(self, page: Any, mode: str, fitz: Any) -> list[dict[str, Any]]:
+    def _extract_text_rect_items(self, page: pymupdf.Page, mode: str) -> list[dict[str, Any]]:
         items: list[dict[str, Any]] = []
         for row in page.get_text(mode) or []:
             if len(row) < 5:
                 continue
-            text = _pdf_utils.clean_text(str(row[4]))
+            text = PDFUtils.clean_text(str(row[4]))
             if text == "":
                 continue
             items.append(
                 {
                     "text": text,
-                    "rect": fitz.Rect(float(row[0]), float(row[1]), float(row[2]), float(row[3])),
+                    "rect": pymupdf.Rect(float(row[0]), float(row[1]), float(row[2]), float(row[3])),
                 }
             )
         return items
 
-    def _extract_words(self, page: Any, fitz: Any) -> list[dict[str, Any]]:
-        return self._extract_text_rect_items(page, "words", fitz)
+    def _extract_words(self, page: pymupdf.Page) -> list[dict[str, Any]]:
+        return self._extract_text_rect_items(page, "words")
 
-    def _extract_blocks(self, page: Any, fitz: Any) -> list[dict[str, Any]]:
-        return self._extract_text_rect_items(page, "blocks", fitz)
+    def _extract_blocks(self, page: pymupdf.Page) -> list[dict[str, Any]]:
+        return self._extract_text_rect_items(page, "blocks")
 
-    def _resolve_field_name(self, document: Any, widget: Any) -> str:
-        direct = _pdf_utils.clean_text(str(getattr(widget, "field_name", "") or ""))
+    def _resolve_field_name(self, document: pymupdf.Document, widget: pymupdf.Widget) -> str:
+        direct = PDFUtils.clean_text(str(getattr(widget, "field_name", "") or ""))
         if direct != "":
             return direct
         return self._read_widget_pdf_key(document, widget, "T")
 
-    def _resolve_tooltip(self, document: Any, widget: Any) -> str:
-        label = _pdf_utils.clean_text(str(getattr(widget, "field_label", "") or ""))
+    def _resolve_tooltip(self, document: pymupdf.Document, widget: pymupdf.Widget) -> str:
+        label = PDFUtils.clean_text(str(getattr(widget, "field_label", "") or ""))
         if label != "":
             return label
         return self._read_widget_pdf_key(document, widget, "TU")
 
-    def _read_widget_pdf_key(self, document: Any, widget: Any, key: str) -> str:
+    def _read_widget_pdf_key(self, document: pymupdf.Document, widget: pymupdf.Widget, key: str) -> str:
         xref = getattr(widget, "xref", 0)
         if not isinstance(xref, int) or xref <= 0:
             return ""
@@ -400,20 +399,20 @@ class PDFReadFormAction(BufferNode, Action):
         text = str(raw_value).strip()
         if text.startswith("(") and text.endswith(")") and len(text) >= 2:
             text = text[1:-1]
-        return _pdf_utils.clean_text(text)
+        return PDFUtils.clean_text(text)
 
-    def _to_rect(self, widget: Any, fitz: Any) -> Any | None:
+    def _to_rect(self, widget: pymupdf.Widget) -> pymupdf.Rect | None:
         rect = getattr(widget, "rect", None)
         if rect is None:
             return None
         try:
-            return fitz.Rect(rect)
+            return pymupdf.Rect(rect)
         except Exception:
             return None
 
-    def _is_writable_widget(self, widget: Any, field_type: str) -> bool:
+    def _is_writable_widget(self, widget: pymupdf.Widget, field_type: str) -> bool:
         if field_type in self.WRITABLE_FIELD_TYPES:
-            if field_type in self.BUTTON_FIELD_TYPES and _pdf_utils.is_push_button(widget):
+            if field_type in self.BUTTON_FIELD_TYPES and PDFUtils.is_push_button(widget):
                 return False
             return True
         return False
@@ -428,21 +427,21 @@ class PDFReadFormAction(BufferNode, Action):
             return value
         if isinstance(value, bytes):
             return value.decode("utf-8", errors="ignore")
-        return _pdf_utils.clean_text(str(value))
+        return PDFUtils.clean_text(str(value))
 
-    def _infer_text_visual_label(self, field_rect: Any, words: list[dict[str, Any]], fitz: Any) -> str:
+    def _infer_text_visual_label(self, field_rect: pymupdf.Rect, words: list[dict[str, Any]]) -> str:
         candidates = [
-            self._sanitize_label_text(self._infer_label_left_of_field(field_rect, words, fitz)),
-            self._sanitize_label_text(self._infer_label_above_field(field_rect, words, fitz)),
-            self._sanitize_label_text(self._infer_visual_label(field_rect, words, fitz)),
+            self._sanitize_label_text(self._infer_label_left_of_field(field_rect, words)),
+            self._sanitize_label_text(self._infer_label_above_field(field_rect, words)),
+            self._sanitize_label_text(self._infer_visual_label(field_rect, words)),
         ]
         return next((candidate for candidate in candidates if self._is_specific_field_label(candidate)), "") or next(
             (candidate for candidate in candidates if candidate != ""),
             "",
         )
 
-    def _infer_label_above_field(self, field_rect: Any, words: list[dict[str, Any]], fitz: Any) -> str:
-        search_rect = fitz.Rect(
+    def _infer_label_above_field(self, field_rect: pymupdf.Rect, words: list[dict[str, Any]]) -> str:
+        search_rect = pymupdf.Rect(
             field_rect.x0 - 8.0,
             field_rect.y0 - min(float(self.label_search_above), 24.0),
             field_rect.x1 + 8.0,
@@ -450,7 +449,7 @@ class PDFReadFormAction(BufferNode, Action):
         )
         candidates: list[dict[str, Any]] = []
         for word in words:
-            word_rect = word["rect"]
+            word_rect : pymupdf.Rect = word["rect"]
             if not search_rect.intersects(word_rect):
                 continue
             if self._overlap_ratio(word_rect, field_rect) > 0.15:
@@ -466,8 +465,8 @@ class PDFReadFormAction(BufferNode, Action):
             return ""
         return self._join_best_line(candidates)
 
-    def _infer_label_left_of_field(self, field_rect: Any, words: list[dict[str, Any]], fitz: Any) -> str:
-        search_rect = fitz.Rect(
+    def _infer_label_left_of_field(self, field_rect: pymupdf.Rect, words: list[dict[str, Any]]) -> str:
+        search_rect = pymupdf.Rect(
             field_rect.x0 - max(float(self.label_search_left), 220.0),
             field_rect.y0 - 6.0,
             field_rect.x0 + 4.0,
@@ -476,7 +475,7 @@ class PDFReadFormAction(BufferNode, Action):
         candidates: list[dict[str, Any]] = []
         field_center_y = (field_rect.y0 + field_rect.y1) / 2.0
         for word in words:
-            word_rect = word["rect"]
+            word_rect : pymupdf.Rect = word["rect"]
             if not search_rect.intersects(word_rect):
                 continue
             if self._overlap_ratio(word_rect, field_rect) > 0.15:
@@ -513,7 +512,7 @@ class PDFReadFormAction(BufferNode, Action):
         return line_words
 
     def _join_text_items(self, items: list[dict[str, Any]]) -> str:
-        return _pdf_utils.clean_text(" ".join(item["text"] for item in items))
+        return PDFUtils.clean_text(" ".join(item["text"] for item in items))
 
     def _join_best_line(self, candidates: list[dict[str, Any]]) -> str:
         ordered = sorted(candidates, key=lambda item: float(item["score"]))
@@ -535,8 +534,8 @@ class PDFReadFormAction(BufferNode, Action):
         except Exception:
             return 0.0
 
-    def _infer_visual_label(self, field_rect: Any, words: list[dict[str, Any]], fitz: Any) -> str:
-        search_rect = fitz.Rect(
+    def _infer_visual_label(self, field_rect: pymupdf.Rect, words: list[dict[str, Any]]) -> str:
+        search_rect = pymupdf.Rect(
             field_rect.x0 - float(self.label_search_left),
             field_rect.y0 - float(self.label_search_above),
             field_rect.x1 + float(self.label_search_right),
@@ -546,7 +545,7 @@ class PDFReadFormAction(BufferNode, Action):
         candidates: list[dict[str, Any]] = []
         target_y = (field_rect.y0 + field_rect.y1) / 2.0
         for word in words:
-            word_rect = word["rect"]
+            word_rect : pymupdf.Rect = word["rect"]
             if not search_rect.intersects(word_rect):
                 continue
             if self._overlap_ratio(word_rect, field_rect) > 0.25:
@@ -566,9 +565,9 @@ class PDFReadFormAction(BufferNode, Action):
         anchor_rect = anchor["rect"]
         return self._join_text_items(self._line_words(candidates, (anchor_rect.y0 + anchor_rect.y1) / 2.0))
 
-    def _infer_page_context(self, field_rect: Any, blocks: list[dict[str, Any]], fitz: Any) -> str:
+    def _infer_page_context(self, field_rect: pymupdf.Rect, blocks: list[dict[str, Any]]) -> str:
         padding = float(self.context_search_padding)
-        context_rect = fitz.Rect(
+        context_rect = pymupdf.Rect(
             field_rect.x0 - padding,
             field_rect.y0 - padding,
             field_rect.x1 + padding,
@@ -579,7 +578,7 @@ class PDFReadFormAction(BufferNode, Action):
         near_candidates: list[dict[str, Any]] = []
         for block in blocks:
             block_rect = block["rect"]
-            text = _pdf_utils.clean_text(str(block.get("text", "")))
+            text = PDFUtils.clean_text(str(block.get("text", "")))
             if self._is_context_noise(text):
                 continue
             if self._overlap_ratio(block_rect, field_rect) > 0.20:
@@ -609,14 +608,13 @@ class PDFReadFormAction(BufferNode, Action):
         self,
         field_rect: Any,
         words: list[dict[str, Any]],
-        fitz: Any,
         field_type: str,
         fallback_label: str,
     ) -> str:
         if field_type not in self.BUTTON_FIELD_TYPES:
             return fallback_label
 
-        line_rect = fitz.Rect(
+        line_rect = pymupdf.Rect(
             field_rect.x0 - 4.0,
             field_rect.y0 - 6.0,
             field_rect.x1 + 520.0,
@@ -664,17 +662,17 @@ class PDFReadFormAction(BufferNode, Action):
             distance = field_rect.y0 - block_rect.y1
             if max_distance is not None and distance > max_distance:
                 continue
-            text = _pdf_utils.clean_text(str(block.get("text", "")))
+            text = PDFUtils.clean_text(str(block.get("text", "")))
             if self._is_context_noise(text):
                 continue
             candidates.append({"text": text, "distance": distance})
         candidates.sort(key=lambda item: float(item["distance"]))
         return candidates
 
-    def _infer_question_text(self, field_rect: Any, blocks: list[dict[str, Any]], fitz: Any) -> str:
+    def _infer_question_text(self, field_rect: Any, blocks: list[dict[str, Any]]) -> str:
         candidates = self._candidate_blocks_above(field_rect, blocks)
         for item in candidates:
-            text = _pdf_utils.clean_text(item["text"])
+            text = PDFUtils.clean_text(item["text"])
             if text == "":
                 continue
             if re.match(r"^\d+\s+\S+", text) and len(text) < 120:
@@ -684,16 +682,16 @@ class PDFReadFormAction(BufferNode, Action):
             return self._truncate_context(str(candidates[0]["text"]), max_len=280)
         return ""
 
-    def _infer_section_header(self, field_rect: Any, blocks: list[dict[str, Any]], fitz: Any) -> str:
+    def _infer_section_header(self, field_rect: Any, blocks: list[dict[str, Any]]) -> str:
         candidates = self._candidate_blocks_above(field_rect, blocks, max_distance=260.0)
         for item in candidates:
-            text = _pdf_utils.clean_text(item["text"])
+            text = PDFUtils.clean_text(item["text"])
             if text == "":
                 continue
             if self._looks_like_section_header(text):
                 return self._truncate_context(text, max_len=180)
         for item in candidates:
-            text = _pdf_utils.clean_text(item["text"])
+            text = PDFUtils.clean_text(item["text"])
             if text == "":
                 continue
             if len(text) <= 120:
@@ -713,7 +711,7 @@ class PDFReadFormAction(BufferNode, Action):
         signature_parts: list[str] = []
         seen: set[str] = set()
         for piece in pieces:
-            cleaned = _pdf_utils.clean_text(piece)
+            cleaned = PDFUtils.clean_text(piece)
             if cleaned == "":
                 continue
             lowered = cleaned.lower()
@@ -771,22 +769,22 @@ class PDFReadFormAction(BufferNode, Action):
             (
                 cleaned
                 for value in values
-                for cleaned in [_pdf_utils.clean_text(str(value))]
+                for cleaned in [PDFUtils.clean_text(str(value))]
                 if cleaned != "" and not self._is_placeholder_text(cleaned)
             ),
             "",
         )
 
     def _sanitize_label_text(self, text: str) -> str:
-        clean = _pdf_utils.clean_text(text)
+        clean = PDFUtils.clean_text(text)
         if self._is_placeholder_text(clean):
             return ""
         clean = clean.strip(" -;,.")
         clean = re.sub(r"^[>\-\u2022\u25cf\u25ba\u00da]+\s*", "", clean)
         if ":" in clean:
             prefix, suffix = clean.split(":", 1)
-            prefix = _pdf_utils.clean_text(prefix)
-            suffix = _pdf_utils.clean_text(suffix)
+            prefix = PDFUtils.clean_text(prefix)
+            suffix = PDFUtils.clean_text(suffix)
             if prefix != "" and self._looks_like_inline_value(suffix):
                 clean = prefix
         clean = re.sub(r"\s{2,}", " ", clean).strip(" -:;,.")
@@ -799,7 +797,7 @@ class PDFReadFormAction(BufferNode, Action):
         return clean
 
     def _is_specific_field_label(self, text: str) -> bool:
-        clean = _pdf_utils.clean_text(text)
+        clean = PDFUtils.clean_text(text)
         if clean == "":
             return False
         if self._is_context_noise(clean):
@@ -809,7 +807,7 @@ class PDFReadFormAction(BufferNode, Action):
         return len(clean) <= 80
 
     def _looks_like_inline_value(self, text: str) -> bool:
-        clean = _pdf_utils.clean_text(text)
+        clean = PDFUtils.clean_text(text)
         if clean == "":
             return False
         if re.search(r"\d", clean):
@@ -822,23 +820,23 @@ class PDFReadFormAction(BufferNode, Action):
         return False
 
     def _is_context_noise(self, text: str) -> bool:
-        clean = _pdf_utils.clean_text(text)
+        clean = PDFUtils.clean_text(text)
         if self._is_placeholder_text(clean):
             return True
         if re.fullmatch(r"[0-9 ]+", clean):
             return True
         if clean.startswith(">>>"):
             return True
-        folded = _pdf_utils.ascii_fold(clean.lower())
+        folded = PDFUtils.ascii_fold(clean.lower())
         if folded in {"ja", "nein", "off", "ledig", "verheiratet", "verwitwet", "geschieden", "weitere", "nach"}:
             return True
         return False
 
     def _looks_like_section_header(self, text: str) -> bool:
-        clean = _pdf_utils.clean_text(text)
+        clean = PDFUtils.clean_text(text)
         if self._is_placeholder_text(clean):
             return False
-        folded = _pdf_utils.ascii_fold(clean)
+        folded = PDFUtils.ascii_fold(clean)
         if re.match(r"^\d{1,2}\s+[A-Za-z]", folded):
             return True
         return False
@@ -853,11 +851,11 @@ class PDFReadFormAction(BufferNode, Action):
         section_header: str,
         page_context: str,
     ) -> str:
-        folded_id = _pdf_utils.ascii_fold(str(internal_field_id).lower())
-        primary = _pdf_utils.ascii_fold(
+        folded_id = PDFUtils.ascii_fold(str(internal_field_id).lower())
+        primary = PDFUtils.ascii_fold(
             " | ".join([str(tooltip), str(visual_label), str(option_text)]).lower()
         )
-        secondary = _pdf_utils.ascii_fold(
+        secondary = PDFUtils.ascii_fold(
             " | ".join([str(question_text), str(section_header), str(page_context)]).lower()
         )
 
@@ -873,26 +871,26 @@ class PDFReadFormAction(BufferNode, Action):
         return ""
 
     def _match_semantic_subject(self, folded: str, field_scope: str = "") -> str:
-        scope = _pdf_utils.ascii_fold(str(field_scope).lower())
+        scope = PDFUtils.ascii_fold(str(field_scope).lower())
         if folded == "":
             return ""
         return ""
 
     def _clean_for_question(self, text: str) -> str:
-        cleaned = _pdf_utils.clean_text(text)
+        cleaned = PDFUtils.clean_text(text)
         cleaned = cleaned.strip(" -:;,.")
         return cleaned
 
     def _is_placeholder_text(self, text: str) -> bool:
-        lowered = _pdf_utils.clean_text(str(text)).strip().lower()
+        lowered = PDFUtils.clean_text(str(text)).strip().lower()
         return lowered in {"", "null", "none", "nan", "n/a", "na", "off", "-", "--"}
 
     def _extract_context_markers(self, context_signature: str) -> list[str]:
-        folded = _pdf_utils.ascii_fold(context_signature.lower())
+        folded = PDFUtils.ascii_fold(context_signature.lower())
         return list(dict.fromkeys(re.findall(r"[a-z0-9]{3,}", folded)))[:24]
 
     def _truncate_context(self, text: str, max_len: int = 220) -> str:
-        clean = _pdf_utils.clean_text(text)
+        clean = PDFUtils.clean_text(text)
         if len(clean) <= max_len:
             return clean
         return clean[:max_len].rstrip() + "..."
