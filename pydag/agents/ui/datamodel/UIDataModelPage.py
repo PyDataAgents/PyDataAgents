@@ -13,9 +13,9 @@ from nicegui.elements.upload import Upload
 from nicegui.elements.select import Select
 
 from pydag.agents.ui.UIException import UIException
-from pydag.agents.Agent import Agent
 from pydag.agents.ui.UIElements import EditableTable, UIPage
 from pydag.services.datamodel.DataModel import DataModel
+from pydag.utils.FileUtils import FileUtils
 
 
 @dataclass
@@ -24,33 +24,34 @@ class UIDataModelPage(UIPage):
     
     path : str = field(default="/data_model", metadata={"description": ""})
     upload_folder : str = field(default=None, metadata={"description": "default folder for uploads, this folder must be specified before ui elements like Upload can work"})    
+    model_path : str = field(default=None, metadata={"description": "path to the model script"})
+    columns : int = field(default=1, metadata={"description": "number of columns to display the fields in"})
     
-    def __init__(self, agent : Agent, dm : DataModel, columns : int = 1):
-        super().__init__(agent)
-        self._dm : DataModel = dm
-        self._nc : int = columns
+    def __post_init__(self):
+        super().__post_init__()
         self._columns : list[Element] = []
         self._ui_field_elements : dict[str, Element] = {}
         self._suspend_on_change: bool = False
         
     def _render(self):
-        dm : DataModel = copy.copy(self._dm)
-        self.create_header(f"Data Model {self._dm.__name__} - Dashboard")
-        doc : str = dm
-        # add global css 
-        ui.add_head_html("""
-            <style>
-                .q-field__native {
-                    font-size: 20px !important;
-                }
-                .q-field .q-field__label {
-                    font-size: 20px !important;
-                }
-            </style>
-        """)
-        ui.label(doc)
-        self._create_fields(dm)
-        ui.timer(0, self._update_fields(dm), once=True)
+        if FileUtils.exists_file(self.model_path):            
+            dm : DataModel = DataModel.from_file(self.model_path)
+            self.create_header(f"Data Model {dm.__class__.__name__} - Dashboard")
+            doc : str = dm.__doc__
+            # add global css 
+            ui.add_head_html("""
+                <style>
+                    .q-field__native {
+                        font-size: 20px !important;
+                    }
+                    .q-field .q-field__label {
+                        font-size: 20px !important;
+                    }
+                </style>
+            """)
+            ui.label(doc)
+            self._create_fields(dm)
+            ui.timer(0, self._update_fields(dm), once=True)
         
     def _create_fields(self, dm : DataModel):        
         data_fields : Tuple[Field] = fields(dm.__class__)        
@@ -65,12 +66,12 @@ class UIDataModelPage(UIPage):
         # clear any previously stored field elements to avoid duplicate event handlers
         self._ui_field_elements.clear()
         with ui.row().classes("w-full"):
-            for _ in range(0, self._nc):
+            for _ in range(0, self.columns):
                 col : Element = ui.column()
                 self._columns.append(col)
         
         divide_input_output : bool = False
-        if self._nc == 2:
+        if self.columns == 2:
             cc : int = 0
             hc : int = 0
             for field in data_fields:
@@ -87,7 +88,7 @@ class UIDataModelPage(UIPage):
         group_elems : dict[str, Element] = dict()        
                         
         # create inputs dynamically
-        f : int = 0        
+        f : int = 0
         for field in data_fields:
             # check if field is in input variables
             n : str = field.name
@@ -96,7 +97,7 @@ class UIDataModelPage(UIPage):
                 t = field.type
                 d : str = field.metadata.get("description", None)
                 h = field.metadata.get("hidden", False)
-                v : Any = getattr(self._dm.__class__, n, None)
+                v : Any = getattr(dm.__class__, n, None)
                 u : str = field.metadata.get("unit", None)
                 l : str = field.metadata.get("ui_label", None) 
                 l = l if l is not None else n
@@ -147,22 +148,22 @@ class UIDataModelPage(UIPage):
                                             else:
                                                 style_str = f"width:{o["width"]}"
                                     if style_str:
-                                        elem = ui.image(source = v).style(style_str)
+                                        elem = ui.image(source = v).bind_source(target_object = dm, target_name = n).style(style_str)
                                     else:
-                                        elem = ui.image(source = v).classes("w-128")
+                                        elem = ui.image(source = v).bind_source(target_object = dm, target_name = n).classes("w-128")
                                 case "table":
                                     if o:
                                         if "columns" in o:
                                             columns : dict[str, str] = o.get("columns", None)
-                                            elem = EditableTable(columns=columns, data = v)
+                                            elem = EditableTable(columns=columns, data = v).bind_value(target_object = dm, target_name = n)
                                         else:
                                             raise UIException("type table requires 'columns' option in ui_options")
                                     else:
                                         raise UIException("type table requires ui_options")
                                 case "file":
-                                    elem = ui.upload(on_upload=lambda data, name=n: self._on_change(dm, name=name, e=data))
+                                    elem = ui.upload(on_upload=lambda data, name=n, dm=dm: self._upload_handler(data=data, name=name, dm=dm))
                                 case "audio":
-                                    elem = ui.audio(src=v)
+                                    elem = ui.audio(src=v).bind_source(target_object = dm, target_name = n)
                                     if o:
                                         if "controls" in o:
                                             if o["controls"]:
@@ -174,7 +175,7 @@ class UIDataModelPage(UIPage):
                                             if o["loop"]:
                                                 elem.props("loop")
                                 case "video":
-                                    elem = ui.video(src=v)
+                                    elem = ui.video(src=v).bind_source(target_object = dm, target_name = n)
                                     if o:
                                         if "controls" in o:
                                             if o["controls"]:
@@ -192,42 +193,43 @@ class UIDataModelPage(UIPage):
                                         options : str | dict | list = o
                                         if isinstance(options, str):
                                             if "@" in options:
-                                                elem = ui.select(label=l, value=None, options=[""])                                                
+                                                elem = ui.select(label=l, value=None, options=[""]).bind_value(target_object = dm, target_name = n)                                               
                                                 elem.props(f"data-options='{options.replace("@", "")}'")
                                             else:
                                                 raise UIException(f"ui_options should contain a string with '@' referencing a {DataModel.__name__} variable")
                                         elif isinstance(options, dict) or isinstance(options, list):
-                                            elem = ui.select(label=l, value=v, options=options)
+                                            elem = ui.select(label=l, value=v, options=options).bind_value(target_object = dm, target_name = n)
                                     else:
-                                        raise UIException(f"ui_type='select' must specify 'ui_options'")
+                                        raise UIException("ui_type='select' must specify 'ui_options'")
                                                                         
                                 case "slider":
-                                    pass
+                                    if o:
+                                        min_val : float = None
+                                        max_val : float = None
+                                        if "min" in o:
+                                            min_val = o["min"]
+                                        if "max" in o:
+                                            max_val = o["max"]
+                                        step_val : float = o.get("step", 1.0)
+                                        if min_val and max_val:
+                                            elem = ui.slider(label=l, value=v, min=min_val, max=max_val, step=step_val).bind_value(target_object = dm, target_name = n)                                        
+                                        else:
+                                            raise UIException(f"slider ui_type must include ui_options for min and max in {self.__class__.__name__}")
                                 case "plot":
                                     pass
                                 case _:
                                     raise UIException(f"unknown ui_type specified in {self.__class__.__name__}")
                         else:
                             if t is int:
-                                elem = ui.number(label=l, value=v).props("step=1").classes("border border-gray-300")
+                                elem = ui.number(label=l, value=v).props("step=1").classes("border border-gray-300").bind_value(target_object = dm, target_name = n)
                             elif t is float:
-                                elem = ui.number(label=l, value=v).classes("border border-gray-300")
+                                elem = ui.number(label=l, value=v).classes("border border-gray-300").bind_value(target_object = dm, target_name = n)
                             elif t is bool:
-                                elem = ui.switch(l, value=v)
+                                elem = ui.switch(l, value=v).bind_value(target_object = dm, target_name = n)
                             elif get_origin(t) is list:
-                                elem = ui.input_chips(label=l, value=v, new_value_mode="add", clearable=True).classes("border border-gray-300")
+                                elem = ui.input_chips(label=l, value=v, new_value_mode="add", clearable=True).classes("border border-gray-300").bind_value(target_object = dm, target_name = n)
                             else:
-                                elem = ui.input(label=l, value=v).classes("border border-gray-300")
-                        if n in input_vars:
-                            if isinstance(elem, EditableTable):
-                                elem.on_change(lambda data, name=n: self._on_change(dm, name=name, e=data))
-                            elif isinstance(elem, Select):
-                                elem.on_value_change(self._on_change)
-                            elif isinstance(elem, Upload):
-                                # skip ui.upload elements
-                                pass
-                            else:
-                                elem.on("change", self._on_change)
+                                elem = ui.input(label=l, value=v).classes("border border-gray-300").bind_value(target_object = dm, target_name = n)
                         elem.props(f"name={n}")
                         if d:
                             elem.tooltip(d)
@@ -236,36 +238,21 @@ class UIDataModelPage(UIPage):
                         if u:
                             with elem.add_slot("append"):
                                 ui.label(u).classes("text-gray-500 text-sm pb-3").style("height:100%; display: flex; align-items:flex-end;")
-                        self._ui_field_elements.update({n: elem})
+                        #self._ui_field_elements.update({n: elem})
                 f += 1
                 if h:
                     f -= 1
 
-    async def _on_change(self, dm : DataModel, name : str = None, e : Any = None):
-        if self._suspend_on_change:
-            return
-        self._suspend_on_change = True
-        try:
-            if isinstance(e, list):
-                property_name = name
-                value = e
-            if isinstance(e, Upload):
-                property_name = name
-                file_ext = Path(e.name).suffix
-                file_id = uuid.uuid4()
-                content = e.content.read()
-                value = self.upload_folder + os.sep + file_id + file_ext
-                Path(value).write_bytes(content)
-            else:
-                property_name = e.sender.props.get("name")
-                value = e.sender.value
-            await dm.set_property(property_name, value)
-            # update ui elements
-            self._update_fields(dm)
-        except Exception as e:
-            print(e)
-        finally:
-            self._suspend_on_change = False
+    async def _upload_handler(self, data, name : str, dm : DataModel):
+        file_name : str = data.file.name
+        content : bytes = await data.file.read()
+        if self.upload_folder:
+            upload_path : str = os.path.join(self.upload_folder, file_name)
+            with open(upload_path, "wb") as f:
+                f.write(content)
+            setattr(dm, name, upload_path)
+        else:
+            raise UIException("upload_folder must be specified before using Upload elements")
         
     def _update_fields(self, dm : DataModel):
         if dm:

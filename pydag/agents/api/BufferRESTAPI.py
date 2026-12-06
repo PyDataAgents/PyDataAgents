@@ -4,16 +4,16 @@ from fastapi import APIRouter, Body, Depends, Path, Query
 from pydantic import BaseModel, Field
 
 
-from .RESTAPIManager import APIRole, RESTAPIManager
-from ..buffers.DictBuffer import DictBuffer
-from ..agents.AgentKeywords import AgentKeywords
-from ..utils.DataUtils import DataUtils
-from ..buffers.Buffer import Buffer
-from ..buffers.DataType import DataType
-from ..utils.ClassUtils import ClassUtils
+from pydag.agents.api.RESTAPIManager import APIRole, RESTAPIManager
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.utils.DataUtils import DataUtils
+from pydag.buffers.Buffer import Buffer
+from pydag.buffers.DataType import DataType
+from pydag.utils.ClassUtils import ClassUtils
 
 if TYPE_CHECKING:
-    from ..agents.Agent import Agent
+    from pydag.agents.Agent import Agent
  
 class BufferDefinition(BaseModel):
     type : str = Field(default=DictBuffer.__module__, title="type of the buffer to create")

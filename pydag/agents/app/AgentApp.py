@@ -33,7 +33,7 @@ class AgentApp():
     with_api : bool = field(default=False, metadata={"description": "if True, a REST API Service is created by default for REST interactions on port specified in port"})
     api_key_file : str = field(default=None, metadata={"description": "file path for API key storage and loading"})
     with_ui : bool = field(default=False, metadata={"description": "if True, a NiceGUI UI is created by default for the Agent"})
-    dark_mode : bool = field(default=True, metadata={"description": "enables dark mode"})
+    dark_mode : bool = field(default=False, metadata={"description": "enables dark mode"})
     color_schema : dict = field(default_factory=dict, metadata={"description": "color schema for the ui, see https://nicegui.io/docs/colors for more details"})
     with_config : bool = field(default=False)
     agent : Agent = field(default_factory=Agent, metadata={"description": "the `Agent` instance to be used by the `AgentApp`"})

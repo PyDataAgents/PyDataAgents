@@ -9,10 +9,10 @@ from fastapi import Depends, HTTPException, Security
 from fastapi.security import APIKeyHeader
 
 
-from ..utils.HTMLUtils import HTMLUtils
+from pydag.utils.HTMLUtils import HTMLUtils
 
 if TYPE_CHECKING:
-    from ..agents.Agent import Agent
+    from pydag.agents.Agent import Agent
 
 class APIRole(str, Enum):
     ADMIN = "ADMIN"

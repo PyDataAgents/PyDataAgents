@@ -1,4 +1,4 @@
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.services.csv.CsvReadService import CsvReadService
 from pydag.services.csv.CsvWriteService import CsvWriteService
 from pydag.services.db.SQLService import SQLService

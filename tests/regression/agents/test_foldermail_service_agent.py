@@ -5,7 +5,7 @@ import pytest
 
 from pydag.agents.Agent import Agent
 from pydag.agents.AgentKeywords import AgentKeywords
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.nodes.utils.MailAction import MailAction
 from pydag.services.documents.FolderObserveMailService import FolderObserveMailService
 

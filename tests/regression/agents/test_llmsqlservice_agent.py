@@ -3,7 +3,7 @@ import os
 import pytest
 
 from pydag.agents.Agent import Agent
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.services.llm.LLMRestAPI import LLMRestAPI
 from pydag.services.llm.LLMSQLService import LLMSQLService
 

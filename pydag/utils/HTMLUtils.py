@@ -30,7 +30,8 @@ class HTMLUtils:
         """Find an element by ID and replace its text."""
         for element in soup.find_all(tag):
             element.string = new_text
-            
+    
+    @staticmethod        
     def dict_to_htmltable(data: dict) -> str:
         DEFAULT_CELL_STYLE : str = """
         <style>

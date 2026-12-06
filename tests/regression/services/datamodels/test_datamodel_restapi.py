@@ -1,7 +1,7 @@
 import os
 
 from pydag.agents.Agent import Agent
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.services.datamodel.DataModelRestAPI import DataModelRestAPI
 from pydag.services.datamodel.DataModelService import DataModelService
 

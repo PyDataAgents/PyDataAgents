@@ -6,8 +6,8 @@ from typing import Any
 import uuid
 from loguru import logger
 
-from pydag.app.AgentApp import AgentApp
-from pydag.app.AppException import AppException
+from pydag.agents.app.AgentApp import AgentApp
+from pydag.agents.app.AppException import AppException
 from pydag.agents.AgentKeywords import AgentKeywords
 from pydag.utils.FileUtils import FileUtils
 

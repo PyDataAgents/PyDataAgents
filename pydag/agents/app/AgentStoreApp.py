@@ -37,7 +37,7 @@ class AgentStoreApp(AgentApp):
         logger.info("Available NiceGui Pages:\n" + pages_str)                
         os.environ.setdefault("NICEGUI_SCREEN_TEST_PORT", f"{self.port}")
         #app.add_middleware(AuthenticationMiddleware)
-        ui.run(host=self.host, port = self.port, reload=True, title=self.__class__.__name__ + " UI", storage_secret=secrets.token_hex(32))        
+        ui.run(host=self.host, port = self.port, reload=False, title=self.__class__.__name__ + " UI", storage_secret=secrets.token_hex(32))        
     
     def get_agent_store(self) -> AgentStore:
         return self._agent_store

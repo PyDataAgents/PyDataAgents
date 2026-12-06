@@ -1,5 +1,5 @@
 import os
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.services.csv.CsvWriteService import CsvWriteService
 from pydag.agents.Agent import Agent
 from pydag.buffers.SignalBuffer import SignalBuffer

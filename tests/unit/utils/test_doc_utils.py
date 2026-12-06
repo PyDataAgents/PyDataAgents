@@ -1,7 +1,7 @@
 from pathlib import Path
 from pydag.agents.Agent import Agent
 from pydag.agents.AgentElement import AgentElement
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.services.Service import Service
 from pydag.utils.DocUtils import generate_docs_for_type
 

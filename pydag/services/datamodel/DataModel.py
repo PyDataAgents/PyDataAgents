@@ -10,6 +10,7 @@ import pandas as pd
 
 from pydag.agents.Agent import Agent
 from pydag.buffers.Buffer import Buffer
+from pydag.utils.ClassUtils import ClassUtils
 
 @dataclass
 class DataModel(ABC):
@@ -56,10 +57,24 @@ class DataModel(ABC):
     
     """
     
+    model_path : str = field(default=None, metadata={"description": "path to the model script", "hidden": True})
     model_id : str = field(default_factory=lambda: str(uuid.uuid4()), metadata={"description": "unique model id in UUID schema", "hidden": False})
     alias : str = field(default=None, metadata={"description": "short name of the model, must not be unique across sessions, but within sessions", "hidden": False})
     version : str = field(default=None, metadata={"description": "version of the model", "hidden": False})
     language : str = field(default=None, metadata={"description": "language code, in order to select language corresponding outputs", "hidden": False})
+    
+    @staticmethod
+    def from_file(file_path : str) -> 'DataModel':
+        p : Path = Path(file_path)
+        if not p.exists():
+            raise FileNotFoundError(f"file '{file_path}' does not exist")
+        else:
+            path = p.parent
+            filename = p.name
+            extension = p.suffix
+            cls = ClassUtils.load_class(file_path, filename.replace(extension, ""))            
+            model : DataModel = cls(model_path=file_path)
+            return model
     
     def __post_init__(self):
         self._methods: dict = {}
@@ -218,7 +233,7 @@ class DataModel(ABC):
         return self._model_output_vars
     
     def _find_method_vars(self):
-        script_path = Path(__file__).resolve()
+        script_path = Path(self.model_path).resolve()
         source_code = script_path.read_text(encoding="utf-8")
         # Parse file into AST
         tree = ast.parse(source_code)

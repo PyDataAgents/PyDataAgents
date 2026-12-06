@@ -1,5 +1,5 @@
 from pydag.agents.Agent import Agent
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.nodes.http.HttpGetAction import HttpGetAction
 from pydag.nodes.utils.ParseHexAction import ParseHexAction
 from pydag.services.statemachine.SimpleStatemachine import SimpleStatemachine

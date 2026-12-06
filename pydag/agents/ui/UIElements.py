@@ -1,12 +1,11 @@
 from __future__ import annotations
 from abc import abstractmethod
-import asyncio
 from collections import deque
 import copy
 from dataclasses import dataclass, field
 import enum
 from typing import TYPE_CHECKING, Any
-from nicegui import ui
+from nicegui import binding, ui
 from nicegui.element import Element
 import plotly.graph_objs as go
 
@@ -455,16 +454,17 @@ class EditableTable(ui.element):
         table.on_change(lambda data: print(data))
 
     """
+    
+    value = binding.BindableProperty(on_change=lambda self, value: self._render())
 
     def __init__(self, columns: dict[str, str], data: list[dict[str, Any]] | None = None):
         super().__init__("div")
         self.columns = columns
-        self.value: list[dict[str, Any]] = []
-        self._change_handler = None
-        if data:
-            self.set_value(data)
+        self._suspend_render = True
+        self.set_value(data if data is not None else [])
+        self._suspend_render = False
         self._render()
-
+    
     def set_value(self, data: list[dict[str, Any]]):
         """
         Replace table contents.
@@ -474,7 +474,6 @@ class EditableTable(ui.element):
                 raise ValueError("Data keys do not match columns")
 
         self.value = copy.deepcopy(data)
-        self._render()
 
     def get_value(self) -> list[dict[str, Any]]:
         """
@@ -482,24 +481,21 @@ class EditableTable(ui.element):
         """
         return copy.deepcopy(self.value)
 
-    def on_change(self, handler):
-        """
-        Register callback:
+    def _update_cell(self, row_index : int, column : str, value : Any):
+        data = self.get_value()
+        data[row_index][column] = DataUtils.force_numeric(value)
 
-            handler(data)
+        # Propagate binding without rebuilding the table.
+        self._suspend_render = True
 
-        where data is the complete table.
-        """
-        self._change_handler = handler
-        return self
-    
-    def _emit_change(self):
-        if self._change_handler:
-            result = self._change_handler(self.get_value())
-            if asyncio.iscoroutine(result):
-                asyncio.create_task(result)
+        try:
+            self.value = data
+        finally:
+            self._suspend_render = False
 
     def _render(self):
+        if self._suspend_render:
+            return
         self.clear()
         grid = (" ".join(["1fr"] * len(self.columns)) + " 50px")
         with self:
@@ -514,13 +510,8 @@ class EditableTable(ui.element):
 
                 with ui.element("div").classes("w-full grid gap-0 items-stretch").style(f"grid-template-columns:{grid}"):
                     for column in self.columns:
-                        inp = ui.input(value=row.get(column, "")).classes("w-full border border-gray-300 px-3 py-2").props("outlined=False")
-
-                        def update(e=None, r=row_index, c=column, widget=inp):
-                            self.value[r][c] = DataUtils.force_numeric(widget.value)
-                            self._emit_change()
-
-                        inp.on("change", update)
+                        inp = ui.input(value=str(row.get(column, ""))).classes("w-full border border-gray-300 px-3 py-2").props("outlined=False")
+                        inp.on("change", lambda e, r=row_index, c=column, w=inp: self._update_cell(r, c, w.value))
 
                     ui.button(icon="delete", color="negative", on_click=lambda r=row_index: self._delete_row(r)).props("flat").classes("w-full h-full border border-gray-300 rounded-none flex items-center justify-center")
 
@@ -528,20 +519,31 @@ class EditableTable(ui.element):
 
 
     def _add_row(self):
-        self.value.append(
-            {
-                column: ""
-                for column in self.columns
-            }
-        )
+        data = self.get_value()
+        data.append({
+            column: ""
+            for column in self.columns
+        })
 
-        self._render()
-        self._emit_change()
+        self.value = data
 
 
     def _delete_row(self, index: int):
-        if 0 <= index < len(self.value):
-            self.value.pop(index)
+        data = self.get_value()
+        if 0 <= index < len(data):
+            data.pop(index)
+            self.value = data
+        
+    def bind_value(self, target_object, target_name="value"):
+        binding.bind(self, "value", target_object, target_name, forward=copy.deepcopy, backward=copy.deepcopy)
+        return self
 
-        self._render()
-        self._emit_change()
+
+    def bind_value_from(self, target_object, target_name="value"):
+        binding.bind_from(self, "value", target_object, target_name, backward=copy.deepcopy)
+        return self
+
+
+    def bind_value_to(self, target_object, target_name="value"):
+        binding.bind_to(self, "value", target_object, target_name, forward=copy.deepcopy)
+        return self

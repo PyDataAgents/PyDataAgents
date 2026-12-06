@@ -4,16 +4,16 @@ from fastapi import APIRouter, Depends, Path
 from pydantic import BaseModel, Field
 
 
-from ..services.Service import Service
-from ..nodes.TriggerAction import TriggerAction
-from ..services.statemachine.StatemachineService import StatemachineService
-from ..agents.AgentKeywords import AgentKeywords
-from ..utils.ClassUtils import ClassUtils
-from ..nodes.Node import Node
+from pydag.services.Service import Service
+from pydag.nodes.TriggerAction import TriggerAction
+from pydag.services.statemachine.StatemachineService import StatemachineService
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.utils.ClassUtils import ClassUtils
+from pydag.nodes.Node import Node
 from .RESTAPIManager import APIRole, RESTAPIManager
 
 if TYPE_CHECKING:
-    from ..agents.Agent import Agent
+    from pydag.agents.Agent import Agent
 
 class NodeDefinition(BaseModel):
     definition : Dict[str, Any] = Field(default=None, title="node config")

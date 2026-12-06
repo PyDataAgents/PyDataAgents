@@ -74,4 +74,4 @@ def test_code_editor_ui():
         ui.button("Save", on_click=save)
     
     os.environ.setdefault("NICEGUI_SCREEN_TEST_PORT", "8080")
-    ui.run(root=_root, port = 8080)
+    ui.run(root=_root, port = 8080, reload=False, title="Code Editor UI", storage_secret="supersecret")

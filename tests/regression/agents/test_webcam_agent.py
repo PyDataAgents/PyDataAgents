@@ -1,5 +1,5 @@
 
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.services.vision.WebcamService import WebcamService
 from pydag.agents.Agent import Agent
 from pydag.buffers.DataType import DataType

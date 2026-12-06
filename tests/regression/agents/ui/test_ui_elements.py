@@ -4,12 +4,12 @@ from nicegui import ui
 
 from pydag.agents.Agent import Agent
 from pydag.agents.app.AgentApp import AgentApp
-from pydag.agents.ui.UIDataModelPage2 import UIDataModelPage
+from pydag.agents.ui.datamodel.UIDataModelPage2 import UIDataModelPage2
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.agents.ui.UIBufferPage import UIBufferPage
 from pydag.agents.ui.UIElements import BufferTable, EditableTable, PlotCard
 from pydag.services.datamodel.DataModelService import DataModelService
-from tests.regression.agents.ui.TableDataModel import TableDataModel
+from tests.regression.agents.ui.datamodel.TableDataModel import TableDataModel
 
 
 def test_000():    
@@ -51,7 +51,7 @@ def _build_editable_table_ui():
     
 def test_editable_table():
     os.environ.setdefault("NICEGUI_SCREEN_TEST_PORT", "10001")
-    ui.run(reload=True, port=10001, root=_build_editable_table_ui)
+    ui.run(reload=False, port=10001, root=_build_editable_table_ui)
     
 
 def test_editable_table_in_datamodel():
@@ -64,6 +64,6 @@ def test_editable_table_in_datamodel():
         
     app = AgentApp(port=10001, with_ui=True, with_api=True, dark_mode=False)
     app.set_agent(ag)
-    app.add_ui_page(UIDataModelPage(ag, dms))
+    app.add_ui_page(UIDataModelPage2(ag, dms))
     app.create()
     app.run()

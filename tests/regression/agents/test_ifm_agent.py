@@ -1,4 +1,4 @@
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.services.socket.ifmvse.VSEService import VSEService
 from pydag.agents.Agent import Agent
 from pydag.buffers.ListBuffer import ListBuffer

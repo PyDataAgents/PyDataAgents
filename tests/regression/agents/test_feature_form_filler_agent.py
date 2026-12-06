@@ -6,12 +6,8 @@ import sys
 import types
 from pathlib import Path
 
-import nltk
 import pytest
 from pypdf import PdfReader
-
-nltk.download("punkt", quiet=True)
-nltk.download("averaged_perceptron_tagger", quiet=True)
 
 # Fallback for environments where graphviz is not installed.
 if "graphviz" not in sys.modules:

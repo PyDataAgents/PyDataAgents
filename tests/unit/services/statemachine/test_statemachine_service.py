@@ -4,7 +4,7 @@ import time
 import pytest
 from pydag.agents.Agent import Agent
 from pydag.agents.AgentElementException import AgentElementException
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.Node import Node
 from pydag.nodes.utils.JoinTransition import JoinTransition

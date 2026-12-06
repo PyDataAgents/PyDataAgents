@@ -5,7 +5,7 @@ import socket
 
 
 from pydag.agents.Agent import Agent
-from pydag.app.AgentApp import AgentApp
+from pydag.agents.app.AgentApp import AgentApp
 from pydag.services.MappingType import MappingType
 from pydag.services.ThreadType import ThreadType
 from pydag.services.socket.ifmvse.VSEService import VSEService, Messages
