@@ -4,7 +4,7 @@ from pydag.services.datamodel.DataModel import DataModel
 @dataclass
 class AnotherSimpleDataModel(DataModel):
     
-    x : float = field(default=None, metadata={"description": "variable 1"})
+    x : int = field(default=None, metadata={"description": "variable 1"})
     y : float = field(default=None, metadata={"description": "variable 2"})
     z : float = field(default=None, metadata={"description": "variable 3"})
     

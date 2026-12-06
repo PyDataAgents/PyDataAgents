@@ -2,8 +2,8 @@ from dataclasses import dataclass, field
 import random
 import pandas as pd
 
+from pydag.agents.Agent import Agent
 from pydag.services.datamodel.DataModel import DataModel
-from pydag.services.datamodel.DataModelService import DataModelService
 
 @dataclass
 class SimpleLookupDataModel(DataModel):
@@ -22,7 +22,7 @@ class SimpleLookupDataModel(DataModel):
     def method2(self):
         self.t = f"Hello World {self.c}"
         
-    def lookup1(self, dms : DataModelService):
-        df : pd.DataFrame = dms.lookup_table("BUF")
+    def lookup1(self, agent : Agent):
+        df : pd.DataFrame = self.lookup_table("BUF", agent)
         val = df.loc[df["A"] == self.a, "B"].tolist()
         self.d = val[0]
