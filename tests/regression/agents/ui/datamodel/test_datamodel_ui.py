@@ -8,6 +8,6 @@ def test_agent_app_with_datamodel():
 
     page = UIDataModelPage(agent, model_path="tests/regression/services/datamodels/SimpleDataModel.py", path="/datamodel/SimpleDataModel")
 
-    app = AgentApp(with_ui=True, agent=agent, ui_pages=[page])
+    app = AgentApp(with_ui=True, agent=agent, ui_pages=[page], dark_mode=False)
     app.create()
     app.run()

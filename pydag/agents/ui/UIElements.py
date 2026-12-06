@@ -4,7 +4,7 @@ from collections import deque
 import copy
 from dataclasses import dataclass, field
 import enum
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 from nicegui import binding, ui
 from nicegui.element import Element
 import plotly.graph_objs as go
@@ -16,6 +16,7 @@ from pydag.agents.AgentElement import AgentElement
 from pydag.agents.AgentStates import AgentElementState, ServiceState, BufferState, NodeState
 from pydag.buffers.TimedBuffer import TimedBuffer
 from pydag.buffers.Buffer import Buffer
+from pydag.utils.FileUtils import FileUtils
 
 if TYPE_CHECKING:
     from pydag.agents.Agent import Agent
@@ -46,7 +47,8 @@ class UIPage():
     path : str = field(default="/", metadata={})
     with_nav_bar : bool = field(default=True, metadata={})
     refresh_interval : int = field(default=1.0, metadata={})
-    
+    css_head_file : str = field(default=None, metadata={"description": "filepath to a css file, that shall be added to head"})
+            
     def __post_init__(self):
         self.type = f"{self.__module__}.{self.__class__.__name__}"
         #self.type = f"{self.__module__}"
@@ -76,6 +78,18 @@ class UIPage():
     @abstractmethod
     def _render(self):
         """ page specific ui logic """
+    
+    def add_css_head(self, css_style : str = None):
+        if FileUtils.exists_file(self.css_head_file):
+            with open(self.css_head_file, "r", encoding="utf-8") as f:
+                text = f.read()
+            if css_style is not None:
+                css_style = css_style + "\n\n" + text
+            else:                
+                css_style = text
+        # add global css 
+        if css_style is not None:
+            ui.add_head_html(f"<style>{css_style}</style>")
         
     def add_ui_component(self, component : UIComponent):
         """ adds the ui element to this page's ui element list """

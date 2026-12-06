@@ -11,6 +11,81 @@ from pydag.services.datamodel.DataModel import DataModel
 from pydag.utils.FileUtils import FileUtils
 
 
+CSS_HEAD_DEFAULT = """
+                <style>
+                    .q-field__native {
+                        font-size: 20px !important;
+                        padding-left: 5px !important;
+                    }
+                    .q-field .q-field__label {
+                        font-size: 20px !important;
+                        left: 5px !important;
+                    }
+                    .q-field--float .q-field__native {
+                        padding-top: 28px !important;
+                        padding-bottom: 6px !important;
+                    }
+
+                    .q-field__control {
+                        min-height: 68px !important;
+                    }
+                    
+                    .datamodel-field {
+                        width: 320px;
+                        max-width: 100%;
+                        border: 1px solid #d1d5db;
+                    }
+                    
+                    /* Light mode */
+                    .datamodel-readonly .q-field__control {
+                        background-color: #f3f4f6;
+                    }
+
+                    /* Dark mode */
+                    .body--dark .datamodel-readonly .q-field__control {
+                        background-color: #374151;
+                    }
+
+                    /* Dark mode label */
+                    .body--dark .datamodel-readonly .q-field__label {
+                        color: #d1d5db !important;
+                    }
+
+                    /* Dark mode value */
+                    .body--dark .datamodel-readonly .q-field__native {
+                        color: #f3f4f6 !important;
+                    }
+                    
+                    /* Dark mode: editable input labels */
+                    .body--dark .q-field:not(.q-field--readonly) .q-field__label {
+                        color: #d1d5db !important;
+                    }
+
+                    /* Dark mode: floating and focused editable labels */
+                    .body--dark .q-field:not(.q-field--readonly).q-field--float .q-field__label,
+                    .body--dark .q-field:not(.q-field--readonly).q-field--focused .q-field__label {
+                        color: #93c5fd !important;
+                    }
+                    
+                    .datamodel-unit {
+                        height: 26px;
+                        min-width: 32px;
+                        padding: 0 8px;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        align-self: center;
+                        flex-shrink: 0;
+                    }
+
+                    .q-field--float .datamodel-unit {
+                        transform: translateY(8px);
+                    }
+                </style>
+            """
+            
+CLASS_UNIT_LABEL = "datamodel-unit bg-gray-200 text-gray-700 text-sm font-medium rounded mr-2"
+
 @dataclass
 class UIDataModelPage(UIPage):
     """ UI page for displaying `DataModelService`. """
@@ -32,26 +107,7 @@ class UIDataModelPage(UIPage):
             self.create_header(f"Data Model {dm.__class__.__name__} - Dashboard")
             doc : str = dm.__doc__
             # add global css 
-            ui.add_head_html("""
-                <style>
-                    .q-field__native {
-                        font-size: 20px !important;
-                        padding-left: 5px !important;
-                    }
-                    .q-field .q-field__label {
-                        font-size: 20px !important;
-                        left: 5px !important;
-                    }
-                    .q-field--float .q-field__native {
-                        padding-top: 28px !important;
-                        padding-bottom: 6px !important;
-                    }
-
-                    .q-field__control {
-                        min-height: 68px !important;
-                    }
-                </style>
-            """)
+            ui.add_head_html(CSS_HEAD_DEFAULT)
             ui.label(doc)
             self._create_fields(dm)
     
@@ -239,38 +295,26 @@ class UIDataModelPage(UIPage):
                                     raise UIException(f"unknown ui_type specified in {self.__class__.__name__}")
                         else:
                             if t is int:
-                                elem = ui.number(label=l, value=v).props("step=1").classes("border border-gray-300").bind_value(target_object = dm, target_name = n)
+                                elem = ui.number(label=l, value=v).props("step=1").bind_value(target_object = dm, target_name = n)
                             elif t is float:
-                                elem = ui.number(label=l, value=v).classes("border border-gray-300").bind_value(target_object = dm, target_name = n)
+                                elem = ui.number(label=l, value=v).bind_value(target_object = dm, target_name = n)
                             elif t is bool:
                                 elem = ui.switch(l, value=v).bind_value(target_object = dm, target_name = n)
                             elif get_origin(t) is list:
-                                elem = ui.input_chips(label=l, value=v, new_value_mode="add", clearable=True).classes("border border-gray-300").bind_value(target_object = dm, target_name = n)
+                                elem = ui.input_chips(label=l, value=v, new_value_mode="add", clearable=True).bind_value(target_object = dm, target_name = n)
                             elif get_origin(t) is dict:
                                 elem = EditableTable(columns=list(v.keys()), data=v).bind_value(target_object = dm, target_name = n)
                             else:
-                                elem = ui.input(label=l, value=v).classes("border border-gray-300").bind_value(target_object = dm, target_name = n)
+                                elem = ui.input(label=l, value=v).classes().bind_value(target_object = dm, target_name = n)
                         elem.props(f"name={n}")
+                        elem.classes("datamodel-field")
                         if d:
                             elem.tooltip(d)
                         if n in output_vars:
-                            elem.props("readonly input-class=bg-grey-2")
+                            elem.props("readonly").classes("datamodel-readonly")
                         if u:
                             with elem.add_slot("append"):
-                                ui.label(u).classes(
-                                    "bg-gray-200 text-gray-700 "
-                                    "text-sm font-medium rounded "
-                                    "px-2 mr-2"
-                                ).style(
-                                    "height: 26px; "
-                                    "min-width: 32px; "
-                                    "display: inline-flex; "
-                                    "align-items: center; "
-                                    "justify-content: center; "
-                                    "align-self: center; "
-                                    "margin-top: 16px; "
-                                    "flex-shrink: 0;"
-                                ).tooltip(f"{ud}" if ud is not None else f"unit {u}")
+                                ui.label(u).classes(CLASS_UNIT_LABEL).tooltip(f"{ud}" if ud is not None else f"unit {u}")
                         #self._ui_field_elements.update({n: elem})
                         if n in input_vars:
                             DataModel.make_bindable_property(instance=dm, name=n, on_change=lambda model, value, name=n: self._on_model_compute(model, name))
