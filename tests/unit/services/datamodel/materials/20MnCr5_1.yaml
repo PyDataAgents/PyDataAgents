@@ -1,7 +1,7 @@
 id: d37197f3-492b-5af4-950f-6f67c852848d
 name: 20MnCr5
-material_number_DIN_EN_100027-2: '1.7147'
-chemical_name_DIN_EN_10027-1: 20MnCr5
+material_number_DIN_EN_100027_2: '1.7147'
+chemical_name_DIN_EN_10027_1: 20MnCr5
 material_groups:
   de:
   - structural steel
@@ -9,35 +9,35 @@ material_groups:
   - structural steel
 mechanical_properties:
   alpha_th:
-    description: Typical linear coefficient of thermal expansion near room temperature
+    description_en: Typical linear coefficient of thermal expansion near room temperature
     value: 1.200e-05
     unit: 1/K
   c_w:
-    description: Typical specific heat capacity near room temperature
+    description_en: Typical specific heat capacity near room temperature
     value: 470
     unit: J/(kg*K)
   rho:
-    description: Typical density
+    description_en: Typical density
     value: 7850
     unit: kg/m^3
   E:
-    description: Typical elastic modulus
+    description_en: Typical elastic modulus
     value: 210
     unit: GPa
   nu:
-    description: Typical Poisson ratio
+    description_en: Typical Poisson ratio
     value: 0.29
     unit: '-'
-  hardness:
-    description: Typical representative hardness
+  H_BW:
+    description_en: brinell hardness
     value: 280
-    unit: HB
+    unit: HBW
   R_p02:
-    description: Representative 0.2% proof strength; strongly dependent on grade and condition
+    description_en: Representative 0.2% proof strength; strongly dependent on grade and condition
     value: 400
     unit: MPa
   R_m:
-    description: Representative tensile strength; strongly dependent on grade and condition
+    description_en: Representative tensile strength; strongly dependent on grade and condition
     value: 650
     unit: MPa
 heat_treatment:

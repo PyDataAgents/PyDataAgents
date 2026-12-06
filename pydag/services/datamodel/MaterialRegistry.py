@@ -21,7 +21,6 @@ class MaterialRegistry(Registry):
         
     def __post_init__(self):
         self._materials : dict[str, Material] = {}
-        self._material_data: dict[str, dict[str, Any]] = {}
         
     def _on_install(self, agent : Agent = None):
         fo : str
@@ -30,9 +29,8 @@ class MaterialRegistry(Registry):
             for file in p.iterdir():
                 if file.is_file():
                     if file.suffix == ".yaml" or file.suffix == ".yml":
-                        m, data = MaterialRegistry._load_yaml_with_data(file.absolute())
+                        m = MaterialRegistry._load_yaml(file.absolute())
                         self._materials[m.id] = m
-                        self._material_data[m.id] = data
         
     def _on_start(self):
         return
@@ -42,15 +40,11 @@ class MaterialRegistry(Registry):
     
     @staticmethod
     def _load_yaml(file_path : str) -> Material:
-        return MaterialRegistry._load_yaml_with_data(file_path)[0]
-
-    @staticmethod
-    def _load_yaml_with_data(file_path: str) -> tuple[Material, dict[str, Any]]:
         with open(file_path, encoding="utf-8", mode="r") as f:
             data: dict[str, Any] = yaml.safe_load(f)
-        material = Registry._dataclass_from_dict(Material, data)
-        return material, data
-    
+            material = Registry._dataclass_from_dict(Material, data)
+            return material
+        
     def materials(self) -> dict[str, Material]:
         """ 
         Returns a dictionary of all materials in the registry, where the keys are the material IDs and the values are the corresponding Material objects.

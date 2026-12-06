@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import enum
 import re
-from typing import Any, Union
+from typing import Any, Optional, Union
 import sympy as sp
 from sympy.physics import units as u
 import pandas as pd
@@ -200,11 +200,11 @@ class Option:
 class SymbolMeta:
     """Metadaten zu einer Formelgröße."""
     unit : str  # SI-kohärente Einheit, z.B. "Pa", "N*m", "m**4", "dimensionless"
-    options : list[Option] = field(default=None)
-    label_de: str = field(default=None, kw_only=True)
-    description_de: str = field(default=None, kw_only=True)
-    label_en: str = field(default=None, kw_only=True)
-    description_en: str = field(default=None, kw_only=True)
+    options : Optional[list[Option]] = field(default=None)
+    label_de: Optional[str] = field(default=None, kw_only=True)
+    description_de: Optional[str] = field(default=None, kw_only=True)
+    label_en: Optional[str] = field(default=None, kw_only=True)
+    description_en: Optional[str] = field(default=None, kw_only=True)
 
 @dataclass(frozen=True)
 class SymbolInput:
@@ -246,29 +246,38 @@ class MaterialProperty(SymbolMeta):
 
 @dataclass
 class MechanicalProperties():
-    E : MaterialProperty = MaterialProperty(unit="Pa", description_de="Elastizitätsmodul (E-Modul)"),
-    G : MaterialProperty = MaterialProperty(unit="Pa", description_de="Schubmodul (G-Modul)"),
-    nu : MaterialProperty = MaterialProperty(unit="dimensionless", description_de="Querkontraktionszahl (Poissonzahl)"),
-    R_p_02 : MaterialProperty = MaterialProperty(unit="Pa", description_de="Streckgrenze / 0,2%-Dehngrenze"),
-    Rm : MaterialProperty = MaterialProperty(unit="Pa", description_de="Zugfestigkeit"),
-    rho : MaterialProperty = MaterialProperty(unit="kg/m**3", description_de="Dichte"),
-    alpha : MaterialProperty = MaterialProperty(unit="1/K", description_de="linearer Wärmeausdehnungskoeffizient"),
-    c_p : MaterialProperty = MaterialProperty(unit="J/(kg*K)", description_de="spezifische Wärmekapazität"),
-    lambda_th : MaterialProperty = MaterialProperty(unit="W/(m*K)", description_de="Wärmeleitfähigkeit"),
-    A : MaterialProperty = MaterialProperty(unit="dimensionless", description_de="Bruchdehnung (bei Zugversuch)")
+    E : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Elastizitätsmodul (E-Modul)"),
+    G : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Schubmodul (G-Modul)"),
+    nu : Optional[MaterialProperty] = MaterialProperty(unit="dimensionless", description_de="Querkontraktionszahl (Poissonzahl)"),
+    R_p_02 : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Streckgrenze / 0,2%-Dehngrenze"),
+    R_m : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Zugfestigkeit"),
+    rho : Optional[MaterialProperty] = MaterialProperty(unit="kg/m**3", description_de="Dichte"),
+    alpha : Optional[MaterialProperty] = MaterialProperty(unit="1/K", description_de="linearer Wärmeausdehnungskoeffizient"),
+    c_p : Optional[MaterialProperty] = MaterialProperty(unit="J/(kg*K)", description_de="spezifische Wärmekapazität"),
+    lambda_th : Optional[MaterialProperty] = MaterialProperty(unit="W/(m*K)", description_de="Wärmeleitfähigkeit"),
+    A : Optional[MaterialProperty] = MaterialProperty(unit="dimensionless", description_de="Bruchdehnung (bei Zugversuch)")
+    H_RC : Optional[MaterialProperty] = MaterialProperty(unit="HRC", description_de="Rockwell C Härte")
+    H_V : Optional[MaterialProperty] = MaterialProperty(unit="HV", description_de="Vickers Härte HV10")
+    H_BW : Optional[MaterialProperty] = MaterialProperty(unit="HBW", description_de="Brinell Härte")
+    
+@dataclass
+class ChemicalProperties():
+    chemical_composition : dict[str, str] = field(default_factory=dict, metadata={"desription": ""})
+    
 
 @dataclass
 class Material:
     id : str = None
     name : str = None
-    material_number : str = None
-    chemical_name : str = None
-    common_names : list[str] = None
-    category : str = None
+    material_number_DIN_EN_100027_2 : Optional[str] = None
+    chemical_name_DIN_EN_10027_1 : Optional[str] = None
+    common_names : Optional[list[str]] = None
+    category : Optional[str] = None
     mechanical_properties : MechanicalProperties = field(default_factory=MechanicalProperties())
-    source : str = None
-    note : str = None
-    tags : list[str] = field(default_factory=list)
+    chemical_properties : ChemicalProperties = field(default_factory=ChemicalProperties())
+    source : Optional[str] = None
+    note : Optional[str] = None
+    tags : Optional[list[str]] = field(default_factory=list)
 
 class LookupSource(str, enum.Enum):
     XLSX = "xlsx"

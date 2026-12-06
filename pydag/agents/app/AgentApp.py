@@ -3,14 +3,17 @@ from dataclasses import dataclass, field
 import multiprocessing
 import os
 from pathlib import Path
-import uvicorn
 import yaml
 from loguru import logger
+import uvicorn
 from nicegui import app, ui
 from fastapi import APIRouter, Depends, FastAPI
+from fastmcp import FastMCP
 from fastapi.middleware.cors import CORSMiddleware
 
 
+from pydag.agents.app.AppException import AppException
+from pydag.agents.mcp.MCPManager import MCPManager
 from pydag.utils.ClassUtils import ClassUtils
 from pydag.agents.api.AgentRESTAPI import AgentRESTAPI
 from pydag.agents.api.BufferRESTAPI import BufferRESTAPI
@@ -167,6 +170,12 @@ class AgentApp():
         for page in self.ui_pages:
             page.register(self)
     
+    def _create_mcp(self):
+        """ prepares agent app for mcp servers being mounted              
+        """
+        # do nothing right now
+        return
+    
     def config_options(self) -> dict:
         """ Returns a dictionary of configuration options for the `AgentApp` instance.
         
@@ -188,6 +197,14 @@ class AgentApp():
             router (APIRouter): The FastAPI router to be added.
         """
         self._app.include_router(router)
+        
+    def add_mcp(self, mcp : FastMCP, path : str = "/mcp"):
+        """ Add a MCP server route to the FastAPI app """
+        if not self.with_api:
+            raise AppException(f"{AgentApp.__name__} must be set to with_api for MCP servers to be added")
+        if self._app is None:
+            raise AppException(f"call {AgentApp.__name__}.create() before adding MCP servers")
+        MCPManager.mount(self._app, mcp, path)
             
     def add_ui_page(self, page : UIPage):
         """ Add a NiceGUI UI page to the AgentApp. 

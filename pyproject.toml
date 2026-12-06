@@ -31,6 +31,7 @@ dependencies = [
     "pwdlib[argon2]",
     "quickjs-ng>=0.18.0.1",
     "odata-query",
+    "fastmcp",
 ]
 
 [project.optional-dependencies]
