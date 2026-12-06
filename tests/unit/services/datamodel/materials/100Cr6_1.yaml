@@ -58,6 +58,6 @@ applications:
   - Besonders bei hohen Anforderungen an Härte und Verschleißfestigkeit
   - Für Messer und Werkzeuge geeignet
   en: null
-weldability: false
+weldability: no
 sources:
 - https://steelnavigator.ovako.com/steel-grades/100cr6/

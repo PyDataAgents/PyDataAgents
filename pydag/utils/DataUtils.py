@@ -1,12 +1,67 @@
 from dataclasses import fields, is_dataclass
+import math
+import operator
+from urllib.parse import parse_qs
+from odata_query import ast
 from typing import Any, Union, get_args, get_origin
 import mimetypes
 import base64
 import os
 import numpy as np
+from odata_query.grammar import ODataLexer, ODataParser
 import pandas as pd
 from loguru import logger 
 
+ODATA_COMPARATORS = {
+    ast.Eq: operator.eq,
+    ast.NotEq: operator.ne,
+    ast.Gt: operator.gt,
+    ast.GtE: operator.ge,
+    ast.Lt: operator.lt,
+    ast.LtE: operator.le,
+    ast.In: lambda a, b: a in b,
+}
+
+ODATA_ARITHMETICS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.Mod: operator.mod,
+}
+
+ODATA_FUNCTIONS = {
+    # String comparison
+    "contains": lambda s, v: v in s,
+    "startswith": lambda s, v: s.startswith(v),
+    "endswith": lambda s, v: s.endswith(v),
+
+    # String manipulation
+    "tolower": lambda s: s.lower(),
+    "toupper": lambda s: s.upper(),
+    "trim": lambda s: s.strip(),
+    "concat": lambda a, b: a + b,
+    "substring": lambda s, start, length=None : s[start:] if length is None else s[start:start + length],
+
+    # String information
+    "length": len,
+    "indexof": lambda s, v: s.find(v),
+
+    # Mathematical functions
+    "round": lambda v: math.floor(v + 0.5),
+    "floor": math.floor,
+    "ceiling": math.ceil,
+
+    # Date and time functions
+    "year": lambda v: v.year,
+    "month": lambda v: v.month,
+    "day": lambda v: v.day,
+    "hour": lambda v: v.hour,
+    "minute": lambda v: v.minute,
+    "second": lambda v: v.second,
+    "date": lambda v: v.date(),
+    "time": lambda v: v.time()
+}
 
 class DataUtils:
     
@@ -26,18 +81,21 @@ class DataUtils:
         return [dict(zip(data.keys(), values)) for values in zip(*data.values())]
     
     @staticmethod
-    def list_to_dict(data : list) -> dict:
+    def list_to_dict(data : list[dict], keys : list[str] = None) -> dict:
         """
         turns a row style data layout into a column style dictionary of lists
         Args:
             data (list): list of dictionaries
 
         Returns:
-            dict: _descdictionary of lists
+            dict: dictionary of lists
         """
         if data is None:
             return None
-        return {key: [d[key] for d in data] for key in data[0].keys()}
+        if keys:
+            return {key: [row[key] for row in data] for key in keys}
+        else:
+            return {key: [d[key] for d in data] for key in next(iter(data)).keys()}
     
     @staticmethod
     def force_numeric(value):
@@ -295,5 +353,246 @@ class DataUtils:
             cleaned[k] = arr.tolist() if not np.isscalar(arr) else list(arr)
         return cleaned
 
+    @classmethod    
+    def parse(cls, expression: str):
+        lexer = ODataLexer()
+        parser = ODataParser()
+
+        return parser.parse(lexer.tokenize(expression))
+
+    @classmethod
+    def evaluate(cls, node, data: dict[str, Any]) -> Any:
+        # Property access
+        if isinstance(node, ast.Identifier):
+            return data[node.name]
+
+        # Nested property access
+        if isinstance(node, ast.Attribute):
+            owner = cls.evaluate(node.owner, data)
+            if owner is None:
+                return None
+            return owner[node.attr]
+
+        # Comparison operators
+        if isinstance(node, ast.Compare):
+            left = cls.evaluate(node.left, data)
+            right = cls.evaluate(node.right, data)
+            comparator = type(node.comparator)
+            if comparator in (ast.Eq, ast.NotEq, ast.In):
+                return ODATA_COMPARATORS[comparator](left, right)
+            if left is None or right is None:
+                return False
+            return ODATA_COMPARATORS[comparator](left, right)
+
+        # Boolean operators
+        if isinstance(node, ast.BoolOp):
+            left = cls.evaluate(node.left, data)
+            if isinstance(node.op, ast.And):
+                if left is False:
+                    return False
+                right = cls.evaluate(node.right, data)
+                if right is False:
+                    return False
+                if left is None or right is None:
+                    return None
+                return bool(left and right)
+
+            if isinstance(node.op, ast.Or):
+                if left is True:
+                    return True
+                right = cls.evaluate(node.right, data)
+                if right is True:
+                    return True
+                if left is None or right is None:
+                    return None
+                return bool(left or right)
+
+        # Unary operators
+        if isinstance(node, ast.UnaryOp):
+            value = cls.evaluate(node.operand, data)
+            if value is None:
+                return None
+            if isinstance(node.op, ast.Not):
+                return not value
+            if isinstance(node.op, ast.USub):
+                return -value
+            
+        # Arithmetic operators
+        if isinstance(node, ast.BinOp):
+            left = cls.evaluate(node.left, data)
+            right = cls.evaluate(node.right, data)
+
+            if left is None or right is None:
+                return None
+
+            return ODATA_ARITHMETICS[type(node.op)](left, right)
+
+        # Function calls
+        if isinstance(node, ast.Call):
+            name = node.func.name.lower()
+
+            if name not in ODATA_FUNCTIONS:
+                raise NotImplementedError(
+                    f"Unsupported OData function: {name}"
+                )
+
+            args = [
+                cls.evaluate(arg, data)
+                for arg in node.args
+            ]
+
+            if any(arg is None for arg in args):
+                return None
+
+            return ODATA_FUNCTIONS[name](*args)
+
+        # Null literal
+        if isinstance(node, ast.Null):
+            return None
+
+        # List literal (used by 'in')
+        if isinstance(node, ast.List):
+            return [
+                cls.evaluate(item, data)
+                for item in node.val
+            ]
+
+        # Other literals
+        if isinstance(node, (
+            ast.String,
+            ast.Integer,
+            ast.Float,
+            ast.Boolean,
+            ast.Date,
+            ast.DateTime,
+            ast.Time,
+            ast.Duration,
+            ast.GUID,
+        )):
+            return node.py_val
+
+        raise NotImplementedError(
+            f"Unsupported AST node: {type(node).__name__}"
+        )
+
+    @classmethod
+    def matches(cls, data: dict[str, Any], expression: str) -> bool:
+        tree = cls.parse(expression)
+        return cls.evaluate(tree, data) is True
         
-        
+    @classmethod
+    def filter(
+        cls,
+        data: dict[str, list[Any]],
+        expression: str,
+    ) -> dict[str, list[Any]]:
+
+        tree = cls.parse(expression)
+        rows = DataUtils.dict_to_list(data)
+
+        rows = [
+            row for row in rows
+            if cls.evaluate(tree, row) is True
+        ]
+
+        return DataUtils.list_to_dict(rows, list(data.keys()))
+
+    @classmethod
+    def orderby(
+        cls,
+        rows: list[dict[str, Any]],
+        expression: str,
+    ) -> list[dict[str, Any]]:
+
+        rows = list(rows)
+
+        # Reverse order for stable multi-column sorting
+        for item in reversed(expression.split(",")):
+            parts = item.strip().split()
+
+            if len(parts) not in (1, 2):
+                raise ValueError(f"Invalid orderby: {item}")
+
+            name = parts[0]
+            direction = parts[1].lower() if len(parts) == 2 else "asc"
+
+            if direction not in ("asc", "desc"):
+                raise ValueError(f"Invalid direction: {direction}")
+
+            tree = cls.parse(name)
+
+            def sort_key(row):
+                value = cls.evaluate(tree, row)
+                return value is not None, value
+
+            rows.sort(
+                key=sort_key,
+                reverse=direction == "desc",
+            )
+
+        return rows
+
+    @classmethod
+    def query(cls, data: dict[str, list[Any]], query: str) -> dict[str, list[Any]]:
+        params = parse_qs(query.lstrip("?"))
+        supported = {
+            "$filter",
+            "$select",
+            "$orderby",
+            "$top",
+            "$skip",
+        }
+        unsupported = set(params) - supported
+
+        if unsupported:
+            raise NotImplementedError(
+                f"Unsupported query options: {unsupported}"
+            )
+
+        filter_expr = params.get("$filter", [None])[0]
+        select_expr = params.get("$select", [None])[0]
+        orderby_expr = params.get("$orderby", [None])[0]
+        top_expr = params.get("$top", [None])[0]
+        skip_expr = params.get("$skip", [None])[0]
+
+        keys = list(data.keys())
+        rows = DataUtils.dict_to_list(data)
+
+        # 1. Filter
+        if filter_expr:
+            tree = cls.parse(filter_expr)
+            rows = [
+                row for row in rows
+                if cls.evaluate(tree, row) is True
+            ]
+
+        # 2. Sort
+        if orderby_expr:
+            rows = cls.orderby(rows, orderby_expr)
+
+        # 3. Skip
+        if skip_expr is not None:
+            skip = int(skip_expr)
+            if skip < 0:
+                raise ValueError("$skip must be non-negative")
+            rows = rows[skip:]
+
+        # 4. Limit
+        if top_expr is not None:
+            top = int(top_expr)
+            if top < 0:
+                raise ValueError("$top must be non-negative")
+            rows = rows[:top]
+
+        # 5. Select
+        if select_expr and select_expr != "*":
+            keys = [
+                key.strip()
+                for key in select_expr.split(",")
+            ]
+
+            for key in keys:
+                if key not in data:
+                    raise KeyError(f"Unknown column: {key}")
+
+        return DataUtils.list_to_dict(rows, keys)
