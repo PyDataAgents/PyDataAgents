@@ -6,10 +6,12 @@ from pathlib import Path
 from typing import Any
 import uuid
 from loguru import logger
+from nicegui import binding
 import pandas as pd
 
 from pydag.agents.Agent import Agent
 from pydag.buffers.Buffer import Buffer
+from pydag.utils.DataUtils import DataUtils
 from pydag.utils.ClassUtils import ClassUtils
 
 @dataclass
@@ -20,6 +22,7 @@ class DataModel(ABC):
     - `description`: description text of the variable 
     - `hidden`: if set to true, the variable will not be included in the data export `to_dict`
     - `unit`: defines the unit of the property, e.g. m, kg, s, etc.
+    - `unit_description`: defines additional description for the unit, will be displayed as tooltip for the unit display
     - `ui_type`: defines the type of the UI element to be used for this property, e.g. table, plot, dropdown, slider, image etc.
     - `ui_options`: defines the options for the UI element specified by `ui_type`, e.g. for dropdowns, the options to be displayed or image widths and heights for images
     - `ui_group`: defines the group number for the UI element in order to group them with other properties in a expandable section in the frontend
@@ -180,11 +183,11 @@ class DataModel(ABC):
         """
         self.set_properties(property_value_pairs)
         last_success_methods = 0
-        success_methods = self._run_methods(list(property_value_pairs.keys()))
+        success_methods = self.run_methods(list(property_value_pairs.keys()))
         # run as long as the number of methods being run successful increases or all methods were run
         while success_methods > last_success_methods and success_methods is not len(self._methods):
             last_success_methods = success_methods
-            success_methods = self._run_methods(list(property_value_pairs.keys()))
+            success_methods = self.run_methods(list(property_value_pairs.keys()))
 
     async def update(self, property_name : str, value : Any):
         """ 
@@ -196,14 +199,16 @@ class DataModel(ABC):
     def lookup_table(self, table_name : str, agent : Agent) -> pd.DataFrame:
         buf : Buffer = agent.get_buffer(table_name)
         if  buf:
-            df = pd.DataFrame(buf.data())
+            df = DataUtils.dict_to_dataframe(buf.data())
             return df    
         else:
             return None
 
-    def _run_methods(self, agent : Agent, blocked_vars : str = None) -> int:
+    def run_methods(self, agent : Agent, blocked_vars : set = None) -> int:
         """ runs all methods once and returns how many were executed based on data model values availability
         """
+        if blocked_vars is None:
+            blocked_vars = set()
         m : int = 0
         for name, method in self._methods.items():
             if name in self._method_input_vars:
@@ -306,6 +311,14 @@ class DataModel(ABC):
             if not self.has_property(prop):
                 raise KeyError(f"the script calls a property '{prop}', that does not exist in the model")
 
+    @staticmethod
+    def make_bindable_property(instance, name, on_change=None):
+        cls = type(instance)
+        value = getattr(instance, name)
+        descriptor = binding.BindableProperty(on_change=on_change)
+        setattr(cls, name, descriptor)
+        descriptor.__set_name__(cls, name)
+        setattr(instance, name, value)
     
 class DataModelReadAccessVisitor(ast.NodeVisitor):
     def __init__(self):

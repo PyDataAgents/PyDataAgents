@@ -6,7 +6,7 @@ class SimpleDataModel(DataModel):
     """ SimpleDataModel is a simple DataModel for testing purposes.
     """
     
-    a : float = field(default=None, metadata={"description": "variable 1"})
+    a : float = field(default=None, metadata={"description": "variable 1", "unit": "A", "unit_description": "Ampere"})
     b : float = field(default=None, metadata={"description": "variable 2"})
     c : float = field(default=None, metadata={"description": "variable 3", "hidden": True})
     t : str = field(default=None, metadata={"description": "text variable 1", "hidden": True})

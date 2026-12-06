@@ -4,7 +4,7 @@ from collections import deque
 import copy
 from dataclasses import dataclass, field
 import enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Callable
 from nicegui import binding, ui
 from nicegui.element import Element
 import plotly.graph_objs as go
@@ -546,4 +546,34 @@ class EditableTable(ui.element):
 
     def bind_value_to(self, target_object, target_name="value"):
         binding.bind_to(self, "value", target_object, target_name, forward=copy.deepcopy)
+        return self
+    
+class PlotlyElement(ui.plotly):
+    """ Plotly element with bindable dictionary-based figure data.
+    """
+
+    value = binding.BindableProperty(on_change=lambda self, value: self._on_value_changed(value))
+
+    def __init__(self,  value: dict[str, Any] | None = None):
+        super().__init__(go.Figure())
+        self.value = copy.deepcopy(
+            value if value is not None else {
+                "data": [],
+                "layout": {},
+            }
+        )
+
+    def set_value(self, value: dict[str, Any]):
+        self.value = copy.deepcopy(value)
+        return self
+
+    def get_value(self) -> dict[str, Any]:
+        return copy.deepcopy(self.value)
+
+    def _on_value_changed(self, value):
+        self.figure = go.Figure(value)
+        self.update()
+
+    def bind_value_from(self, target_object, target_name="value", *, backward=copy.deepcopy):
+        binding.bind_from(self, "value", target_object, target_name, backward=backward)
         return self
