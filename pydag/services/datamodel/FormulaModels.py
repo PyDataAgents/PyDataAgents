@@ -186,25 +186,23 @@ def si_to_unit(si_value: float, si_unit_str: str, target_unit: str | None = None
         num = float(coeff.evalf()) / float(prefix_factor)
     return num, target_unit
 
-
 def known_units() -> list[str]:
     return sorted(k for k in UNIT_TABLE if k)
 
-
 @dataclass(frozen=True)
 class Option:
-    name : str = field(default=None)
-    value : float = field(default=None)
+    name : str | None = field(default=None)
+    value : float | None = field(default=None)
 
 @dataclass(frozen=True)
 class SymbolMeta:
     """Metadaten zu einer Formelgröße."""
     unit : str  # SI-kohärente Einheit, z.B. "Pa", "N*m", "m**4", "dimensionless"
-    options : Optional[list[Option]] = field(default=None)
-    label_de: Optional[str] = field(default=None, kw_only=True)
-    description_de: Optional[str] = field(default=None, kw_only=True)
-    label_en: Optional[str] = field(default=None, kw_only=True)
-    description_en: Optional[str] = field(default=None, kw_only=True)
+    options : Optional[list[Option]] | None = field(default=None)
+    label_de: Optional[str] | None = field(default=None, kw_only=True)
+    description_de: Optional[str] | None = field(default=None, kw_only=True)
+    label_en: Optional[str] | None = field(default=None, kw_only=True)
+    description_en: Optional[str] | None = field(default=None, kw_only=True)
 
 @dataclass(frozen=True)
 class SymbolInput:
@@ -242,35 +240,35 @@ class Formula:
 
 @dataclass(frozen=True)
 class MaterialProperty(SymbolMeta):
-    value : float = field(default = None, metadata={"description": "default value of the material property"})
+    value : float | None = field(default = None, metadata={"description": "default value of the material property"})
 
 @dataclass
 class MechanicalProperties():
-    E : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Elastizitätsmodul (E-Modul)"),
-    G : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Schubmodul (G-Modul)"),
-    nu : Optional[MaterialProperty] = MaterialProperty(unit="dimensionless", description_de="Querkontraktionszahl (Poissonzahl)"),
-    R_p_02 : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Streckgrenze / 0,2%-Dehngrenze"),
-    R_m : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Zugfestigkeit"),
-    rho : Optional[MaterialProperty] = MaterialProperty(unit="kg/m**3", description_de="Dichte"),
-    alpha : Optional[MaterialProperty] = MaterialProperty(unit="1/K", description_de="linearer Wärmeausdehnungskoeffizient"),
-    c_p : Optional[MaterialProperty] = MaterialProperty(unit="J/(kg*K)", description_de="spezifische Wärmekapazität"),
-    lambda_th : Optional[MaterialProperty] = MaterialProperty(unit="W/(m*K)", description_de="Wärmeleitfähigkeit"),
-    A : Optional[MaterialProperty] = MaterialProperty(unit="dimensionless", description_de="Bruchdehnung (bei Zugversuch)")
-    H_RC : Optional[MaterialProperty] = MaterialProperty(unit="HRC", description_de="Rockwell C Härte")
-    H_V : Optional[MaterialProperty] = MaterialProperty(unit="HV", description_de="Vickers Härte HV10")
-    H_BW : Optional[MaterialProperty] = MaterialProperty(unit="HBW", description_de="Brinell Härte")
+    E : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Elastizitätsmodul (E-Modul)", description_en="elastic modulus")
+    G : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Schubmodul (G-Modul)", description_en="shear modulus")
+    nu : Optional[MaterialProperty] = MaterialProperty(unit="dimensionless", description_de="Querkontraktionszahl (Poissonzahl)", description_en="poisson's ratio")
+    R_p_02 : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Streckgrenze / 0,2%-Dehngrenze", description_en="yield strength")
+    R_m : Optional[MaterialProperty] = MaterialProperty(unit="Pa", description_de="Zugfestigkeit", description_en="tensile strength")
+    rho : Optional[MaterialProperty] = MaterialProperty(unit="kg/m**3", description_de="Dichte", description_en="density")
+    alpha : Optional[MaterialProperty] = MaterialProperty(unit="1/K", description_de="linearer Wärmeausdehnungskoeffizient", description_en="coefficient of linear thermal expansion")
+    c_p : Optional[MaterialProperty] = MaterialProperty(unit="J/(kg*K)", description_de="spezifische Wärmekapazität", description_en="specific heat capacity")
+    lambda_th : Optional[MaterialProperty] = MaterialProperty(unit="W/(m*K)", description_de="Wärmeleitfähigkeit", description_en="thermal conductivity")
+    A : Optional[MaterialProperty] = MaterialProperty(unit="dimensionless", description_de="Bruchdehnung (bei Zugversuch)", description_en="elongation after fracture")
+    H_RC : Optional[MaterialProperty] = MaterialProperty(unit="HRC", description_de="Rockwell C Härte", description_en="rockwell hardness")
+    H_V : Optional[MaterialProperty] = MaterialProperty(unit="HV", description_de="Vickers Härte HV10", description_en="vickers hardness")
+    H_BW : Optional[MaterialProperty] = MaterialProperty(unit="HBW", description_de="Brinell Härte", description_en="brinell hardness")
     
 @dataclass
 class ChemicalProperties():
-    chemical_composition : dict[str, str] = field(default_factory=dict, metadata={"desription": ""})
+    chemical_composition : dict[str, str] | None = field(default_factory=dict, metadata={"desription": ""})
     
 
 @dataclass
 class Material:
     id : str = None
     name : str = None
-    material_number_DIN_EN_100027_2 : Optional[str] = None
-    chemical_name_DIN_EN_10027_1 : Optional[str] = None
+    material_number_DIN_EN_100027_2 : Optional[str] | None = None
+    chemical_name_DIN_EN_10027_1 : Optional[str] | None = None
     common_names : Optional[list[str]] = None
     category : Optional[str] = None
     mechanical_properties : MechanicalProperties = field(default_factory=MechanicalProperties())
