@@ -9,4 +9,3 @@ def test_material_mcp_app():
     app.create(no_default_apis=True, no_default_pages=True)
     app.add_mcp(MCPMaterialAPI.get_mcp_server(agent, ["tests\\unit\\services\\datamodel\\materials"]), path="/mcp/materials")
     app.run()
-    

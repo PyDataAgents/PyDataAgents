@@ -80,13 +80,14 @@ class UIPage():
         """ page specific ui logic """
     
     def add_css_head(self, css_style : str = None):
-        if FileUtils.exists_file(self.css_head_file):
-            with open(self.css_head_file, "r", encoding="utf-8") as f:
-                text = f.read()
-            if css_style is not None:
-                css_style = css_style + "\n\n" + text
-            else:                
-                css_style = text
+        if self.css_head_file:
+            if FileUtils.exists_file(self.css_head_file):
+                with open(self.css_head_file, "r", encoding="utf-8") as f:
+                    text = f.read()
+                if css_style is not None:
+                    css_style = css_style + "\n\n" + text
+                else:                
+                    css_style = text            
         # add global css 
         if css_style is not None:
             ui.add_head_html(f"<style>{css_style}</style>")
@@ -106,14 +107,16 @@ class UIPage():
     def get_agent(self) -> Agent:
         return self._agent_app.get_agent()
         
-    def create_header(self, title : str, home_path : str = "/"):
+    def create_header(self, title : str, home_path : str = "/", path_to_logo : str = None):
         """ creates a standard header with title and home link """
         with ui.header().classes('bg-primary text-white'):
             ui.label(f"{title}").classes("font-bold text-lg")
             ui.space()
             with ui.link(target=home_path).classes("flex items-center gap-2 text-white"):
                 ui.icon("home").classes("text-xl")
-
+            if path_to_logo:
+                ui.image(path_to_logo).props('fit=contain alt="PyDataAgents logo"').classes('w-64 max-w-full')    
+            
 @dataclass   
 class UIHomePage(UIPage):
     """ Main/Home Page with navigation cards for other UI Pages """

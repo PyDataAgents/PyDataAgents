@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import math
+import re
 from pathlib import Path
 from typing import Mapping
 from nicegui import ui
+from sympy import latex
 import yaml
 
 
@@ -14,13 +16,7 @@ from pydag.services.datamodel.FormulaModels import SymbolInput
 from pydag.services.datamodel.FormulaService import FormulaEngine, FormulaService
 
 
-def _apply_theme() -> None:
-    """Apply the shared palette to the current client's formula pages."""
-
-    ui.colors(primary='#0A224F', secondary='#429FCA', accent='#F28701',
-              negative='#CE0F0C', warning='#FEC703', info='#A2DCEC')
-    ui.context.client.content.classes('formula-theme')
-    ui.add_css('''
+CSS_HEAD = """
         .formula-theme {
             color: #0A224F;
             background: #E8E8E8;
@@ -62,26 +58,12 @@ def _apply_theme() -> None:
             color: #0A224F !important;
             font-weight: 600;
         }
-    ''')
-
-
-def _render_logo() -> None:
-    """Show the project logo using a path independent of the launch directory."""
-    logo_path = Path(__file__).resolve().parents[3] / '_docs' / 'pydataagents_logo.png'
-    ui.image(logo_path).props('fit=contain alt="PyDataAgents logo"').classes('w-64 max-w-full')
-
-
-def _load_layout(layout_path: str | Path) -> dict:
-    with Path(layout_path).open(encoding='utf-8') as stream:
-        layout = yaml.safe_load(stream)
-    if isinstance(layout, dict) and 'formula_set_id' not in layout:
-        ids = layout.get('formula_set_ids')
-        if isinstance(ids, list) and len(ids) == 1:
-            layout['formula_set_id'] = ids[0]
-    if not isinstance(layout, dict) or not isinstance(layout.get('formula_set_id'), str):
-        raise ValueError('The layout requires a formula_set_id.')
-    return layout
-
+        .formula-theme .formula-equation {
+            overflow-x: auto;
+            padding: 12px 4px;
+            font-size: 1.15rem;
+        }
+    """
 
 class UIFormulaSearchPage(UIPage):
     """Registry overview linking to the configured formula calculation pages."""
@@ -90,6 +72,7 @@ class UIFormulaSearchPage(UIPage):
         self._formula_service = formula_service
         self._layout_dir = Path(layout_dir) if layout_dir is not None else Path(__file__).parent / 'ui'
         self._routes: dict[str, str] = {}
+        self.__post_init__()
           
     def __post_init__(self):
         super().__post_init__()
@@ -104,15 +87,14 @@ class UIFormulaSearchPage(UIPage):
                 layout_path,
                 layout_dir=self._layout_dir,
             )
-            if page.formula_set_id not in self._routes:
+            if page._formula_set_id not in self._routes:
                 page.register(agent_app)
-                self._routes[page.formula_set_id] = page.path
+                self._routes[page._formula_set_id] = page.path
         super().register(agent_app)
 
     def _render(self):
-        _apply_theme()
+        self.add_css_head(CSS_HEAD)
         self.create_header('Formelmodelle')
-        _render_logo()
         ui.label('Formelmodelle').classes('text-2xl font-bold')
         formula_sets = list(self._formula_service.formula_registry.formula_sets().values())
         count = ui.label(f'{len(formula_sets)} Modelle in der Formula Registry')
@@ -170,17 +152,30 @@ class UIFormulaPage(UIPage):
         self._formula_service = formula_service
         self._yaml_path = Path(yaml_path)
         self._layout_dir = Path(layout_dir) if layout_dir is not None else self._yaml_path.parent
-        self._layout = _load_layout(self._yaml_path)
-        self.formula_set_id = self._layout['formula_set_id']
-        self.formula_set = None
-        self.tabs = self._layout.get('tabs')
-        self.path = f'/formulas/{self.formula_set_id}'
+        self._layout = UIFormulaPage._load_layout(self._yaml_path)
+        self._formula_set_id = self._layout['formula_set_id']
+        self._formula_set = None
+        self._tabs = self._layout.get('tabs')
+        self.path = f'/formulas/{self._formula_set_id}'
+        super().__post_init__()
 
+    @staticmethod
+    def _load_layout(layout_path: str | Path) -> dict:
+        with Path(layout_path).open(encoding='utf-8') as stream:
+            layout = yaml.safe_load(stream)
+        if isinstance(layout, dict) and 'formula_set_id' not in layout:
+            ids = layout.get('formula_set_ids')
+            if isinstance(ids, list) and len(ids) == 1:
+                layout['formula_set_id'] = ids[0]
+        if not isinstance(layout, dict) or not isinstance(layout.get('formula_set_id'), str):
+            raise ValueError('The layout requires a formula_set_id.')
+        return layout
+    
     def _validate_layout(self) -> None:
-        if not isinstance(self.tabs, list) or not self.tabs:
+        if not isinstance(self._tabs, list) or not self._tabs:
             raise ValueError('The layout requires a non-empty tabs list.')
         names = set()
-        for tab in self.tabs:
+        for tab in self._tabs:
             if not isinstance(tab, dict) or not isinstance(tab.get('name'), str) or not tab['name'].strip():
                 raise ValueError('Each tab requires a non-empty name.')
             if tab['name'] in names:
@@ -192,20 +187,20 @@ class UIFormulaPage(UIPage):
                     raise ValueError(f"{tab['name']}: {role} must be a non-empty list of symbols.")
                 if len(set(symbols)) != len(symbols):
                     raise ValueError(f"{tab['name']}: duplicate {role}.")
-                unknown = set(symbols) - self.formula_set.symbols.keys()
+                unknown = set(symbols) - self._formula_set.symbols.keys()
                 if unknown:
                     raise ValueError(f"{tab['name']}: unknown symbols: {', '.join(sorted(unknown))}")
             if set(tab['inputs']) & set(tab['outputs']):
                 raise ValueError(f"{tab['name']}: a symbol cannot be both input and output.")
 
-    def solve_tab(self, index: int, values: Mapping[str, float]) -> dict:
+    def _solve_tab(self, index: int, values: Mapping[str, float]) -> dict:
         """Validate and submit every input of one tab to FormulaEngine.solve."""
-        tab = self.tabs[index]
+        tab = self._tabs[index]
         if set(values) != set(tab['inputs']):
             raise ValueError('Provide exactly the inputs declared for this tab.')
         inputs = {}
         for symbol in tab['inputs']:
-            meta = self.formula_set.symbols[symbol]
+            meta = self._formula_set.symbols[symbol]
             raw = values[symbol]
             try:
                 value = float(raw)
@@ -216,8 +211,8 @@ class UIFormulaPage(UIPage):
             if meta.options and value not in [option.value for option in meta.options]:
                 raise ValueError(f'{meta.label_de or symbol}: select a listed option.')
             inputs[symbol] = SymbolInput(value=value, unit=meta.unit)
-        targets = {symbol: self.formula_set.symbols[symbol].unit for symbol in tab['outputs']}
-        result = FormulaEngine.solve(self.formula_set, inputs, targets)
+        targets = {symbol: self._formula_set.symbols[symbol].unit for symbol in tab['outputs']}
+        result = FormulaEngine.solve(self._formula_set, inputs, targets)
         if not result or any(symbol not in result for symbol in targets):
             raise ValueError('No complete solution. Check the inputs and the formula model.')
         for symbol in targets:
@@ -226,25 +221,102 @@ class UIFormulaPage(UIPage):
         return result
 
     def _render(self):
-        _apply_theme()
-        self.formula_set = self._formula_service.formula_registry.formula(self.formula_set_id)
+        self.add_css_head(CSS_HEAD)
+        ui.add_head_html(
+            r"<script>window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], "
+            r"displayMath: [['\\[', '\\]']]}};</script>"
+            '<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>'
+        )
+        self._formula_set = self._formula_service.formula_registry.formula(self._formula_set_id)
         self._validate_layout()
-        self.create_header(self.formula_set.name, home_path='/formulas/search')
-        _render_logo()
-        ui.label(self.formula_set.name).classes('text-2xl font-bold')
-        if self.formula_set.description_de:
-            ui.label(self.formula_set.description_de)
-        image_path = self._layout_dir / f'{self.formula_set.id}.png'
+        self.create_header(self._formula_set.name, home_path='/formulas/search')
+        ui.label(self._formula_set.name).classes('text-2xl font-bold')
+        if self._formula_set.description_de:
+            ui.label(self._formula_set.description_de)
+        image_path = self._layout_dir / f'{self._formula_set.id}.png'
         if image_path.is_file():
             image = ui.image(image_path).props('fit=contain').classes('rounded').style('width: 100px; height: 100px')
-            image.props['alt'] = self.formula_set.name or self.formula_set.id
+            image.props['alt'] = self._formula_set.name or self._formula_set.id
         with ui.tabs().classes('w-full') as tabs:
-            for index, tab in enumerate(self.tabs):
+            for index, tab in enumerate(self._tabs):
                 ui.tab(str(index), label=tab['name'])
         with ui.tab_panels(tabs, value='0').classes('w-full'):
-            for index, tab in enumerate(self.tabs):
+            for index, tab in enumerate(self._tabs):
                 with ui.tab_panel(str(index)):
                     self._render_tab(index, tab)
+
+        ui.separator().classes('w-full').style(
+            'height: 2px; margin: 16px 0; background-color: #429FCA; opacity: 1;'
+        )
+        
+        # formula section
+        if self._formula_set.formulas:
+            with ui.expansion('Formulas', icon='functions').classes('w-full mt-4') as formulas_expansion:
+                for index, formula in self._formula_set.formulas.items():
+                    title = formula.label_de or formula.label_en or str(formula.equation)
+                    with ui.card().classes('w-full') as formula_card:
+                        if index == next(iter(self._formula_set.formulas)):
+                            formula_card.props('id=first-formula-card tabindex=-1')
+                        ui.label(f'{index}. {title}').classes('font-bold')
+                        symbol_names = {
+                            symbol: f'{base}_{{{subscript}}}'
+                            for symbol in formula.equation.free_symbols
+                            if '_' in (name := str(symbol))
+                            for base, subscript in [name.split('_', 1)]
+                            if len(base) == 1 and base.isalpha()
+                        }
+                        equation = latex(
+                            formula.equation,
+                            mul_symbol='dot',
+                            symbol_names=symbol_names,
+                        )
+                        ui.html(f'<div class="formula-equation">\\[{equation}\\]</div>', sanitize=False)
+
+            def focus_first_formula(event):
+                if event.value:
+                    ui.run_javascript('''setTimeout(() => {
+                        const card = document.getElementById('first-formula-card');
+                        if (card) {
+                            card.focus({preventScroll: true});
+                            card.scrollIntoView({behavior: 'smooth', block: 'center'});
+                        }
+                    }, 250)''')
+
+            formulas_expansion.on_value_change(focus_first_formula)
+            ui.run_javascript('''(async () => {
+                for (let i = 0; i < 50 && !window.MathJax?.typesetPromise; i++) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+                if (window.MathJax?.typesetPromise) await window.MathJax.typesetPromise();
+            })()''')
+            
+        if self._formula_set.sources:
+            ui.separator().classes('w-full').style(
+                'height: 2px; margin: 16px 0; background-color: #429FCA; opacity: 1;'
+            )
+            with ui.expansion('Sources', icon='link').classes('w-full mt-4') as sources_expansion:
+                sources_expansion.props('id=formula-sources-expansion')
+                with ui.element('ul').classes('list-disc pl-6'):
+                    for source in self._formula_set.sources:
+                        with ui.element('li'):
+                            source_text = str(source)
+                            match = re.search(r'https?://[^\s]+', source_text)
+                            if match:
+                                url = match.group().rstrip('.,;:)]}')
+                                ui.label(source_text[:match.start()])
+                                ui.link(url, url, new_tab=True)
+                                ui.label(source_text[match.start() + len(url):])
+                            else:
+                                ui.label(source_text)
+
+            def scroll_sources_into_view(event):
+                if event.value:
+                    ui.run_javascript('''setTimeout(() => {
+                        const expansion = document.getElementById('formula-sources-expansion');
+                        if (expansion) expansion.scrollIntoView({behavior: 'smooth', block: 'start'});
+                    }, 250)''')
+
+            sources_expansion.on_value_change(scroll_sources_into_view)
 
     def _render_tab(self, index: int, tab: dict) -> None:
         inputs, outputs = {}, {}
@@ -253,9 +325,9 @@ class UIFormulaPage(UIPage):
         with ui.row().classes('w-full items-start'):
             for role, fields in (('inputs', inputs), ('outputs', outputs)):
                 with ui.column().classes('flex-1 min-w-64'):
-                    ui.label('Eingaben' if role == 'inputs' else 'Ergebnisse').classes('text-lg font-bold')
+                    ui.label('Inputs' if role == 'inputs' else 'Results').classes('text-lg font-bold')
                     for symbol in tab[role]:
-                        meta = self.formula_set.symbols[symbol]
+                        meta = self._formula_set.symbols[symbol]
                         label = f'{meta.label_de or symbol} [{meta.unit}]'
                         if role == 'inputs' and meta.options:
                             widget = ui.select({o.value: o.name for o in meta.options}, label=label)
@@ -284,14 +356,14 @@ class UIFormulaPage(UIPage):
                 widget.disable()
             try:
                 values = {symbol: widget.value for symbol, widget in inputs.items()}
-                result = await asyncio.to_thread(self.solve_tab, index, values)
+                result = await asyncio.to_thread(self._solve_tab, index, values)
                 for symbol, widget in outputs.items():
                     widget.set_value(result[symbol]['value'])
             except Exception as exc:
-                error.set_text(f'Berechnung fehlgeschlagen: {exc}')
+                error.set_text(f'Calculation failed: {exc}')
             finally:
                 button.enable()
                 for widget in inputs.values():
                     widget.enable()
 
-        button = ui.button('Berechnen', on_click=calculate).classes('formula-action')
+        button = ui.button('Submit', on_click=calculate).classes('formula-action')

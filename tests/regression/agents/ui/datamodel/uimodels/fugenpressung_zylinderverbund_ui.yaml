@@ -7,16 +7,16 @@ tabs:
       - M_t
       - µ_ru
       - S_r
-      - E_A -> E@mechanical_properties@Material_1
-      - E_I -> E@mechanical_properties@Material_2
-      - nu_A -> nu@mechanical_properties@Material_1
-      - nu_I -> nu@mechanical_properties@Material_2
+      - E_A
+      - E_I
+      - nu_A
+      - nu_I
       - D_F
       - l_F
       - D_aA
       - D_iI
-      - R_el_A -> R_p02@mechanical_properties@Material_1
-      - R_el_I -> R_p02@mechanical_properties@Material_2
+      - R_el_A
+      - R_el_I
       - R_zA
       - R_zI
     outputs:
@@ -31,10 +31,10 @@ tabs:
       - U_i
       - µ_ru
       - S_r
-      - E_A -> E@mechanical_properties@Material_1
-      - E_I -> E@mechanical_properties@Material_2
-      - nu_A -> nu@mechanical_properties@Material_1
-      - nu_I -> nu@mechanical_properties@Material_2
+      - E_A
+      - E_I
+      - nu_A
+      - nu_I
       - D_F
       - l_F
       - D_aA
@@ -44,3 +44,13 @@ tabs:
     outputs:
       - M_t
       - p
+
+references:
+  E_A: E/mechanical_properties/Material_1
+  E_I: E/mechanical_properties/Material_2
+  nu_A: nu/mechanical_properties/Material_1
+  nu_I: nu/mechanical_properties/Material_2
+  R_el_I: R_p_02/mechanical_properties/Material_1
+  R_el_A: R_p_02/mechanical_properties/Material_2
+
+  

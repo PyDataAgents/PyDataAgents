@@ -176,8 +176,10 @@ class FormulaService(Service):
         
     def _on_install(self, agent : Agent = None):
         super()._on_install(agent)
-        self.formula_registry.install(agent)
-        self.material_registry.install(agent)
+        if self.formula_registry:
+            self.formula_registry.install(agent)
+        if self.material_registry:
+            self.material_registry.install(agent)
 
     def _on_start(self):
         return

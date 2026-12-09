@@ -42,7 +42,7 @@ class FormulaRegistry(Registry):
         fs : FormulaSet = None
         with open(file_path, encoding="utf-8", mode="r") as f:
             data : dict = yaml.safe_load(f)
-            fs = Registry._dataclass_from_dict(FormulaSet, data)
+            fs = FormulaRegistry._dataclass_from_dict(FormulaSet, data)
         return fs
         
     @staticmethod
@@ -110,8 +110,8 @@ class FormulaRegistry(Registry):
         
         lhs, rhs = expression.split("=", 1)
 
-        lhs = sp.sympify(lhs.strip())
-        rhs = sp.sympify(rhs.strip())
+        lhs = sp.sympify(lhs.strip(), evaluate=False)
+        rhs = sp.sympify(rhs.strip(), evaluate=False)
 
         return sp.Eq(lhs, rhs)
                         

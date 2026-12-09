@@ -1,6 +1,4 @@
 import os
-from pathlib import Path
-from nicegui import ui
 
 from pydag.agents.Agent import Agent
 from pydag.agents.app.AgentApp import AgentApp
@@ -10,4 +8,19 @@ from pydag.services.datamodel.FormulaService import FormulaService
 
 
 def test_000():
-    pass
+    agent = Agent()
+    
+    ld = os.path.dirname(__file__) + os.sep + "uimodels"
+    fd = os.path.dirname(__file__) + os.sep + "models"
+    fr = FormulaRegistry(model_sources=[fd])
+    fs = FormulaService(formula_registry=fr)
+    
+    agent.add_service(fr)
+    agent.add_service(fs)
+    
+    fp = UIFormulaSearchPage(formula_service=fs, layout_dir=ld)
+    
+    app = AgentApp(agent=agent, with_ui=True, ui_pages=[fp])
+    app.create()
+    app.run()
+    
