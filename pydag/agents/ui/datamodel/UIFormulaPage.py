@@ -12,6 +12,7 @@ import yaml
 
 from pydag.agents.app.AgentApp import AgentApp
 from pydag.agents.ui.UIElements import UIPage
+from pydag.agents.ui.UIException import UIException
 from pydag.services.datamodel.FormulaModels import SymbolInput
 from pydag.services.datamodel.FormulaService import FormulaEngine, FormulaService
 
@@ -84,8 +85,7 @@ class UIFormulaSearchPage(UIPage):
         for layout_path in sorted(self._layout_dir.glob('*.yaml')):
             page = UIFormulaPage(
                 self._formula_service,
-                layout_path,
-                layout_dir=self._layout_dir,
+                layout_path
             )
             if page._formula_set_id not in self._routes:
                 page.register(agent_app)
@@ -148,10 +148,9 @@ class UIFormulaSearchPage(UIPage):
 class UIFormulaPage(UIPage):
     """Render a configured formula layout as an independent calculation page."""
 
-    def __init__(self, formula_service: FormulaService, yaml_path: str | Path, layout_dir: str | Path | None = None):
+    def __init__(self, formula_service: FormulaService, yaml_path: str | Path):
         self._formula_service = formula_service
         self._yaml_path = Path(yaml_path)
-        self._layout_dir = Path(layout_dir) if layout_dir is not None else self._yaml_path.parent
         self._layout = UIFormulaPage._load_layout(self._yaml_path)
         self._formula_set_id = self._layout['formula_set_id']
         self._formula_set = None
@@ -197,7 +196,7 @@ class UIFormulaPage(UIPage):
         """Validate and submit every input of one tab to FormulaEngine.solve."""
         tab = self._tabs[index]
         if set(values) != set(tab['inputs']):
-            raise ValueError('Provide exactly the inputs declared for this tab.')
+            raise UIException('Provide exactly the inputs declared for this tab.')
         inputs = {}
         for symbol in tab['inputs']:
             meta = self._formula_set.symbols[symbol]
@@ -205,19 +204,19 @@ class UIFormulaPage(UIPage):
             try:
                 value = float(raw)
             except (TypeError, ValueError):
-                raise ValueError(f'{meta.label_de or symbol}: enter a number.') from None
+                raise UIException(f'{meta.label_de or symbol}: enter a number.') from None
             if isinstance(raw, bool) or not math.isfinite(value):
-                raise ValueError(f'{meta.label_de or symbol}: enter a finite number.')
+                raise UIException(f'{meta.label_de or symbol}: enter a finite number.')
             if meta.options and value not in [option.value for option in meta.options]:
-                raise ValueError(f'{meta.label_de or symbol}: select a listed option.')
+                raise UIException(f'{meta.label_de or symbol}: select a listed option.')
             inputs[symbol] = SymbolInput(value=value, unit=meta.unit)
         targets = {symbol: self._formula_set.symbols[symbol].unit for symbol in tab['outputs']}
         result = FormulaEngine.solve(self._formula_set, inputs, targets)
         if not result or any(symbol not in result for symbol in targets):
-            raise ValueError('No complete solution. Check the inputs and the formula model.')
+            raise UIException('No complete solution. Check the inputs and the formula model.')
         for symbol in targets:
             if not math.isfinite(float(result[symbol]['value'])):
-                raise ValueError(f'{symbol}: the calculation returned no finite result.')
+                raise UIException(f'{symbol}: the calculation returned no finite result.')
         return result
 
     def _render(self):
@@ -233,7 +232,8 @@ class UIFormulaPage(UIPage):
         ui.label(self._formula_set.name).classes('text-2xl font-bold')
         if self._formula_set.description_de:
             ui.label(self._formula_set.description_de)
-        image_path = self._layout_dir / f'{self._formula_set.id}.png'
+        layout_dir = self._yaml_path.parent
+        image_path = layout_dir / f'{self._formula_set.id}.png'
         if image_path.is_file():
             image = ui.image(image_path).props('fit=contain').classes('rounded').style('width: 100px; height: 100px')
             image.props['alt'] = self._formula_set.name or self._formula_set.id
