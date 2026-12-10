@@ -2,6 +2,7 @@ import os
 
 import pytest
 from openpyxl import Workbook
+from pydag.agents.AgentElementException import AgentElementException
 from pydag.nodes.NodeException import NodeException
 from pydag.nodes.documents.ReadExcelRangeAction import ReadExcelRangeAction
 
@@ -26,8 +27,8 @@ def test_named_range():
     
 def test_no_range_specified():
     rera = ReadExcelRangeAction(excel_file=excel_file, worksheet="Sheet1", has_header=False)
-    rera.install()
     with pytest.raises(NodeException):
+        rera.install()    
         rera.execute()
     
 def test_range_with_missing_values():
