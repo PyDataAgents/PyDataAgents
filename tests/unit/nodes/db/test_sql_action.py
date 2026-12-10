@@ -6,7 +6,8 @@ from pydag.nodes.NodeException import NodeException
 from pydag.nodes.db.SQLAction import SQLAction
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 
-@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
+
+@pytest.mark.skipif("SQLite3 ODBC Driver" not in pyodbc.drivers(), reason="SQLite3 ODBC Driver not installed")
 def test_sql_select():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
@@ -24,7 +25,8 @@ def test_sql_select():
     assert len(data["Name"]) == 3
     
     
-@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
+
+@pytest.mark.skipif("SQLite3 ODBC Driver" not in pyodbc.drivers(), reason="SQLite3 ODBC Driver not installed")
 def test_sql_insert():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
@@ -54,7 +56,8 @@ def test_sql_insert():
     data = sa.get_buffer().data()
     print(data)
     
-@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
+
+@pytest.mark.skipif("SQLite3 ODBC Driver" not in pyodbc.drivers(), reason="SQLite3 ODBC Driver not installed")
 def test_sql_delete():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
@@ -78,7 +81,8 @@ def test_sql_delete():
     assert data["ID"][0] < 1000
     
  
-@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")   
+
+@pytest.mark.skipif("SQLite3 ODBC Driver" not in pyodbc.drivers(), reason="SQLite3 ODBC Driver not installed")
 def test_sql_update():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
@@ -115,7 +119,8 @@ def test_sql_update():
     print(data)
     assert data["Name"][0] == "Test Artist"    
     
-@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")  
+
+@pytest.mark.skipif("SQLite3 ODBC Driver" not in pyodbc.drivers(), reason="SQLite3 ODBC Driver not installed")
 def test_faulty_sql():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
@@ -130,7 +135,8 @@ def test_faulty_sql():
     with pytest.raises(NodeException) as exc_info:
         sa.execute()
 
-@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed") 
+
+@pytest.mark.skipif("SQLite3 ODBC Driver" not in pyodbc.drivers(), reason="SQLite3 ODBC Driver not installed")
 def testsql_insert_from_buffer():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
@@ -164,7 +170,8 @@ def testsql_insert_from_buffer():
     assert data["Name"][1] == "New Artist 3"
 
 
-@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")   
+
+@pytest.mark.skipif("SQLite3 ODBC Driver" not in pyodbc.drivers(), reason="SQLite3 ODBC Driver not installed")
 def testsql_insert_from_buffer_multiple_keys():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
@@ -197,7 +204,8 @@ def testsql_insert_from_buffer_multiple_keys():
     assert data["Name"][0] == "New Artist 4"
     assert data["Name"][1] == "New Artist 3"
 
-@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
+
+@pytest.mark.skipif("SQLite3 ODBC Driver" not in pyodbc.drivers(), reason="SQLite3 ODBC Driver not installed")
 def test_sql_update_from_buffer():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
@@ -230,7 +238,8 @@ def test_sql_update_from_buffer():
     assert data["Name"][0] == "Another Update"
     
     
-@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
+
+@pytest.mark.skipif("SQLite3 ODBC Driver" not in pyodbc.drivers(), reason="SQLite3 ODBC Driver not installed")
 def test_sql_delete_cleanup():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
