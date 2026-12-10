@@ -30,6 +30,7 @@ def test_000():
         print(row)
         
 
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
 def test_010():
     sqlite_file = os.path.dirname(__file__) + os.sep + "Chinook.db"
     connection_str = "DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";"
@@ -50,6 +51,7 @@ def test_011():
     a = SQLService()
     print(a.config_options())
 
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
 def test_012():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test1.sqlite"
     conn = pyodbc.connect("DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";")
@@ -62,7 +64,8 @@ def test_012():
     # Verbindung schließen
     cursor.close()
     conn.close()
-    
+
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")    
 def test_013():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test1.sqlite"
     conn = pyodbc.connect("DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";")
@@ -80,7 +83,8 @@ def test_013():
     # Verbindung schließen
     cursor.close()
     conn.close()
-    
+
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")    
 def test_014():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test1.sqlite"
     conn = pyodbc.connect("DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";")
@@ -102,6 +106,7 @@ def test_014():
     # Verbindung schließen
     conn.close()
 
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
 def test_015():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test1.sqlite"
     conn = pyodbc.connect("DRIVER={SQLite3 ODBC Driver};DATABASE=" + sqlite_file + ";")
@@ -150,8 +155,9 @@ def test_020():
 
     # Verbindung schließen
     conn.close()
+    
 
-
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
 def test_030():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test2.sqlite"    
     connection_str = f"DRIVER={{SQLite3 ODBC Driver}};DATABASE={sqlite_file};"
@@ -164,6 +170,7 @@ def test_030():
     sql.write_to_sink()    
     sql.uninstall()    
 
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
 def test_031():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test2.sqlite"    
     connection_str = f"DRIVER={{SQLite3 ODBC Driver}};DATABASE={sqlite_file};"
@@ -181,7 +188,8 @@ def test_031():
     sql.install()        
     sql.write_to_sink()
     sql.uninstall()
-    
+
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")    
 def test_032():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test2.sqlite"    
     connection_str = f"DRIVER={{SQLite3 ODBC Driver}};DATABASE={sqlite_file};"
@@ -197,7 +205,8 @@ def test_032():
     sql.install()    
     sql.write_to_sink()
     sql.uninstall()
-    
+
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")    
 def test_033():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test2.sqlite"    
     connection_str = f"DRIVER={{SQLite3 ODBC Driver}};DATABASE={sqlite_file};"
@@ -216,6 +225,7 @@ def test_033():
     sql.write_to_sink()
     sql.uninstall()
     
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
 def test_034():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test2.sqlite"    
     connection_str = f"DRIVER={{SQLite3 ODBC Driver}};DATABASE={sqlite_file};"
@@ -234,6 +244,7 @@ def test_034():
     
     print(buf.data())
     
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")
 def test_035():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test2.sqlite"    
     connection_str = f"DRIVER={{SQLite3 ODBC Driver}};DATABASE={sqlite_file};"
@@ -265,6 +276,7 @@ def test_035():
     print(buf2.data())
     
     
+@pytest.mark.skipif(not pyodbc.drivers(), reason="No ODBC drivers installed")    
 def test_036():
     sqlite_file = os.path.dirname(__file__) + os.sep + "test2.sqlite"    
     connection_str = f"DRIVER={{SQLite3 ODBC Driver}};DATABASE={sqlite_file};"
