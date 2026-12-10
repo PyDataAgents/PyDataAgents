@@ -1,6 +1,6 @@
 import os
 import time
-import webbrowser
+from urllib.request import urlopen
 
 from pydag.services.webserver.WebService import WebService
 
@@ -9,8 +9,16 @@ def test_000():
     root = os.path.dirname(__file__) + os.sep + "srv"
     ws = WebService(root=root)
     ws.install()
-    ws.start()
-    time.sleep(3)
-    webbrowser.open(f"localhost:{ws.port}")
-    ws.stop()
-    ws.uninstall()
+    try:
+        ws.start()
+        time.sleep(3)
+
+        with urlopen(
+            f"http://localhost:{ws.port}", timeout=5
+        ) as response:
+            assert response.status == 200
+    finally:
+        try:
+            ws.stop()
+        finally:
+            ws.uninstall()

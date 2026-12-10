@@ -1,5 +1,5 @@
 import time
-import webbrowser
+from urllib.request import urlopen
 from pydag.services.webserver.HttpHTMLService import HttpHTMLService
 
 
@@ -10,10 +10,16 @@ def test_000():
     
     hhs = HttpHTMLService(html = html, port = port)
     hhs.install()
-    hhs.start()
-        
-    time.sleep(3)
-    
-    webbrowser.open("http://localhost:8099")
-    
-    time.sleep(3)
+    try:
+        hhs.start()
+        time.sleep(3)
+
+        with urlopen(
+            f"http://localhost:{hhs}", timeout=5
+        ) as response:
+            assert response.status == 200
+    finally:
+        try:
+            hhs.stop()
+        finally:
+            hhs.uninstall()
