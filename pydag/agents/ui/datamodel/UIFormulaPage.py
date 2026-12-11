@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from html import escape
 import math
 import re
 from pathlib import Path
@@ -8,12 +9,14 @@ from typing import Mapping
 from nicegui import ui
 from sympy import latex
 import yaml
+from dataclasses import asdict
 
 
 from pydag.agents.app.AgentApp import AgentApp
 from pydag.agents.ui.UIElements import UIPage
-from pydag.services.datamodel.FormulaModels import SymbolInput
+from pydag.services.datamodel.FormulaModels import Material, SymbolInput
 from pydag.services.datamodel.FormulaService import FormulaEngine, FormulaService
+from pydag.services.datamodel.MaterialRegistry import MaterialRegistry
 
 
 CSS_HEAD = """
@@ -367,3 +370,197 @@ class UIFormulaPage(UIPage):
                     widget.enable()
 
         button = ui.button('Submit', on_click=calculate).classes('formula-action')
+
+
+
+
+class UIMaterialPage(UIPage):
+    """Browse registered materials with OData filters and nested property details."""
+
+    def __init__(self, material_registry: MaterialRegistry):
+        self._material_registry = material_registry
+        self.__post_init__()
+
+    def __post_init__(self):
+        super().__post_init__()
+        self.path = '/materials'
+
+    def _render(self):
+        self.add_css_head(CSS_HEAD)
+        self.create_header('Material Registry', home_path='/')
+        ui.label('Material Registry').classes('text-2xl font-bold')
+        materials : dict[str, Material] = self._material_registry.materials()
+        selected : Material = next(iter(materials.values()), None)
+
+        with ui.row().classes('w-full items-start gap-4'):
+            with ui.card().classes('w-1/5 min-w-64'):
+                ui.label('Filter').classes('text-lg font-bold')
+                ui.label("Use % for any number of characters and _ for one character.").classes('formula-muted')                                
+                name_like_input = ui.input(
+                    'Material Name',
+                    placeholder='%steel%',
+                ).props('outlined clearable').classes('w-full')
+                
+                ui.label('Enter an OData filter expression. Leave empty to show all materials.').classes('formula-muted')                                
+                filter_input = ui.input(
+                    'OData filter',
+                    placeholder="contains(name, 'steel') and mechanical_properties/E/value ge 200 and mechanical_properties/E/value le 210",
+                ).props('outlined clearable type=textarea').classes('w-full')
+                error = ui.label('').classes('text-negative').props('role=alert')
+                with ui.row():
+                    search_button = ui.button('Search', icon='search').classes('formula-action')
+                    ui.button('Clear', on_click=lambda: (name_like_input.set_value(''), filter_input.set_value(''), run_search())).props('flat')
+
+            with ui.card().classes('flex-1 min-w-64'):
+                ui.label('Material details').classes('text-lg font-bold')                
+                with ui.card().classes('w-full'):
+                    detail = ui.column().classes('w-full')
+
+            with ui.card().classes('w-1/4 min-w-64'):
+                ui.label('Search results').classes('text-lg font-bold')
+                result_count = ui.label('')
+                result_table = ui.table(
+                    columns=[
+                        {'name': 'name', 'label': 'Name', 'field': 'name', 'align': 'left'},
+                        {'name': 'chemical_name', 'label': 'Chemical name', 'field': 'chemical_name', 'align': 'left'},
+                        {'name': 'material_number', 'label': 'Material number', 'field': 'material_number', 'align': 'left'},
+                    ],
+                    rows=[],
+                    row_key='id',
+                    selection='single',
+                    on_select=lambda event: select_table_row(event),
+                    pagination={'rowsPerPage': 25},
+                ).classes('w-full')
+
+        def display_key(key):
+            ui.label(key)
+
+        def render_mechanical_properties(properties):
+            rows = []
+            for name, metadata in properties.items():
+                if not isinstance(metadata, dict) or metadata.get('value') is None:
+                    continue
+                symbol = name.split('_', 1)
+                property_name = escape(symbol[0])
+                if len(symbol) == 2:
+                    property_name += f'<sub>{escape(symbol[1])}</sub>'
+                rows.append({
+                    'property': property_name,
+                    'value': metadata.get('value'),
+                    'unit': metadata.get('unit') or '',
+                    'description_en': metadata.get('description_en') or '',
+                    'description_de': metadata.get('description_de') or '',
+                })
+            table = ui.table(
+                columns=[
+                    {'name': 'property', 'label': 'Property', 'field': 'property', 'align': 'left'},
+                    {'name': 'value', 'label': 'Value', 'field': 'value', 'align': 'left'},
+                    {'name': 'unit', 'label': 'Unit', 'field': 'unit', 'align': 'left'},
+                ],
+                rows=rows,
+                row_key='property',
+                pagination={'rowsPerPage': 0},
+            ).classes('w-full')
+            table.add_slot('body-cell-property', r'''
+                <q-td :props="props">
+                    <span v-html="props.value"></span>
+                    <q-tooltip v-if="props.row.description_en || props.row.description_de">
+                        <div v-if="props.row.description_en">{{ props.row.description_en }}</div>
+                        <div v-if="props.row.description_de">{{ props.row.description_de }}</div>
+                    </q-tooltip>
+                </q-td>
+            ''')
+
+        def display_value(value):
+            if isinstance(value, dict):
+                with ui.card().classes('w-full bg-gray-1'):
+                    for key, child in value.items():
+                        if child is None or child == {} or child == []:
+                            continue
+                        if key == 'mechanical_properties' and isinstance(child, dict):
+                            ui.label(key).classes('font-bold mt-2')
+                            render_mechanical_properties(child)
+                            continue
+                        if isinstance(child, dict):
+                            with ui.row().classes('items-center font-bold mt-2'):
+                                display_key(key)
+                            display_value(child)
+                        elif isinstance(child, list):
+                            if key == 'sources':
+                                ui.label(key).classes('font-bold mt-2')
+                                with ui.column().classes('w-full'):
+                                    for source in child:
+                                        source_text = str(source)
+                                        match = re.search(r'https?://[^\s]+', source_text)
+                                        if not match:
+                                            ui.label(source_text)
+                                            continue
+                                        url = match.group().rstrip('.,;:)]}')
+                                        ui.label(source_text[:match.start()])
+                                        ui.link(url, url, new_tab=True)
+                                        ui.label(source_text[match.start() + len(url):])
+                            else:
+                                ui.label(f"{key}: {', '.join(map(str, child))}")
+                        else:
+                            ui.label(f'{key}: {child}')
+            else:
+                ui.label(str(value))
+
+        def show_material(material):
+            detail.clear()
+            if material is None:
+                with detail:
+                    ui.label('No material selected.').classes('formula-muted')
+                return
+            with detail:
+                ui.label(material.name or material.id).classes('text-xl font-bold')
+                material_details = asdict(material)
+                material_details.pop('id', None)
+                display_value(material_details)
+
+        def render_results(found : list[Material]):
+            nonlocal selected
+            result_count.set_text(f'{len(found)} materials')
+            if selected not in found:
+                selected = found[0] if found else None
+                show_material(selected)
+            result_table.rows = [
+                {
+                    'id': material.id,
+                    'name': material.name or '',
+                    'chemical_name': material.chemical_name_DIN_EN_10027_1 or '',
+                    'material_number': material.material_number_DIN_EN_100027_2 or '',
+                }
+                for material in found
+            ]
+            result_table.selected = []
+            result_table.update()
+
+        def select_table_row(event):
+            selection = getattr(event, 'selection', None) or []
+            if selection:
+                material = materials.get(selection[0].get('id'))
+                if material is not None:
+                    set_selected(material)
+
+        def set_selected(material : Material):
+            nonlocal selected
+            selected = material
+            show_material(material)
+
+        def run_search():
+            try:
+                found = self._material_registry.search(filter_input.value or '')
+                name_pattern = (name_like_input.value or '').strip()
+                if name_pattern:
+                    regex = re.compile('^' + re.escape(name_pattern).replace('%', '.*').replace('_', '.') + '$', re.IGNORECASE)
+                    found = [material for material in found if regex.match(material.name or '')]
+            except (TypeError, ValueError) as exc:
+                error.set_text(f'Invalid filter: {exc}')
+                return
+            error.set_text('')
+            render_results(found)
+
+        search_button.on_click(run_search)
+        filter_input.on('keydown.enter', lambda _: run_search())
+        render_results(list(materials.values()))

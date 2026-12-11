@@ -1,0 +1,65 @@
+id: dee285f7-89d0-54cf-a828-2be81ac1503e
+name: 100Cr6
+material_number_DIN_EN_100027_2: '1.3505'
+chemical_name_DIN_EN_10027_1: 100Cr6
+common_names: []
+material_groups:
+  de:
+  - Wälzlagerstahl
+  en:
+  - Bearing Steel
+  standards:
+  - EN ISO 683-17
+mechanical_properties:
+  alpha_th:
+    description_en: Typical linear coefficient of thermal expansion near room temperature
+    value: 1.200e-05
+    unit: 1/K
+  c_w:
+    description_en: Typical specific heat capacity near room temperature
+    value: 470
+    unit: J/(kg*K)
+  rho:
+    description_en: null
+    value: 7800
+    unit: kg/m^3
+  E:
+    value: 210
+    unit: GPa
+  nu:
+    value: 0.3
+    unit: '-'
+  H_RC:
+    value: 58
+    unit: HRC
+  alpha: null
+  R_p02:
+    description_en: Representative 0.2% proof strength; strongly dependent on grade and condition
+    value: 1600
+    unit: MPa
+  R_m:
+    description_en: Representative tensile strength; strongly dependent on grade and condition
+    value: 2100
+    unit: MPa
+heat_treatment:
+  de: durchgehärtet und angelassen
+  en: through hardened and tempered
+chemical_properties:
+  chemical_composition:
+    C: 0.93 - 1.05
+    Si: 0.15 - 0.35
+    Mn: 0.25 - 0.45
+    P: 0 - 0.025
+    S: 0 - 0.02
+    Cr: 1.35 - 1.6
+    Mo: 0 - 0.1
+technological_properties:
+  weldability: no
+applications:
+  de:
+  - Geeignet für stark verschleißbeanspruchte Bauteile
+  - Besonders bei hohen Anforderungen an Härte und Verschleißfestigkeit
+  - Für Messer und Werkzeuge geeignet
+  en: null
+sources:
+- https://steelnavigator.ovako.com/steel-grades/100cr6/

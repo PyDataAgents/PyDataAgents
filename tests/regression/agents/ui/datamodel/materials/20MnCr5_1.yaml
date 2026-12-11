@@ -1,0 +1,60 @@
+id: d37197f3-492b-5af4-950f-6f67c852848d
+name: 20MnCr5
+material_number_DIN_EN_100027_2: '1.7147'
+chemical_name_DIN_EN_10027_1: 20MnCr5
+material_groups:
+  de:
+  - structural steel
+  en:
+  - structural steel
+mechanical_properties:
+  alpha_th:
+    description_en: Typical linear coefficient of thermal expansion near room temperature
+    value: 1.200e-05
+    unit: 1/K
+  c_w:
+    description_en: Typical specific heat capacity near room temperature
+    value: 470
+    unit: J/(kg*K)
+  rho:
+    description_en: Typical density
+    value: 7850
+    unit: kg/m^3
+  E:
+    description_en: Typical elastic modulus
+    value: 210
+    unit: GPa
+  nu:
+    description_en: Typical Poisson ratio
+    value: 0.29
+    unit: '-'
+  H_BW:
+    description_en: brinell hardness
+    value: 280
+    unit: HBW
+  R_p02:
+    description_en: Representative 0.2% proof strength; strongly dependent on grade and condition
+    value: 400
+    unit: MPa
+  R_m:
+    description_en: Representative tensile strength; strongly dependent on grade and condition
+    value: 650
+    unit: MPa
+heat_treatment:
+  de: Werkstoffspezifisch; Herstellzustand beachten
+  en: Material-specific; observe delivery condition
+chemical_properties:
+  chemical_composition:
+    Fe: balance
+    C: grade dependent
+technological_properties:
+  weldability: 'yes'
+applications:
+  de:
+  - Typischer Einsatzwerkstoff fuer allgemeine ingenieurtechnische Anwendungen
+  - Werkstoffdaten vor Konstruktion und Fertigung pruefen
+  en:
+  - Common material for general engineering applications
+  - Verify material data before design and manufacturing
+sources:
+- Applicable EN/ISO, ASTM or manufacturer datasheet; representative values

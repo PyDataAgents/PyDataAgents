@@ -261,19 +261,23 @@ class MechanicalProperties():
 @dataclass
 class ChemicalProperties():
     chemical_composition : dict[str, str] | None = field(default_factory=dict, metadata={"desription": ""})
-    
+   
+@dataclass
+class TechnologicalProperties():
+    weldability : str | None = field(default=None) 
 
 @dataclass
 class Material:
     id : str = None
-    name : str = None
+    name : str = None    
     material_number_DIN_EN_100027_2 : Optional[str] | None = None
     chemical_name_DIN_EN_10027_1 : Optional[str] | None = None
     common_names : Optional[list[str]] = None
     category : Optional[str] = None
     mechanical_properties : MechanicalProperties = field(default_factory=MechanicalProperties())
     chemical_properties : ChemicalProperties = field(default_factory=ChemicalProperties())
-    source : Optional[str] = None
+    technological_properties : TechnologicalProperties = field(default_factory=TechnologicalProperties())
+    sources : Optional[list[str]] = None
     note : Optional[str] = None
     tags : Optional[list[str]] = field(default_factory=list)
 
