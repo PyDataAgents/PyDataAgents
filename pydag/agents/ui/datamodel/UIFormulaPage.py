@@ -9,7 +9,7 @@ from typing import Mapping
 from nicegui import ui
 from sympy import latex
 import yaml
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, field
 
 
 from pydag.agents.app.AgentApp import AgentApp
@@ -68,6 +68,7 @@ CSS_HEAD = """
         }
     """
 
+@dataclass
 class UIFormulaSearchPage(UIPage):
     """Registry overview linking to the configured formula calculation pages."""
 
@@ -148,6 +149,7 @@ class UIFormulaSearchPage(UIPage):
                     if formula_set.id not in self._routes:
                         ui.label('Für dieses Modell ist noch kein Formular vorhanden.').classes('formula-muted')
 
+@dataclass
 class UIFormulaPage(UIPage):
     """Render a configured formula layout as an independent calculation page."""
 
@@ -373,10 +375,12 @@ class UIFormulaPage(UIPage):
 
 
 
-
+@dataclass
 class UIMaterialPage(UIPage):
     """Browse registered materials with OData filters and nested property details."""
 
+    rows_per_page : int = field(default=15, metadata={"description": ""})
+    
     def __init__(self, material_registry: MaterialRegistry):
         self._material_registry = material_registry
         self.__post_init__()
@@ -429,7 +433,7 @@ class UIMaterialPage(UIPage):
                     row_key='id',
                     selection='single',
                     on_select=lambda event: select_table_row(event),
-                    pagination={'rowsPerPage': 25},
+                    pagination={'rowsPerPage': self.rows_per_page},
                 ).classes('w-full')
 
         def display_key(key):
@@ -506,7 +510,7 @@ class UIMaterialPage(UIPage):
             else:
                 ui.label(str(value))
 
-        def show_material(material):
+        def show_material(material : Material):
             detail.clear()
             if material is None:
                 with detail:
