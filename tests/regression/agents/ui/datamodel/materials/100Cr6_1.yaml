@@ -41,9 +41,6 @@ mechanical_properties:
     description_en: Representative tensile strength; strongly dependent on grade and condition
     value: 2100
     unit: MPa
-heat_treatment:
-  de: durchgehärtet und angelassen
-  en: through hardened and tempered
 chemical_properties:
   chemical_composition:
     C: 0.93 - 1.05
@@ -55,6 +52,9 @@ chemical_properties:
     Mo: 0 - 0.1
 technological_properties:
   weldability: no
+  heat_treatment:
+    de: durchgehärtet und angelassen
+    en: through hardened and tempered
 applications:
   de:
   - Geeignet für stark verschleißbeanspruchte Bauteile

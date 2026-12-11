@@ -32,6 +32,7 @@ dependencies = [
     "quickjs-ng>=0.18.0.1",
     "odata-query",
     "fastmcp",
+    "bs4",
 ]
 
 [project.optional-dependencies]
@@ -62,7 +63,6 @@ docs = [
   "vobject",
   "psutil",
   "docform",
-  "bs4",
   "lxml",
   "plotly",
 ]

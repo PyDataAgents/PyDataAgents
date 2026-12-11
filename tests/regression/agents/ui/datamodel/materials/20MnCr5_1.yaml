@@ -40,15 +40,15 @@ mechanical_properties:
     description_en: Representative tensile strength; strongly dependent on grade and condition
     value: 650
     unit: MPa
-heat_treatment:
-  de: Werkstoffspezifisch; Herstellzustand beachten
-  en: Material-specific; observe delivery condition
 chemical_properties:
   chemical_composition:
     Fe: balance
     C: grade dependent
 technological_properties:
-  weldability: 'yes'
+  weldability: 'yes'  
+  heat_treatment:
+    de: Werkstoffspezifisch; Herstellzustand beachten
+    en: Material-specific; observe delivery condition
 applications:
   de:
   - Typischer Einsatzwerkstoff fuer allgemeine ingenieurtechnische Anwendungen

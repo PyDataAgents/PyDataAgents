@@ -264,7 +264,8 @@ class ChemicalProperties():
    
 @dataclass
 class TechnologicalProperties():
-    weldability : str | None = field(default=None) 
+    weldability : str | None = field(default=None)
+    heat_treatment : dict[str, str] = field(default_factory=dict)
 
 @dataclass
 class Material:
