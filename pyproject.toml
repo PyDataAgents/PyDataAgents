@@ -27,7 +27,6 @@ dependencies = [
     "pandas",
     "fastapi[standard]",
     "APScheduler",
-    "pwdlib", 
     "pwdlib[argon2]",
     "quickjs-ng>=0.18.0.1",
     "odata-query",
@@ -40,6 +39,10 @@ ui = [
     "graphviz", 
     "nicegui",
     "plotly"
+]
+
+dm = [
+    "sympy",
 ]
 
 iiot = [

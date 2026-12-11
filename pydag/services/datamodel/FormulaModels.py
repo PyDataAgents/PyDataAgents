@@ -1,15 +1,12 @@
-"""Datenmodell für die Formelbibliothek."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 import enum
 import re
-from typing import Any, Optional, Union
+from typing import Optional, Union
 import sympy as sp
 from sympy.physics import units as u
 import pandas as pd
-import sympy as sp
 
 from pydag.nodes.documents.ReadExcelTableAction import ReadExcelTableAction
 from pydag.utils.FileUtils import FileUtils
