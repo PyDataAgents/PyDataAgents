@@ -96,6 +96,12 @@ def test_odata_combo_query():
     )
     print(d)
     assert len(d["name"]) == 1
+
+def test_ge_filter_and_select():
+    d = DataUtils.query(ODATA, "$select=pressure&$filter=pressure ge 30")
+    print(d)
+    assert len(d["pressure"]) == 3
+    
     
 ODATA_NESTED = {
     "id": [1, 2, 3],
