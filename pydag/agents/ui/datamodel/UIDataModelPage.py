@@ -123,6 +123,7 @@ class UIDataModelPage(UIPage):
             
             # Recalculate all possible outputs
             dm.run_methods(self._agent_app.agent, blocked_vars=set([name]))
+            #dm.updates(self._agent_app.agent, {})
         finally:
             self._suspend_on_change = False
 

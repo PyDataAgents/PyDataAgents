@@ -105,5 +105,10 @@ def test_simple_lookup_model():
     )
     
     dm = SimpleLookupDataModel()
-    print(dm)
+    print(dm.to_dict())
+    dm.a = 10.0
+    
+    dm.run_methods(ag)
+    
+    print(dm.to_dict())
     

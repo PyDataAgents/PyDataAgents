@@ -181,25 +181,25 @@ class DataModel(ABC):
         """
         return f"{self.__class__.__module__}.{self.__class__.__qualname__}"
     
-    async def updates(self, property_value_pairs : dict):
+    def updates(self, agent : Agent, property_value_pairs : dict):
         """
         runs all methods over and over again until there is no more updates based on current available model values
         for the given `property_value_pairs`
         """
         self.set_properties(property_value_pairs)
         last_success_methods = 0
-        success_methods = self.run_methods(list(property_value_pairs.keys()))
+        success_methods = self.run_methods(agent, list(property_value_pairs.keys()))
         # run as long as the number of methods being run successful increases or all methods were run
         while success_methods > last_success_methods and success_methods is not len(self._methods):
             last_success_methods = success_methods
-            success_methods = self.run_methods(list(property_value_pairs.keys()))
+            success_methods = self.run_methods(agent, list(property_value_pairs.keys()))
 
-    async def update(self, property_name : str, value : Any):
+    def update(self, agent : Agent, property_name : str, value : Any):
         """ 
         runs all methods over and over again until there is no more updates based on current available model values
         for the given `property_name` and `value`
         """
-        await self.updates({property_name: value})
+        self.updates(agent, {property_name: value})
 
     def lookup_table(self, table_name : str, agent : Agent) -> pd.DataFrame:
         buf : Buffer = agent.get_buffer(table_name)
@@ -224,16 +224,15 @@ class DataModel(ABC):
                     if not self.has_value(input_var):
                         method_ready = False
                         break
+                for blocked_var in blocked_vars:
+                    if blocked_var in self._method_output_vars[name]:
+                        method_ready = False
                 if method_ready:
-                    # check if the method has output variables that are blocked
-                    for blocked_var in blocked_vars:
-                        if not blocked_var in self._method_output_vars[name]:
-                            # check whether to pass only model or lookup as well
-                            if self._method_arguments[name] > 1:
-                                method(self, agent)
-                            else:
-                                method(self)
-                            m = m + 1
+                    if self._method_arguments[name] > 1:
+                        method(self, agent)
+                    else:
+                        method(self)
+                    m = m + 1
         return m 
     
     def get_input_variables(self) -> dict[str, str]:
