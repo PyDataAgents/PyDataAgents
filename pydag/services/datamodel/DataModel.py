@@ -358,6 +358,19 @@ class DataModelReadAccessVisitor(ast.NodeVisitor):
                     self.read_accesses[self.current_func].add(node.attr)
         self.generic_visit(node)
 
+    def visit_Call(self, node):
+        if (
+            isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "self"
+        ):
+            for arg in node.args:
+                self.visit(arg)
+            for keyword in node.keywords:
+                self.visit(keyword.value)
+            return
+        self.generic_visit(node)
+
 class DataModelWriteAccessVisitor(ast.NodeVisitor):
     def __init__(self):
         self.write_accesses = {}   # function_name -> set of property names

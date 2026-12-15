@@ -90,7 +90,7 @@ async def test_model_with_lookup():
     assert len(d1) == 4
     d2 = dms.get_data_model(session_id, "M1").to_dict(True)
     assert len(d2) == 6
-    
+ 
 def test_simple_lookup_model():
     ag = Agent()
     
@@ -105,4 +105,5 @@ def test_simple_lookup_model():
     )
     
     dm = SimpleLookupDataModel()
+    print(dm)
     
