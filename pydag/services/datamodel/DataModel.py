@@ -61,7 +61,7 @@ class DataModel(ABC):
     
     """
     
-    model_path : str = field(default=os.path.dirname(__file__), metadata={"description": "path to the model script", "hidden": True})
+    model_path : str = field(default=None, metadata={"description": "path to the model script", "hidden": True})
     model_id : str = field(default_factory=lambda: str(uuid.uuid4()), metadata={"description": "unique model id in UUID schema", "hidden": False})
     alias : str = field(default=None, metadata={"description": "short name of the model, must not be unique across sessions, but within sessions", "hidden": False})
     version : str = field(default=None, metadata={"description": "version of the model", "hidden": False})
@@ -89,6 +89,8 @@ class DataModel(ABC):
         self._model_output_vars: dict = {}
         if self.alias is None:
             self.alias = self.__class__.__name__
+        if self.model_path is None:
+            self.model_path = str(Path(inspect.getfile(type(self))).resolve())
         self._find_method_vars()
         self._find_methods()
         
