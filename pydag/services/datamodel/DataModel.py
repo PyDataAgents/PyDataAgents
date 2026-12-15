@@ -301,14 +301,25 @@ class DataModel(ABC):
         methods = inspect.getmembers(self.__class__, predicate=inspect.isfunction)
         self._methods = dict()
         for name, method in methods:
+            # skip methods of base DataModel class
+            defining_class = next(
+                (base for base in self.__class__.__mro__ if base.__dict__.get(name) is method),
+                None,
+            )
+            if defining_class is None or defining_class is DataModel:
+                continue
+            # skip methods starting with __
+            if name.startswith("__"):
+                continue
             sig = inspect.signature(method)
             params = sig.parameters
             num_args = len([
                 p for p in params.values()
                 if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) and p.default == p.empty
             ])
-            self._methods[f"{self.__class__.__name__}.{name}"] = method
-            self._method_arguments[f"{self.__class__.__name__}.{name}"] = num_args
+            method_name = f"{defining_class.__name__}.{name}"
+            self._methods[method_name] = method
+            self._method_arguments[method_name] = num_args
 
     def _validate_properties(self, properties : set):
         for prop in properties:
