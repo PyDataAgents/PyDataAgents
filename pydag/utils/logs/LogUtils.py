@@ -61,3 +61,19 @@ class LogManager:
         return self._store.get_thread_names()
 
 LOGS : LogManager = LogManager()
+
+def log_progress(current, total, width : int = 15, one_line : bool = False):
+    progress = current / total
+    filled = int(width * progress)
+    bar = "█" * filled + "░" * (width - filled)
+    if one_line:
+        remaining = width - filled
+        logger.opt(raw=True, colors=True).info(
+            "\rProcessing [<green>{}</><dim>{}</>] {:6.1%}{}",
+            "█" * filled,
+            "░" * remaining,
+            progress,
+            "\n" if current == total else ""
+        )
+    else:
+        logger.info("\n\tProcessing [{}] {:6.1%} ({}/{})", bar, progress, current, total)
