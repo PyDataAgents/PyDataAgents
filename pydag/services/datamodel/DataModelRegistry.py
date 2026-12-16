@@ -42,3 +42,18 @@ class DataModelRegistry(Registry):
     
     def _on_stop(self):
         return
+    
+    def model_by_name(self, name : str) -> DataModel:
+        if name in self._datamodels:
+            return self._datamodels[name]()
+        else:
+            return None
+    
+    def search(self, keywords : list[str]) -> list[DataModel]:                
+        results : list[DataModel] = []
+        for dmc in self._datamodels:
+            dm : DataModel = dmc()
+            dm_doc = dm.__doc__.lower()
+            if any(keyword.lower() in dm_doc for keyword in keywords):
+                results.append(dm)
+        return results
