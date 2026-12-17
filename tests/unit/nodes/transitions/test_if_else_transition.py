@@ -413,3 +413,31 @@ def test_sfc_executes_both_branches_with_only_their_own_rows():
     finally:
         service.stop()
         service.uninstall()
+
+
+def test_false_buffer_preserves_storage_settings_without_copying_identity_or_data():
+    _, branch = make_branch({"number": [1]}, json_path="$.number", condition="greater_than", value=5)
+    buffer = DictBuffer(
+        id="configured-output", capacity=2, data_type="FLOAT",
+        timestamps_enabled=True, timestamps_key="time", index_enabled=True, index_key="sequence",
+        initial_values={"number": [99]},
+    )
+    buffer.install()
+    branch.set_buffer(buffer)
+    branch.install()
+    false = branch.get_buffer_for_child(branch.get_children()[1])
+    assert false.id != buffer.id
+    assert false.size() == 0
+    for key in ("capacity", "data_type", "timestamps_enabled", "timestamps_key", "index_enabled", "index_key"):
+        assert getattr(false, key) == getattr(buffer, key)
+    assert branch.check() is True
+    assert false.data()["number"] == [1]
+    assert "time" in false.data() and "sequence" in false.data()
+
+
+@pytest.mark.parametrize("condition,expected", [("exists", True), ("is_null", True), ("is_not_null", False)])
+def test_unary_conditions_ignore_nonserializable_comparison_value(condition, expected):
+    _, branch = make_branch({"number": [None]}, json_path="$.number", condition=condition, value=object())
+    branch.install()
+    assert branch.check() is True
+    assert branch.get_next_children()[0].id == ("true" if expected else "false")

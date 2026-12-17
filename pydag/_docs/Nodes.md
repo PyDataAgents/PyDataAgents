@@ -27,15 +27,6 @@ Rows are evaluated before publishing output, so an evaluation error does not
 publish a partial batch. A failed check leaves previous output intact, and
 `persistent=False` reads still consume parent data even if evaluation fails.
 
-**Migration:** replace `expression="data.temperature > 80"` with the settings
-above. Existing `expression=` constructor arguments and saved configuration
-keys are rejected. For compound conditions such as
-`data.temperature > 80 && data.enabled`, chain two filters: one with
-`json_path="$.temperature", condition="greater_than", value=80`, then one
-with `json_path="$.enabled", condition="equals", value=True`. Register both
-and connect the first as the second's parent. Arbitrary JavaScript expressions
-are not translated automatically. The existing module path is unchanged.
-
 ## IfElseTransition
 
 `pydag.nodes.transitions.IfElseTransition` evaluates each parent row, as
