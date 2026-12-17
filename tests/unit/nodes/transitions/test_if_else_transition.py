@@ -10,6 +10,7 @@ from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.NodeException import NodeException
 from pydag.nodes.Transition import Transition
 from pydag.nodes.buffers.CopyDataAction import CopyDataAction
+from pydag.nodes.buffers.CaseBufferTransition import CaseBufferTransition
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.nodes.transitions.IfElseTransition import IfElseTransition
 from pydag.nodes.utils.StopAction import StopAction
@@ -17,7 +18,7 @@ from pydag.services.ThreadType import ThreadType
 from pydag.services.statemachine.SFCService import SFCService
 
 
-def make_branch(payload=None, **kwargs):
+def make_branch(payload=None, children=None, **kwargs):
     buffer = DictBuffer()
     buffer.install()
     if payload is not None:
@@ -29,9 +30,14 @@ def make_branch(payload=None, **kwargs):
     branch.set_buffer(DictBuffer())
     branch.get_buffer().install()
     source.add_child(branch)
-    for name in ("true", "false"):
-        branch.add_child(CopyDataAction(id=name))
+    for child in children if children is not None else (CopyDataAction(id="true"), CopyDataAction(id="false")):
+        branch.add_child(child)
     return source, branch
+
+
+def selected_data(branch):
+    child = branch.get_next_children()[0]
+    return branch.get_buffer_for_child(child).data()
 
 
 @pytest.mark.parametrize("condition,value,expected", [
@@ -45,12 +51,12 @@ def make_branch(payload=None, **kwargs):
     ("is_not_null", None, True),
 ])
 def test_comparisons_select_exactly_one_child(condition, value, expected):
-    _, branch = make_branch({"number": [5]}, json_path="$.number[0]", condition=condition, value=value)
+    _, branch = make_branch({"number": [5]}, json_path="$.number", condition=condition, value=value)
     branch.install()
     assert branch.get_next_children() == []
     assert branch.check() is True
     assert branch.get_next_children() == [branch.get_children()[0 if expected else 1]]
-    assert branch.get_data() == {"number": [5]}
+    assert selected_data(branch) == {"number": [5]}
 
 
 @pytest.mark.parametrize("item,value,expected", [
@@ -59,7 +65,7 @@ def test_comparisons_select_exactly_one_child(condition, value, expected):
     ({"key": 1}, "key", True), ({"key": 1}, "other", False),
 ])
 def test_contains(item, value, expected):
-    _, branch = make_branch({"item": [item]}, json_path="$.item[0]", condition="contains", value=value)
+    _, branch = make_branch({"item": [item]}, json_path="$.item", condition="contains", value=value)
     branch.install()
     branch.check()
     assert branch.get_next_children()[0].id == ("true" if expected else "false")
@@ -69,7 +75,7 @@ def test_contains(item, value, expected):
     ("exists", True), ("is_null", True), ("is_not_null", False),
 ])
 def test_explicit_null(condition, expected):
-    _, branch = make_branch({"item": [None]}, json_path="$.item[0]", condition=condition)
+    _, branch = make_branch({"item": [None]}, json_path="$.item", condition=condition)
     branch.install()
     branch.check()
     assert branch.get_next_children()[0].id == ("true" if expected else "false")
@@ -90,21 +96,21 @@ def test_missing_path_always_selects_false(mode, condition):
     ("any", [], False), ("all", [], False),
 ])
 def test_multiple_matches(mode, values, expected):
-    _, branch = make_branch({"number": values}, json_path="$.number[*]", condition="greater_than", value=5, match_mode=mode)
+    _, branch = make_branch({"number": [values]}, json_path="$.number[*]", condition="greater_than", value=5, match_mode=mode)
     branch.install()
     branch.check()
     assert branch.get_next_children()[0].id == ("true" if expected else "false")
 
 
 def test_repeated_checks_replace_payload_and_decision_and_read_parent_once():
-    _, branch = make_branch(json_path="$.number[0]", condition="greater_than", value=5)
+    _, branch = make_branch(json_path="$.number", condition="greater_than", value=5)
     branch.install()
-    branch.get_parent_data = Mock(side_effect=[{"number": [8]}, {"number": [1]}])
+    branch.get_parent_data = Mock(side_effect=[[{"number": 8}], [{"number": 1}]])
     branch.check()
     assert branch.get_next_children()[0].id == "true"
     branch.check()
     assert branch.get_next_children()[0].id == "false"
-    assert branch.get_data() == {"number": [1]}
+    assert selected_data(branch) == {"number": [1]}
     assert branch.get_parent_data.call_count == 2
 
 
@@ -112,12 +118,12 @@ def test_repeated_checks_replace_payload_and_decision_and_read_parent_once():
 def test_input_selection_and_parent_consumption(persistent):
     source, branch = make_branch(
         {"number": [1, 8], "keep": ["a", "b"], "ignore": [3, 4]},
-        json_path="$.number[0]", condition="equals", value=1,
+        json_path="$.number", condition="equals", value=1,
         n=1, persistent=persistent, input_keys=["number", "keep", "ignore"], ignore_keys=["ignore"],
     )
     branch.install()
     branch.check()
-    assert branch.get_data() == {"number": [1], "keep": ["a"]}
+    assert selected_data(branch) == {"number": [1], "keep": ["a"]}
     assert branch.get_next_children()[0].id == "true"
     assert source.get_buffer().size() == (2 if persistent else 1)
 
@@ -156,7 +162,7 @@ def test_rejects_duplicate_children():
 def test_rejects_non_json_parent_data(invalid):
     _, branch = make_branch()
     branch.install()
-    branch.get_parent_data = Mock(return_value={"item": [invalid]})
+    branch.get_parent_data = Mock(return_value=[{"item": invalid}])
     with pytest.raises(NodeException, match="JSON serializable"):
         branch.check()
     assert branch.get_next_children() == []
@@ -171,28 +177,28 @@ def test_rejects_non_json_parent_data(invalid):
 ])
 def test_nan_comparisons_and_payload_preservation(reference, condition, expected):
     source, branch = make_branch(
-        {"number": [float("nan")]}, json_path="$.number[0]", condition=condition, value=reference,
+        {"number": [float("nan")]}, json_path="$.number", condition=condition, value=reference,
     )
     branch.install()
     assert branch.check() is True
     assert branch.get_next_children()[0].id == ("true" if expected else "false")
-    assert math.isnan(branch.get_data()["number"][0])
+    assert math.isnan(selected_data(branch)["number"][0])
     assert math.isnan(source.get_data()["number"][0])
 
 
 @pytest.mark.parametrize("number,expected", [(float("inf"), True), (float("-inf"), False)])
 def test_infinity_is_compared_and_preserved(number, expected):
-    _, branch = make_branch({"number": [number]}, json_path="$.number[0]", condition="greater_than", value=5)
+    _, branch = make_branch({"number": [number]}, json_path="$.number", condition="greater_than", value=5)
     branch.install()
     branch.check()
     assert branch.get_next_children()[0].id == ("true" if expected else "false")
-    assert branch.get_data()["number"] == [number]
+    assert selected_data(branch)["number"] == [number]
 
 
 @pytest.mark.parametrize("mode,expected", [("any", True), ("all", False)])
 def test_nan_in_multiple_matches(mode, expected):
     _, branch = make_branch(
-        {"number": [float("nan"), 8]}, json_path="$.number[*]",
+        {"number": [[float("nan"), 8]]}, json_path="$.number[*]",
         condition="greater_than", value=5, match_mode=mode,
     )
     branch.install()
@@ -201,7 +207,7 @@ def test_nan_in_multiple_matches(mode, expected):
 
 
 def test_failed_evaluation_clears_previous_selection():
-    source, branch = make_branch({"number": [8]}, json_path="$.number[0]", condition="greater_than", value=5)
+    source, branch = make_branch({"number": [8]}, json_path="$.number", condition="greater_than", value=5)
     branch.install()
     branch.check()
     source.get_buffer().clear()
@@ -212,7 +218,7 @@ def test_failed_evaluation_clears_previous_selection():
 
 
 def test_consuming_read_is_not_rolled_back_on_evaluation_failure():
-    source, branch = make_branch({"number": ["invalid"]}, json_path="$.number[0]", condition="greater_than", value=5, persistent=False)
+    source, branch = make_branch({"number": ["invalid"]}, json_path="$.number", condition="greater_than", value=5, persistent=False)
     branch.install()
     with pytest.raises(NodeException):
         branch.check()
@@ -249,7 +255,7 @@ def test_missing_optional_dependency_has_actionable_error(monkeypatch):
 @pytest.mark.parametrize("value,selected", [(8, "true"), (1, "false"), (float("nan"), "false")])
 def test_sfc_executes_only_selected_branch_with_configured_child_ids(value, selected):
     true, false = CopyDataAction(id="true"), CopyDataAction(id="false")
-    branch = IfElseTransition(id="branch", json_path="$.number[0]", condition="greater_than", value=5, child_ids=["true", "false"])
+    branch = IfElseTransition(id="branch", json_path="$.number", condition="greater_than", value=5, child_ids=["true", "false"])
     branch.set_buffer(DictBuffer())
     branch.get_buffer().install()
     source = LinkBufferAction(id="source", child_ids=["branch"])
@@ -297,3 +303,113 @@ def test_config_uses_new_module_path_and_keeps_runtime_state_private():
 def test_ordinary_transition_still_returns_all_children():
     _, branch = make_branch()
     assert Transition.get_next_children(branch) == branch.get_children()
+
+
+def test_mixed_rows_are_partitioned_in_order_and_both_children_activate():
+    _, branch = make_branch(
+        {"temperature": [72, 91, 80, 95], "label": ["a", "b", "c", "d"]},
+        json_path="$.temperature", condition="greater_than", value=80,
+    )
+    branch.install()
+    assert branch.check() is True
+    assert branch.get_next_children() == branch.get_children()
+    true, false = branch.get_children()
+    assert branch.get_buffer_for_child(true).data() == {"temperature": [91, 95], "label": ["b", "d"]}
+    assert branch.get_buffer_for_child(false).data() == {"temperature": [72, 80], "label": ["a", "c"]}
+    assert branch.get_data() == branch.get_buffer_for_child(true).data()
+
+
+@pytest.mark.parametrize("ignore_empty", [True, False])
+def test_empty_parent_respects_configuration_and_never_activates_a_branch(ignore_empty):
+    _, branch = make_branch(ignore_empty_parents=ignore_empty)
+    branch.install()
+    if ignore_empty:
+        assert branch.check() is False
+        assert branch.get_next_children() == []
+    else:
+        with pytest.raises(NodeException, match="No data was found"):
+            branch.check()
+    assert branch.get_next_children() == []
+
+
+def test_repeated_checks_clear_both_outputs_and_empty_input_clears_activation():
+    source, branch = make_branch({"number": [1, 8]}, json_path="$.number", condition="greater_than", value=5)
+    branch.install()
+    assert branch.check() is True
+    assert len(branch.get_next_children()) == 2
+    source.get_buffer().clear()
+    source.get_buffer().push({"number": [9]})
+    branch.check()
+    true, false = branch.get_children()
+    assert branch.get_next_children() == [true]
+    assert branch.get_buffer_for_child(true).data() == {"number": [9]}
+    assert branch.get_buffer_for_child(false).data() == {}
+    source.get_buffer().clear()
+    assert branch.check() is False
+    assert branch.get_next_children() == []
+    assert branch.get_buffer_for_child(true).size() == 0
+    assert branch.get_buffer_for_child(false).size() == 0
+
+
+def test_child_reads_sizes_metadata_and_consumption_are_independent():
+    _, branch = make_branch({"number": [1, 8, 2]}, json_path="$.number", condition="greater_than", value=5)
+    branch.install()
+    branch.check()
+    true, false = branch.get_children()
+    true.persistent = false.persistent = False
+    assert true.get_data_size() == 1
+    assert false.get_data_size() == 2
+    assert true.get_meta_info()["id"] != false.get_meta_info()["id"]
+    assert true.get_parent_data() == {"number": [8]}
+    assert false.get_data_size() == 2
+    assert false.get_parent_data() == {"number": [1, 2]}
+    assert true.get_data_size() == false.get_data_size() == 0
+
+
+def test_false_buffer_is_uninstalled_and_runtime_state_is_not_serialized():
+    _, branch = make_branch({"number": [1]}, json_path="$.number", condition="greater_than", value=5)
+    branch.install()
+    branch.check()
+    buffer = branch.get_buffer_for_child(branch.get_children()[1])
+    assert buffer.size() == 1
+    assert "_false_buffer" not in branch.config_options()
+    branch.uninstall()
+    assert buffer.size() == 0
+    assert branch.get_next_children() == []
+
+
+def test_case_transition_on_false_branch_uses_its_assigned_buffer():
+    false = CaseBufferTransition(id="case", case_key="number", value=1)
+    _, branch = make_branch(
+        {"number": [1]}, children=[CopyDataAction(id="true"), false],
+        json_path="$.number", condition="greater_than", value=5,
+    )
+    branch.install()
+    false.install()
+    assert branch.check() is True
+    assert false.check() is True
+    assert false.get_data()["number"] == [1]
+
+
+def test_sfc_executes_both_branches_with_only_their_own_rows():
+    source, branch = make_branch({"number": [1, 8, 2, 9]}, json_path="$.number", condition="greater_than", value=5)
+    true, false = branch.get_children()
+    stops = [StopAction(), StopAction()]
+    for child, stop in zip((true, false), stops):
+        child.set_buffer(DictBuffer())
+        child.get_buffer().install()
+        child.add_child(stop)
+    service = SFCService(thread_type=ThreadType.ONLY_ONCE.value)
+    for node in (source, branch, true, false, *stops):
+        service.add_node(node)
+    service.install()
+    try:
+        service.start()
+        service._thread.join(timeout=2)
+        assert not service._thread.is_alive()
+        assert service.get_state() == ServiceState.INSTALLED
+        assert true.get_data() == {"number": [8, 9]}
+        assert false.get_data() == {"number": [1, 2]}
+    finally:
+        service.stop()
+        service.uninstall()

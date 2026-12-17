@@ -1,53 +1,27 @@
-import json
-import operator
-from dataclasses import dataclass, field
-from typing import Any, Callable, ClassVar
+from dataclasses import dataclass
 
-from ..BufferNode import BufferNode
+from ...buffers.Buffer import Buffer
+from ...buffers.DictBuffer import DictBuffer
+from ...utils.DataUtils import DataUtils
 from ..Node import Node
 from ..NodeException import NodeException
-from ..Transition import Transition
+from ..utils.IfTransition import IfTransition
 
 
 @dataclass
-class IfElseTransition(BufferNode, Transition):
-    """Route one parent-data payload to one of two children in ``SFCService``.
+class IfElseTransition(IfTransition):
+    """Partition parent rows between true and false children in ``SFCService``.
 
-    Children are ordered true first, false second. A JSONPath selects values
-    from the column-oriented parent data; ``match_mode`` combines comparisons.
-    Both outcomes return True from ``check()`` so the chosen branch advances.
+    Children are ordered true first, false second. Conditions evaluate each
+    row as in ``IfTransition``. Only children with rows to process activate;
+    a mixed batch activates both. Empty input returns False.
     Requires the optional ``jsonpath-ng`` package at installation.
     """
 
-    json_path: str = field(default="$", metadata={"description": "JSONPath selecting values from parent data"})
-    condition: str = field(default="exists", metadata={"description": "equals, not_equals, greater_than, greater_or_equal, less_than, less_or_equal, contains, exists, is_null, or is_not_null"})
-    value: Any = field(default=None, metadata={"description": "JSON value compared with each JSONPath match"})
-    match_mode: str = field(default="any", metadata={"description": "combine JSONPath comparisons using any or all; no matches always selects false"})
-
-    _COMPARISONS: ClassVar[dict[str, Callable[[Any, Any], bool]]] = {
-        "equals": operator.eq,
-        "not_equals": operator.ne,
-        "greater_than": operator.gt,
-        "greater_or_equal": operator.ge,
-        "less_than": operator.lt,
-        "less_or_equal": operator.le,
-        "contains": operator.contains,
-    }
-    _UNARY_CONDITIONS: ClassVar[set[str]] = {"exists", "is_null", "is_not_null"}
-
     def __post_init__(self) -> None:
         super().__post_init__()
-        self._query = None
-        self._selected_child: Node | None = None
-        self._comparison_value = None
-
-    @staticmethod
-    def _json_copy(value: Any) -> Any:
-        """Detach JSON-compatible data, preserving Python's NaN/Inf values."""
-        try:
-            return json.loads(json.dumps(value))
-        except (TypeError, ValueError, OverflowError) as exc:
-            raise NodeException("IfElseTransition requires JSON serializable data") from exc
+        self._next_children: list[Node] = []
+        self._false_buffer: DictBuffer | None = None
 
     def _validate_children(self) -> None:
         children = self.get_children()
@@ -55,62 +29,54 @@ class IfElseTransition(BufferNode, Transition):
             raise NodeException("IfElseTransition requires exactly two distinct children, true first and false second")
 
     def _on_install(self, agent=None) -> None:
-        self._query = None
-        self._selected_child = None
+        self._next_children = []
         self._validate_children()
-        if not isinstance(self.condition, str) or self.condition not in self._COMPARISONS.keys() | self._UNARY_CONDITIONS:
-            raise NodeException("Unsupported IfElseTransition condition")
-        if self.match_mode not in ("any", "all"):
-            raise NodeException("match_mode must be 'any' or 'all'")
-        if not isinstance(self.json_path, str) or not self.json_path.strip():
-            raise NodeException("json_path must be a non-empty JSONPath string")
-        self._comparison_value = (
-            None if self.condition in self._UNARY_CONDITIONS else self._json_copy(self.value)
-        )
-        try:
-            from jsonpath_ng.ext import parse
-            from jsonpath_ng.exceptions import JsonPathLexerError, JsonPathParserError
-        except ImportError as exc:
-            raise NodeException("IfElseTransition requires jsonpath-ng; install pydag[iiot] or jsonpath-ng") from exc
-        try:
-            query = parse(self.json_path)
-        except (ValueError, TypeError, JsonPathLexerError, JsonPathParserError) as exc:
-            raise NodeException("Invalid IfElseTransition json_path") from exc
         super()._on_install(agent)
-        self._query = query
+        buffer = self.get_buffer()
+        self._false_buffer = DictBuffer(
+            id=f"{self.id}-false",
+            capacity=buffer.capacity,
+            data_type=buffer.data_type,
+            timestamps_enabled=getattr(buffer, "timestamps_enabled", False),
+            timestamps_key=getattr(buffer, "timestamps_key", "timestamps"),
+            index_enabled=getattr(buffer, "index_enabled", False),
+            index_key=getattr(buffer, "index_key", "index"),
+        )
+        self._false_buffer.install(agent)
 
     def _on_uninstall(self, agent=None) -> None:
-        self._query = None
-        self._selected_child = None
-        self._comparison_value = None
+        self._next_children = []
+        if self._false_buffer is not None:
+            self._false_buffer.uninstall(agent)
+            self._false_buffer = None
         super()._on_uninstall(agent)
 
-    def _matches(self, value: Any) -> bool:
-        if self.condition == "exists":
-            return True
-        if self.condition == "is_null":
-            return value is None
-        if self.condition == "is_not_null":
-            return value is not None
-        return self._COMPARISONS[self.condition](value, self._comparison_value)
+    def get_buffer_for_child(self, child: Node) -> Buffer:
+        """Return only the rows assigned to this direct child."""
+        self._validate_children()
+        if child.id == self.get_children()[0].id:
+            return self.get_buffer()
+        if child.id == self.get_children()[1].id:
+            return self._false_buffer
+        raise NodeException(f"{child.id} is not a child of {self.id}")
 
     def _on_check(self) -> bool:
-        self._selected_child = None
+        self._next_children = []
         if self._query is None:
             raise NodeException("IfElseTransition is not installed")
         self._validate_children()
-        payload = self._json_copy(self.get_parent_data())
-        try:
-            matches = self._query.find(payload)
-            results = [self._matches(match.value) for match in matches]
-        except (TypeError, ValueError, KeyError, IndexError, AttributeError) as exc:
-            raise NodeException("IfElseTransition could not evaluate the condition against parent data") from exc
-        selected = bool(results) and (any(results) if self.match_mode == "any" else all(results))
-        self.get_buffer().clear()
-        self.add_data(payload)
-        self._selected_child = self.get_children()[0 if selected else 1]
-        return True
+        rows = self._json_copy(self.get_parent_data(by_rows=True))
+        partitions = [[], []]
+        for row in rows:
+            partitions[0 if self._evaluate(row) else 1].append(row)
+        for child, partition in zip(self.get_children(), partitions):
+            buffer = self.get_buffer_for_child(child)
+            buffer.clear()
+            if partition:
+                buffer.push(DataUtils.list_to_dict(partition))
+                self._next_children.append(child)
+        return bool(rows)
 
     def get_next_children(self) -> list[Node]:
-        """Return only the selected child, or no children before evaluation."""
-        return [] if self._selected_child is None else [self._selected_child]
+        """Return children with rows from the last completed check."""
+        return list(self._next_children)
