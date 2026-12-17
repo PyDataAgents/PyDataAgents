@@ -26,7 +26,7 @@ class BufferNode(Node):
     On installation, this node links to the buffer identified by ``buffer_id``
     or creates a new buffer. Data can be added to its buffer with
     :meth:`add_data`. When retrieving parent data, the node combines data from
-    its ``BufferNode`` parents and can filter keys by name, integer index,
+    its ``BufferNode`` parents' :meth:`get_buffer_for_child` outputs and can filter keys by name, integer index,
     Python-style index, odata filter or slice, or value type. ``ignore_keys`` are excluded
     after selection, and the result can optionally be returned by rows.
 
@@ -132,6 +132,10 @@ class BufferNode(Node):
             Buffer: `Buffer` instance
         """
         return self._buffer
+
+    def get_buffer_for_child(self, child: Node) -> Buffer:
+        """Return the output buffer read by a child; override for branching."""
+        return self.get_buffer()
     
     def get_data(self, by_rows : bool = False, n : int = 0, persistent : bool = True) -> dict | list:
         """
@@ -188,9 +192,10 @@ class BufferNode(Node):
             for parent in self._parents:
                 if isinstance(parent, BufferNode):
                     has_buffer_parent = True
-                    if parent.get_buffer() is None:
+                    parent_buffer = parent.get_buffer_for_child(self)
+                    if parent_buffer is None:
                         raise NodeException(f"{Buffer.__name__} not initialized in parent {parent.id}")
-                    d = parent.get_buffer().data(n = self.n, persistent = self.persistent)
+                    d = parent_buffer.data(n = self.n, persistent = self.persistent)
                     if d is not None:
                         if len(d) > 0:
                             if isinstance(self.input_keys, list):
@@ -282,14 +287,14 @@ class BufferNode(Node):
             if len(self._parents) == 1:
                 parent = next(iter(self._parents))
                 if isinstance(parent, BufferNode):
-                    return parent.get_buffer().config_options()
+                    return parent.get_buffer_for_child(self).config_options()
                 else:
                     raise NodeException("Parent is not a " + BufferNode.cname())
             else:
                 meta = {}
                 for parent in self._parents:
                     if isinstance(parent, BufferNode):
-                        m = parent.get_buffer().config_options()
+                        m = parent.get_buffer_for_child(self).config_options()
                         for key, value in m.items():
                             if key in meta:
                                 meta[key].extend(value)
@@ -319,14 +324,14 @@ class BufferNode(Node):
             if len(self._parents) == 1:
                 parent = next(iter(self._parents))
                 if isinstance(self._parents[0], BufferNode):
-                    return self._parents[0].get_buffer().size()
+                    return self._parents[0].get_buffer_for_child(self).size()
                 else:
                     raise NodeException("Parent is not a " + BufferNode.cname())                
             else:
                 sizes = []
                 for parent in self._parents:
                     if isinstance(parent, BufferNode):
-                        sizes.append(parent.get_buffer().size())
+                        sizes.append(parent.get_buffer_for_child(self).size())
                     else:
                         logger.debug("Parent is not a " + BufferNode.cname())
                 return max(sizes)
