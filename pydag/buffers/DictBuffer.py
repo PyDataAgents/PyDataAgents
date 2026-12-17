@@ -225,30 +225,16 @@ class DictBuffer(Buffer):
                     raise BufferException("Unsupported elements type for push: " + str(type(elements)) + ". Must be dict or list of dicts or the " + self.cname() + " is only allowed to have 1 user-defined key.")
 
     def _on_data(self, n=0, persistent=True) -> dict:
-        if n > 0:
-            if len(self._elements) == 0:
-                return {}
-            # Adjust n to available
-            first_col = next(iter(self._elements.values()))
-            if len(first_col) < n:
-                n = len(first_col)
-            d = {}
-            for k, lst in self._elements.items():
-                d[k] = lst[0:n]
-            if not persistent:
-                with self._lock:
-                    for k in list(self._elements.keys()):
-                        del self._elements[k][0:n]
-            return d
-        else:
-            if len(self._elements) == 0:
-                return {}
-            d = copy.deepcopy(self._elements)
-            if not persistent:
-                with self._lock:
-                    for k in self._elements.keys():
-                        self._elements[k].clear()
-            return d
+        stop = n if n > 0 else None
+        if not self._elements:
+            return {}
+        stop = min(stop, len(next(iter(self._elements.values())))) if stop is not None else None
+        data = {key: values[:stop] for key, values in self._elements.items()} if stop is not None else copy.deepcopy(self._elements)
+        if not persistent:
+            with self._lock:
+                for values in self._elements.values():
+                    del values[:stop]
+        return data
             
     def data_with_meta(self, n = 0, persistent = True) -> dict:        
         d = {}

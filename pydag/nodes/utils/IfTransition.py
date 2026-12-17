@@ -31,13 +31,11 @@ class IfTransition(BufferNode, Transition):
         "less_than": operator.lt,
         "less_or_equal": operator.le,
         "contains": operator.contains,
+        "exists": lambda value, target: True,
+        "is_null": lambda value, target: value is None,
+        "is_not_null": lambda value, target: value is not None,
     }
     _UNARY_CONDITIONS: ClassVar[set[str]] = {"exists", "is_null", "is_not_null"}
-
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        self._query = None
-        self._comparison_value = None
 
     def _json_copy(self, value: Any) -> Any:
         """Detach JSON-compatible data, preserving Python's NaN/Inf values."""
@@ -48,7 +46,7 @@ class IfTransition(BufferNode, Transition):
 
     def _on_install(self, agent=None) -> None:
         self._query = None
-        if not isinstance(self.condition, str) or self.condition not in self._COMPARISONS.keys() | self._UNARY_CONDITIONS:
+        if not isinstance(self.condition, str) or self.condition not in self._COMPARISONS:
             raise NodeException(f"Unsupported {self.__class__.__name__} condition")
         if self.match_mode not in ("any", "all"):
             raise NodeException("match_mode must be 'any' or 'all'")
@@ -74,27 +72,15 @@ class IfTransition(BufferNode, Transition):
         self._comparison_value = None
         super()._on_uninstall(agent)
 
-    def _matches(self, value: Any) -> bool:
-        if self.condition == "exists":
-            return True
-        if self.condition == "is_null":
-            return value is None
-        if self.condition == "is_not_null":
-            return value is not None
-        return self._COMPARISONS[self.condition](value, self._comparison_value)
-
     def _evaluate(self, payload: Any) -> bool:
-        if self._query is None:
-            raise NodeException(f"{self.__class__.__name__} is not installed")
         try:
-            results = [self._matches(match.value) for match in self._query.find(payload)]
+            compare = self._COMPARISONS[self.condition]
+            results = [compare(match.value, self._comparison_value) for match in self._query.find(payload)]
         except (TypeError, ValueError, KeyError, IndexError, AttributeError) as exc:
             raise NodeException(f"{self.__class__.__name__} could not evaluate the condition against parent data") from exc
         return bool(results) and (any(results) if self.match_mode == "any" else all(results))
 
     def _on_check(self) -> bool:
-        if self._query is None:
-            raise NodeException(f"{self.__class__.__name__} is not installed")
         rows = self._json_copy(self.get_parent_data(by_rows=True))
         matching = [row for row in rows if self._evaluate(row)]
         self.get_buffer().clear()

@@ -193,3 +193,10 @@ def test_sfc_passes_only_matching_rows_to_children():
     finally:
         service.stop()
         service.uninstall()
+
+
+@pytest.mark.parametrize("condition,expected", [("exists", True), ("is_null", True), ("is_not_null", False)])
+def test_switching_to_unary_condition_ignores_previously_installed_value(condition, expected):
+    _, transition = make_filter({"number": [None]}, json_path="$.number", condition="equals", value=5)
+    transition.condition = condition
+    assert transition.check() is expected
