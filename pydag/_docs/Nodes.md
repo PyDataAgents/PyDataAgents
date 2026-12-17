@@ -2,7 +2,7 @@
 
 ## IfElseTransition
 
-`pydag.nodes.utils.IfElseTransition` routes parent buffer data to exactly one
+`pydag.nodes.transitions.IfElseTransition` routes parent buffer data to exactly one
 of two children in `SFCService`. Add the true child first and the false child
 second (or use `child_ids=["true_id", "false_id"]`). Use `SFCService` for this
 graph branching; `SimpleStatemachine` only runs a flat sequence.
@@ -14,7 +14,7 @@ only when the node is installed.
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.nodes.buffers.CopyDataAction import CopyDataAction
-from pydag.nodes.utils.IfElseTransition import IfElseTransition
+from pydag.nodes.transitions.IfElseTransition import IfElseTransition
 from pydag.nodes.utils.StopAction import StopAction
 from pydag.services.statemachine.SFCService import SFCService
 from pydag.services.ThreadType import ThreadType
@@ -47,8 +47,9 @@ service.start()             # only hot receives the data
 
 The query operates on a JSON round trip of `get_parent_data()`, normally a
 column-oriented object such as `{"temperature": [72, 91]}`. Inherited `n`,
-`input_keys`, and `ignore_keys` select the input. Data must be JSON serializable
-and contain finite numbers. `persistent=True` preserves parent data;
+`input_keys`, and `ignore_keys` select the input. Data must be serializable by
+Python's JSON encoder; its NaN and positive/negative infinity extensions are
+accepted and preserved. `persistent=True` preserves parent data;
 `persistent=False` consumes it when read, including when later evaluation fails.
 
 Supported conditions are `equals`, `not_equals`, `greater_than`,
@@ -58,6 +59,12 @@ matched string, list, or object contains `value`. Comparisons use JSON-decoded
 Python values without string-to-number coercion; incompatible comparisons raise
 `NodeException`. A missing path is false, even for `not_equals` or `is_null`;
 an explicit JSON null matches `is_null` and `exists`.
+
+NaN is distinct from null or empty parent data. Following Python float rules,
+`equals` and ordered comparisons involving NaN are false; `not_equals` is true,
+even for two NaN operands. For NaN, `exists` and `is_not_null` are true and
+`is_null` is false. NaN in unselected fields is forwarded without affecting
+the condition.
 
 Use `$.temperature[*]` with `match_mode="any"` (default) or `"all"` to combine
 multiple comparisons. No query matches always selects the false branch.
