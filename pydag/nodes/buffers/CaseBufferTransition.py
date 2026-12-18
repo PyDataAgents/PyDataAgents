@@ -140,10 +140,10 @@ class CaseBufferTransition(BufferNode, Transition):
             self.ignore_empty_parents = original_ignore_empty_parents
 
     def _parent_buffers_have_data(self) -> bool:
-        return any(parent.get_buffer().size() > 0 for parent in self._buffer_parents())
+        return any(parent.get_buffer_for_child(self).size() > 0 for parent in self._buffer_parents())
 
     def _parent_buffers_contain_key(self, key: str) -> bool:
-        return any(key in parent.get_buffer().data(n=1, persistent=True) for parent in self._buffer_parents())
+        return any(key in parent.get_buffer_for_child(self).data(n=1, persistent=True) for parent in self._buffer_parents())
 
     def _buffer_parents(self) -> list[BufferNode]:
         if len(self._parents) == 0:
@@ -154,7 +154,7 @@ class CaseBufferTransition(BufferNode, Transition):
             self.get_parent_data()
 
         for parent in parents:
-            if parent.get_buffer() is None:
+            if parent.get_buffer_for_child(self) is None:
                 raise NodeException(f"Buffer not initialized in parent {parent.id}")
         return parents
 
