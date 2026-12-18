@@ -43,10 +43,12 @@ mechanical_properties:
 heat_treatment:
   de: Werkstoffspezifisch; Herstellzustand beachten
   en: Material-specific; observe delivery condition
-chemical_properties: {}
-chemical_composition:
-  Fe: balance
-  C: grade dependent
+chemical_properties:
+  chemical_composition:
+    Fe: balance
+    C: grade dependent
+technological_properties:
+  weldability: 'yes'
 applications:
   de:
   - Typischer Einsatzwerkstoff fuer allgemeine ingenieurtechnische Anwendungen
@@ -54,6 +56,5 @@ applications:
   en:
   - Common material for general engineering applications
   - Verify material data before design and manufacturing
-weldability: 'yes'
 sources:
 - Applicable EN/ISO, ASTM or manufacturer datasheet; representative values

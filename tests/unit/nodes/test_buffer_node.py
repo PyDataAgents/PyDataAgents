@@ -164,4 +164,49 @@ def test_copy_data_with_str_slice():
     ca.execute()
     
     data = ca.get_buffer().data()
-    assert len(data) == 2, "wrong number of keys extracted"    
+    assert len(data) == 2, "wrong number of keys extracted"   
+    
+def test_buffernode_odata_inputs_keys():
+    buf = DictBuffer()
+    buf.install()
+    buf.push(DATA)
+    
+    lba = LinkBufferAction()
+    lba.set_buffer(buf)
+    lba.install()
+    
+    buf2 = DictBuffer(index_enabled=False, timestamps_enabled=False)
+    
+    ca = CopyDataAction(input_keys="$select=temperature")
+    ca.set_buffer(buf2)
+    ca.add_parent(lba)
+    ca.install()
+    
+    ca.execute()
+        
+    data = ca.get_buffer().data()
+    print(data)
+    assert len(data) == 1, "wrong number of keys extracted" 
+    
+def test_buffernode_odata_inputs_keys_filter():
+    buf = DictBuffer()
+    buf.install()
+    buf.push(DATA)
+    
+    lba = LinkBufferAction()
+    lba.set_buffer(buf)
+    lba.install()
+    
+    buf2 = DictBuffer(index_enabled=False, timestamps_enabled=False)
+    
+    ca = CopyDataAction(input_keys="$select=temperature&$filter=temperature ge 20.2")
+    ca.set_buffer(buf2)
+    ca.add_parent(lba)
+    ca.install()
+    
+    ca.execute()
+        
+    data = ca.get_buffer().data()
+    print(data)
+    assert len(data) == 1, "wrong number of keys extracted" 
+    

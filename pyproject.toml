@@ -27,11 +27,10 @@ dependencies = [
     "pandas",
     "fastapi[standard]",
     "APScheduler",
-    "pwdlib", 
     "pwdlib[argon2]",
-    "quickjs-ng>=0.18.0.1",
     "odata-query",
     "fastmcp",
+    "bs4",
 ]
 
 [project.optional-dependencies]
@@ -39,6 +38,10 @@ ui = [
     "graphviz", 
     "nicegui",
     "plotly"
+]
+
+dm = [
+    "sympy",
 ]
 
 iiot = [
@@ -62,7 +65,6 @@ docs = [
   "vobject",
   "psutil",
   "docform",
-  "bs4",
   "lxml",
   "plotly",
 ]

@@ -6,6 +6,7 @@ from pydag.buffers.DictBuffer import DictBuffer
 from pydag.services.datamodel.DataModelService import DataModelService
 from pydag.utils.DataUtils import DataUtils
 from pydag.agents.Agent import Agent
+from tests.unit.services.datamodel.SimpleLookupDataModel import SimpleLookupDataModel
 
 
 @pytest.mark.asyncio
@@ -89,3 +90,25 @@ async def test_model_with_lookup():
     assert len(d1) == 4
     d2 = dms.get_data_model(session_id, "M1").to_dict(True)
     assert len(d2) == 6
+ 
+def test_simple_lookup_model():
+    ag = Agent()
+    
+    buf = DictBuffer(id="BUF")    
+    ag.add_buffer(buf)
+    buf.install(ag)
+    buf.push(
+        {
+            "A": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+            "B": ["A", "AA", "AAA", "B", "BB", "BBB", "C", "CC", "CCC", "Z"]
+        }
+    )
+    
+    dm = SimpleLookupDataModel()
+    print(dm.to_dict())
+    dm.a = 10.0
+    
+    dm.run_methods(ag)
+    
+    print(dm.to_dict())
+    

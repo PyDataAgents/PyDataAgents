@@ -4,18 +4,18 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
-      - main
+      - develop
     paths:
       - "pydag/**"
       - "tests/unit/**"
       - "pyproject.toml"
-  push:
-    branches:
-      - main
-    paths:
-      - "pydag/**"
-      - "tests/unit/**"
-      - "pyproject.toml"
+  #push:
+  #  branches:
+  #    - develop
+  #  paths:
+  #    - "pydag/**"
+  #    - "tests/unit/**"
+  #    - "pyproject.toml"
 
 jobs:
   unit-tests:

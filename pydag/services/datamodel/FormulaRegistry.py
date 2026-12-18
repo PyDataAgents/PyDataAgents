@@ -19,6 +19,7 @@ class FormulaRegistry(Registry):
     model_sources : list[str] = field(default_factory=lambda: [os.path.dirname(__file__) + os.sep + "models"], metadata={"description": "folders to load the formula models from"})
     
     def __post_init__(self):
+        super().__post_init__()
         self._formula_sets : dict[str, FormulaSet] = {}
     
     def _on_install(self, agent : Agent = None):

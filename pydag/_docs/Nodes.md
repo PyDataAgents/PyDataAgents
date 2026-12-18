@@ -1,11 +1,41 @@
 # Nodes Documentation
 
+## IfTransition
+
+`pydag.nodes.utils.IfTransition` filters parent data row by row using JSONPath,
+`condition`, `value`, and `match_mode`, with the same comparisons and NaN rules
+as `IfElseTransition`. Install `jsonpath-ng` or `pydag[iiot]`. JavaScript is no
+longer used and the QuickJS dependency has been removed.
+
+```python
+from pydag.nodes.utils.IfTransition import IfTransition
+
+hot_rows = IfTransition(
+    json_path="$.temperature", condition="greater_than", value=80,
+)
+```
+
+For `{"temperature": [72, 91], "label": ["normal", "hot"]}`, this forwards only
+`{"temperature": [91], "label": ["hot"]}`. The path selects from each **row**,
+so `$.temperature` is a scalar here. `IfElseTransition` uses the same row-level
+condition and also forwards nonmatching rows to a false child.
+
+Each completed check replaces previous output; it returns false and clears
+output if no rows match. With `ignore_empty_parents=True`, empty input also
+returns false; with false, empty aggregate input raises `NodeException`.
+Rows are evaluated before publishing output, so an evaluation error does not
+publish a partial batch. A failed check leaves previous output intact, and
+`persistent=False` reads still consume parent data even if evaluation fails.
+
 ## IfElseTransition
 
-`pydag.nodes.utils.IfElseTransition` routes parent buffer data to exactly one
-of two children in `SFCService`. Add the true child first and the false child
-second (or use `child_ids=["true_id", "false_id"]`). Use `SFCService` for this
-graph branching; `SimpleStatemachine` only runs a flat sequence.
+`pydag.nodes.transitions.IfElseTransition` evaluates each parent row, as
+`IfTransition` does, and partitions the rows between two children in
+`SFCService`. Add the true child first and the false child second (or use
+`child_ids=["true_id", "false_id"]`). Each child receives only its own rows,
+in their original order. Both children activate for a mixed batch; a child
+with no assigned rows stays inactive. Use `SFCService` for this graph branching;
+`SimpleStatemachine` only runs a flat sequence.
 
 Install `jsonpath-ng`, also included in `pydag[iiot]`. The dependency is loaded
 only when the node is installed.
@@ -14,7 +44,7 @@ only when the node is installed.
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.nodes.buffers.CopyDataAction import CopyDataAction
-from pydag.nodes.utils.IfElseTransition import IfElseTransition
+from pydag.nodes.transitions.IfElseTransition import IfElseTransition
 from pydag.nodes.utils.StopAction import StopAction
 from pydag.services.statemachine.SFCService import SFCService
 from pydag.services.ThreadType import ThreadType
@@ -26,7 +56,7 @@ source = LinkBufferAction(id="source")
 source.set_buffer(buffer)
 branch = IfElseTransition(
     id="temperature_check",
-    json_path="$.temperature[-1]",
+    json_path="$.temperature",
     condition="greater_than",
     value=80,
 )
@@ -42,13 +72,14 @@ service = SFCService(thread_type=ThreadType.ONLY_ONCE.value)
 for node in (source, branch, hot, normal, hot_stop, normal_stop):
     service.add_node(node)
 service.install()
-service.start()             # only hot receives the data
+service.start()             # hot receives 91; normal receives 72
 ```
 
-The query operates on a JSON round trip of `get_parent_data()`, normally a
-column-oriented object such as `{"temperature": [72, 91]}`. Inherited `n`,
-`input_keys`, and `ignore_keys` select the input. Data must be JSON serializable
-and contain finite numbers. `persistent=True` preserves parent data;
+The query operates on a JSON round trip of each parent row, such as
+`{"temperature": 91}`. Inherited `n`,
+`input_keys`, and `ignore_keys` select the input. Data must be serializable by
+Python's JSON encoder; its NaN and positive/negative infinity extensions are
+accepted and preserved. `persistent=True` preserves parent data;
 `persistent=False` consumes it when read, including when later evaluation fails.
 
 Supported conditions are `equals`, `not_equals`, `greater_than`,
@@ -59,16 +90,33 @@ Python values without string-to-number coercion; incompatible comparisons raise
 `NodeException`. A missing path is false, even for `not_equals` or `is_null`;
 an explicit JSON null matches `is_null` and `exists`.
 
-Use `$.temperature[*]` with `match_mode="any"` (default) or `"all"` to combine
-multiple comparisons. No query matches always selects the false branch.
-Malformed queries and invalid configuration fail installation.
+NaN is distinct from null or empty parent data. Following Python float rules,
+`equals` and ordered comparisons involving NaN are false; `not_equals` is true,
+even for two NaN operands. For NaN, `exists` and `is_not_null` are true and
+`is_null` is false. NaN in unselected fields is forwarded without affecting
+the condition.
 
-Each successful evaluation replaces this node's buffer with the selected input
-payload so its child can read it. `check()` returns **True for both outcomes**
-because either branch advances the workflow; `get_next_children()` returns the
-one selected child. It returns an empty list before evaluation. The scheduler
-executes that child; calling `check()` alone does not execute it. Ordinary
-transitions continue to return all their children from `get_next_children()`.
+Use `$.temperature` for a scalar temperature. For a list stored inside one
+row, use a wildcard such as `$.readings[*]` with `match_mode="any"` (default)
+or `"all"` to combine comparisons within that row. No query matches assigns
+the row to the false branch. Malformed queries and invalid configuration fail
+installation. Configurations from the earlier whole-payload behavior must
+update their JSONPath selectors to operate on a row.
+
+Each completed check replaces both output partitions. `check()` returns true
+when at least one row was processed, regardless of which branch receives it.
+`get_next_children()` returns only children with assigned rows, in true/false
+order. Empty input with `ignore_empty_parents=True` clears both outputs,
+returns false, and activates neither child. With false, empty aggregate input
+raises `NodeException`. Evaluation errors publish neither partial partition.
+
+The inherited `get_buffer()` / `get_data()` expose matching rows, as in
+`IfTransition`. `get_buffer_for_child(child)` exposes the corresponding true
+or false partition. Child nodes automatically read their assigned partition
+through `get_parent_data()`, including their `n`, key selection, and
+`persistent` settings. Consuming one partition does not consume the other.
+The false buffer is owned by the transition and released on uninstall.
+Calling `check()` alone does not execute children; the SFC scheduler does that.
 
 ## `XLookupAction` (in `pydag\nodes\buffers\XLookupAction.py`)
 

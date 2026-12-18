@@ -26,8 +26,8 @@ class BufferNode(Node):
     On installation, this node links to the buffer identified by ``buffer_id``
     or creates a new buffer. Data can be added to its buffer with
     :meth:`add_data`. When retrieving parent data, the node combines data from
-    its ``BufferNode`` parents and can filter keys by name, integer index,
-    Python-style index or slice, or value type. ``ignore_keys`` are excluded
+    its ``BufferNode`` parents' :meth:`get_buffer_for_child` outputs and can filter keys by name, integer index,
+    Python-style index, odata filter or slice, or value type. ``ignore_keys`` are excluded
     after selection, and the result can optionally be returned by rows.
 
     Attributes:
@@ -46,7 +46,7 @@ class BufferNode(Node):
     buffer_id : str = field(default=None, metadata={"description": "unique ID of the buffer"})
     persistent : bool = field(default=True, metadata={"description": "specifies whether data is removed (False) from parent or not (True)"})
     n : int = field(default=0, metadata={"description": "specifies how much data is retrieved from parent buffer. Default 0 -> all data"})
-    input_keys : list[str] | list[int] | str = field(default_factory=list, metadata={"description": "list of input key names used to extract data from parent buffers. input_keys can also be a list of integers for indices or a Python-style slice string (e.g. '-1' for last index, '1:3' or '0:5:2' for start:stop:step exclusive indexing), or a type selector ('type:string' for text-like values, 'type:number' for numeric and bool values). Duplicates are removed while preserving first-match order. If empty, all parent keys are returned"})
+    input_keys : list[str] | list[int] | str = field(default_factory=list, metadata={"description": "list of input key names used to extract data from parent buffers. input_keys can also be a list of integers for indices, odata filter string or a Python-style slice string (e.g. '-1' for last index, '1:3', '$select=key & $filter=key ge 100' or '0:5:2' for start:stop:step exclusive indexing), or a type selector ('type:string' for text-like values, 'type:number' for numeric and bool values). Duplicates are removed while preserving first-match order. If empty, all parent keys are returned"})
     output_keys : list[str] = field(default_factory=list, metadata={"description": "optional explicit output key names written by this node. output_keys are literal names only and do not support selector syntax. If empty, the node uses its default output naming"})
     ignore_keys : list[str] = field(default_factory=list, metadata={"description": "list of keys to ignore when extracting from parent buffers, ignore_keys are applied after input_keys"})        
     ignore_empty_parents : bool = field(default=True, metadata={"description": "if True then, empty data returns from parent do not throw a NodeException and just return an empty dict (default: True)"})
@@ -132,6 +132,10 @@ class BufferNode(Node):
             Buffer: `Buffer` instance
         """
         return self._buffer
+
+    def get_buffer_for_child(self, child: Node) -> Buffer:
+        """Return the output buffer read by a child; override for branching."""
+        return self.get_buffer()
     
     def get_data(self, by_rows : bool = False, n : int = 0, persistent : bool = True) -> dict | list:
         """
@@ -188,9 +192,10 @@ class BufferNode(Node):
             for parent in self._parents:
                 if isinstance(parent, BufferNode):
                     has_buffer_parent = True
-                    if parent.get_buffer() is None:
+                    parent_buffer = parent.get_buffer_for_child(self)
+                    if parent_buffer is None:
                         raise NodeException(f"{Buffer.__name__} not initialized in parent {parent.id}")
-                    d = parent.get_buffer().data(n = self.n, persistent = self.persistent)
+                    d = parent_buffer.data(n = self.n, persistent = self.persistent)
                     if d is not None:
                         if len(d) > 0:
                             if isinstance(self.input_keys, list):
@@ -227,17 +232,29 @@ class BufferNode(Node):
                                                     data[k] = [values]
                                         i += 1
                             elif isinstance(self.input_keys, str):
-                                selected_keys = BufferNode._parse_keys(list(d.keys()), self.input_keys, d)
-                                for k in selected_keys:
-                                    if k in d:
-                                        values = d[k]
-                                        if k in data:
-                                            data[k].extend(values)
+                                if self.input_keys.startswith("$"):
+                                    # apply odata filter                                                                
+                                    for key, values in d.items():
+                                        if key in data:
+                                            data[key].extend(values)
                                         else:
                                             if isinstance(values, list):
-                                                data[k] = values
+                                                data[key] = values
                                             else:
-                                                data[k] = [values]
+                                                data[key] = [values]
+                                    data = DataUtils.query(data, self.input_keys)
+                                else:
+                                    selected_keys = BufferNode._parse_keys(list(d.keys()), self.input_keys, d)
+                                    for k in selected_keys:
+                                        if k in d:
+                                            values = d[k]
+                                            if k in data:
+                                                data[k].extend(values)
+                                            else:
+                                                if isinstance(values, list):
+                                                    data[k] = values
+                                                else:
+                                                    data[k] = [values]
                 else:
                     logger.debug("Parent is not a " + BufferNode.cname())
             
@@ -270,14 +287,14 @@ class BufferNode(Node):
             if len(self._parents) == 1:
                 parent = next(iter(self._parents))
                 if isinstance(parent, BufferNode):
-                    return parent.get_buffer().config_options()
+                    return parent.get_buffer_for_child(self).config_options()
                 else:
                     raise NodeException("Parent is not a " + BufferNode.cname())
             else:
                 meta = {}
                 for parent in self._parents:
                     if isinstance(parent, BufferNode):
-                        m = parent.get_buffer().config_options()
+                        m = parent.get_buffer_for_child(self).config_options()
                         for key, value in m.items():
                             if key in meta:
                                 meta[key].extend(value)
@@ -307,14 +324,14 @@ class BufferNode(Node):
             if len(self._parents) == 1:
                 parent = next(iter(self._parents))
                 if isinstance(self._parents[0], BufferNode):
-                    return self._parents[0].get_buffer().size()
+                    return self._parents[0].get_buffer_for_child(self).size()
                 else:
                     raise NodeException("Parent is not a " + BufferNode.cname())                
             else:
                 sizes = []
                 for parent in self._parents:
                     if isinstance(parent, BufferNode):
-                        sizes.append(parent.get_buffer().size())
+                        sizes.append(parent.get_buffer_for_child(self).size())
                     else:
                         logger.debug("Parent is not a " + BufferNode.cname())
                 return max(sizes)

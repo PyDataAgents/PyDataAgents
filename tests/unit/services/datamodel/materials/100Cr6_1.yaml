@@ -52,12 +52,13 @@ chemical_properties:
     s: 0 - 0.02
     Cr: 1.35 - 1.6
     Mo: 0 - 0.1
+technological_properties:
+  weldability: no
 applications:
   de:
   - Geeignet für stark verschleißbeanspruchte Bauteile
   - Besonders bei hohen Anforderungen an Härte und Verschleißfestigkeit
   - Für Messer und Werkzeuge geeignet
   en: null
-weldability: no
 sources:
 - https://steelnavigator.ovako.com/steel-grades/100cr6/

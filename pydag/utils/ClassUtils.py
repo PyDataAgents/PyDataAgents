@@ -8,6 +8,8 @@ import inspect
 from types import FunctionType
 from typing import Any, get_type_hints
 
+from pydag.utils.logs.LogUtils import log_progress
+
 TYPE_PROPERTY : str = "type" # used to specify the class type of an object in a dictionary/list or other object when setting properties of an object
     
 class ClassUtils:
@@ -329,8 +331,14 @@ class ClassUtils:
         sys.modules[module_name] = module
         spec.loader.exec_module(module)
         # Fetch class by name
-        cls = getattr(module, class_name)
-        return cls
+        try:
+            cls = getattr(module, class_name)
+        except AttributeError as e:
+            cls = None
+        if inspect.isclass(cls):
+            return cls
+        else:
+            return None
 
     @staticmethod
     def load_instance(file_path : str, class_name : str, *args, **kwargs) -> object:
@@ -409,7 +417,10 @@ class ClassUtils:
     def find_subclasses(clazz : type, folder : str) -> tuple[str, str]:
         sub_clazzes : list[str] = []
         file_paths : list[str] = []
-        for file in Path(folder).rglob('*.py'):
+        files = Path(folder).rglob("*.py")
+        f_len = len(list(files))
+        f = 1
+        for file in Path(folder).rglob("*.py"):
             try:
                 tree = ast.parse(file.read_text(encoding='utf-8'))
                 for node in list(ast.walk(tree)):
@@ -423,5 +434,7 @@ class ClassUtils:
                                 sub_clazzes.append(node.name)
             except Exception:
                 continue  # skip invalid Python files
+            log_progress(f, f_len, one_line = False)
+            f += 1
 
         return tuple(zip(file_paths, sub_clazzes))
