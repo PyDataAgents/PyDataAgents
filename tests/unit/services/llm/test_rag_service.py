@@ -331,27 +331,30 @@ def test_rag_chat_with_file_context_builds_multimodal_prompt():
     }
 
 
-def test_rag_chat_ollama_file_context_warns_and_uses_text_chain(monkeypatch):
-    """Ensure Ollama file inputs are warning-only and do not process files."""
+@pytest.mark.parametrize("retain_messages", [False, True])
+def test_rag_chat_ollama_file_context_is_processed(monkeypatch, retain_messages):
+    import warnings
+    from langchain_core.messages import AIMessage
+    from langchain_core.runnables import RunnableLambda
     from pydag.services.llm.RAGService import RAGService
 
-    rs = RAGService(model_provider="OLLAMA")
-    rs._langchain = DummyChain("ok")
+    calls = []
 
-    def fail_if_called(_context_files):
-        raise AssertionError("Ollama placeholder must not normalize or process files")
+    def record(messages):
+        calls.append(messages)
+        return AIMessage(content="ok")
 
-    monkeypatch.setattr(rs, "_normalize_context_files", fail_if_called)
+    def create_llm(self):
+        self._llm = RunnableLambda(record)
 
-    with pytest.warns(RuntimeWarning, match="supported only for OPENAI and AZURE"):
-        assert rs.chat(
-            question="Q",
-            use_rag_context=False,
-            context_files="C:/missing/file.pdf",
-        ) == "ok"
-
-    assert len(rs._langchain.calls) == 1
-    assert rs._langchain.calls[0]["payload"]["context_files"] is None
+    monkeypatch.setattr(RAGService, "_create_llm", create_llm)
+    rs = RAGService(model_provider="OLLAMA", retain_messages=retain_messages)
+    rs._create_llm_and_chain()
+    with warnings.catch_warnings(record=True) as caught:
+        assert rs.chat("Q", use_rag_context=False, context_files=b"local context") == "ok"
+    assert not caught
+    assert "local context" in calls[0][-1].content[0]["text"]
+    assert calls[0][0].type == "system"
 
 
 def test_get_retrieved_context_text_invokes_langchain_retriever_with_stringified_retrieval_query(monkeypatch):

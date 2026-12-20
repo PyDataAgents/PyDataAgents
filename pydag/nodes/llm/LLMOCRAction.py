@@ -1,7 +1,10 @@
 from dataclasses import dataclass, field
 import os
 from loguru import logger
-from mistralai.client import Mistral
+try:
+    from mistralai.client import Mistral  # SDK v2
+except ImportError:
+    from mistralai import Mistral  # SDK v1
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage
 

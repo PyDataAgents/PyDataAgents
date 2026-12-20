@@ -221,7 +221,7 @@ This corresponds to exact-match XLOOKUP/XVERWEIS with first-to-last search.
 | [`AnonymousPromptAction`](#anonymouspromptaction-in-pydagnodesllmanonymouspromptactionpy) | `BufferNode` `Action` for anonymizing prompts by hashing sensitive information like emails, phone numbers, urls, bank details, addresses and names.The hashing is done with a salt to ensure that the same input will always produce the same output, but different inputs will produce different outputs.This allows for consistent anonymization while preventing reverse engineering of the original data.This class requires the spacy model "de_core_news_lg" to be installed for entity recognition.Download with: python -m spacy download de_core_news_lg  | ![AnonymousPromptAction](element_icons/AnonymousPromptAction.png)
 | [`AgentHarnessAction`](#agentharnessaction-in-pydagnodesllmagentharnessactionpy) | Execute a literal or parent-buffer prompt through an installed CLI harness; stdout destination is configurable. | |
 | [`HuggingFaceAction`](#huggingfaceaction-in-pydagnodesllmhuggingfaceactionpy) |  | ![HuggingFaceAction](element_icons/HuggingFaceAction.png)
-| [`LLMChatAction`](#llmchataction-in-pydagnodesllmllmchatactionpy) | `Action` to chat with a `RAGService` and store the response in its `Buffer`.Usage modes:1. Chat-Only: (default) `RAGService` with `use_rag_context=False`, only `question`.2. Chat-with-RAG-context: `RAGService` with `question`, retrieval enabled.3. Chat-with-local-context: `RAGService` with `question` + `input_context`, `use_rag_context=False`.4. Full-mode-augment: `question` + `input_context` + retrieval enabled, no strict structure enforcement.5. Full-mode-template_fill: same as full augment plus strict structure validation.`instruction_key` and `instruction_value` are used for promptinstructions: the resolved value is passed to `RAGService.chat` as`instruction` and rendered in the prompt's `Instruction:` section. Use`input_context_keys` and `input_context_value` for runtime facts/data thatshould be rendered in `Local Input Context:`.Optional file context can be supplied via `context_files_key` or`context_files_value`. V1 accepts external URLs, local file URLs, localpaths (absolute or relative to the current working directory), data URIs,plain base64 strings, raw bytes, or lists of those values. File inputs aresupported only for OPENAI and AZURE model providers. OLLAMA file processingis not implemented yet; supplying files with OLLAMA emits a warning andcontinues text-only. | ![LLMChatAction](element_icons/LLMChatAction.png)
+| [`LLMChatAction`](#llmchataction-in-pydagnodesllmllmchatactionpy) | Chat with a `RAGService` and store the response in a buffer. Supports instructions, runtime input, retrieval and file context for OPENAI, AZURE and OLLAMA. | ![LLMChatAction](element_icons/LLMChatAction.png) |
 | [`LLMOCRAction`](#llmocraction-in-pydagnodesllmllmocractionpy) | `Action` to retrieve text from an image or PDF and store the extracted text in its `Buffer`.The parent Buffer Node is expected to provide file paths to images or PDFs.The allowed input formats for the file paths are:- A fully qualified file path as a string- an image/pdf as a Base64-encoded data URL depending on the model providers, the functionality is implemented in different ways:- Mistral:    The Mistral OCR-3 model is used to extract text from the images or PDFs.    For more information about the Mistral OCR-3 model: https://mistral.ai/news/mistral-ocr-3".    The output has the following format:    {        "documents": <String of extracted text pages creatred from the contents of the origial OCRPageObject returned by Mistral>,        "filepath": <file path for each processed input>    }    Where the original OCRPageObject has the following format:        {        "pages": [ # The content of each page            {            "index": int, # The index of the corresponding page            "markdown": str, # The main output and raw markdown content            "images": list, # Image information when images are extracted            "tables": list, # Table information when using `table_format=html`            "hyperlinks": list, # Hyperlinks detected            "header": str|null, # Header content when using `extract_header=True`            "footer": str|null, # Footer content when using `extract_footer=True`            "dimensions": dict # The dimensions of the page            }        ],        "model": str, # The model used for the OCR        "document_annotation": dict|null, # Document annotation information when used, visit the Annotations documentation for more information        "usage_info": dict # Usage information        }    See https://docs.mistral.ai/capabilities/document_ai/basic_ocr for more details.- Ollama:    Uses the chat api of the Ollama Client- OpenAI: | ![LLMOCRAction](element_icons/LLMOCRAction.png)
 | [`LLMScriptElement`](#llmscriptelement-in-pydagnodesllmllmscriptelementpy) | `DataElement` to generate Code for data processing using LLM on a specified input     | ![LLMScriptElement](element_icons/LLMScriptElement.png)
 | [`OutlookMailAction`](#outlookmailaction-in-pydagnodesofficeoutlookmailactionpy) |  | ![OutlookMailAction](element_icons/OutlookMailAction.png)
@@ -3113,9 +3113,37 @@ Optional file context can be supplied via `context_files_key` or
 `context_files_value`. V1 accepts external URLs, local file URLs, local
 paths (absolute or relative to the current working directory), data URIs,
 plain base64 strings, raw bytes, or lists of those values. File inputs are
-supported only for OPENAI and AZURE model providers. OLLAMA file processing
-is not implemented yet; supplying files with OLLAMA emits a warning and
-continues text-only.
+supported for OPENAI, AZURE and OLLAMA model providers. Ollama requires
+absolute local paths and a vision-capable model for images. Non-image
+documents are extracted locally as text, without native file upload.
+Scanned/image-only PDFs are not OCR'd and may yield no extractable text.
+PDFs require pypdf; Office documents require the docs optional dependencies.
+
+For an existing, configured Ollama `RAGService`, attach both image and text
+context through the unchanged action interface:
+
+```python
+from pathlib import Path
+from pydag.nodes.llm.LLMChatAction import LLMChatAction
+
+action = LLMChatAction(
+    question_value="Describe the image using the notes.",
+    context_files_value=[
+        str(Path("photo.png").resolve()),
+        str(Path("notes.txt").resolve()),
+    ],
+    use_rag_context=False,
+)
+action.set_service(ollama_rag_service)  # Configure its model as a local vision model.
+```
+
+Ollama document context supports text files, PDFs, DOCX, XLSX and PPTX.
+Install `.[llm,docs]` for Office extraction. External URLs are downloaded
+locally for Ollama processing. Unknown binary formats raise `ServiceException`;
+empty text extraction is represented by a marker and logged as a warning.
+The opt-in local vision regression test uses `PYDAG_OLLAMA_VISION_MODEL` and
+optionally `PYDAG_OLLAMA_ENDPOINT` (default `http://localhost:11434`).
+
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `child_ids` | `list[str]` | `'list()'` | List of child node IDs |
