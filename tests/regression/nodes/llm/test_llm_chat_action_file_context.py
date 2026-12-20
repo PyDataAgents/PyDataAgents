@@ -31,6 +31,7 @@ from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.llm.LLMChatAction import LLMChatAction
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.services.llm.RAGService import RAGService
+from pydag.services.llm.LLMService import LLMService
 
 
 class _OpenAIChatOnlyRAGService(RAGService):
@@ -44,6 +45,38 @@ class _OpenAIChatOnlyRAGService(RAGService):
 
     def _create_llm(self):
         self._llm = ChatOpenAI(model_name=self.model, openai_api_key=self.api_key, temperature=0)
+
+
+@pytest.mark.skipif(
+    not os.getenv("PYDAG_OLLAMA_VISION_MODEL"),
+    reason="Set PYDAG_OLLAMA_VISION_MODEL to an installed local vision model to run",
+)
+def test_llm_chat_action_ollama_local_image():
+    """Explicitly opt in to a local Ollama vision call; no embedding startup."""
+    class OllamaChatOnlyRAGService(RAGService):
+        def _on_start(self):
+            LLMService._create_llm(self)
+
+    service = OllamaChatOnlyRAGService(
+        model_provider="OLLAMA",
+        model=os.environ["PYDAG_OLLAMA_VISION_MODEL"],
+        endpoint=os.getenv("PYDAG_OLLAMA_ENDPOINT", "http://localhost:11434"),
+    )
+    service.install()
+    service.start()
+    try:
+        action = LLMChatAction(
+            question_value="What animal is shown? Answer with one lowercase English word.",
+            context_files_value=str(_image_file()),
+            use_rag_context=False,
+        )
+        action.set_service(service)
+        action.install()
+        action.execute()
+        assert "cat" in str(action.get_buffer().data()["answer"][0]).lower()
+    finally:
+        service.stop()
+        service.uninstall()
 
 
 def _repo_root() -> Path:

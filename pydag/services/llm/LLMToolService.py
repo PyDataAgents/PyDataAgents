@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from langchain.agents import tool, initialize_agent, AgentType
+from langchain_core.tools import tool
+from langchain_classic.agents import initialize_agent, AgentType
 
 
 from ..llm.LLMService import LLMService
@@ -9,6 +10,7 @@ tavily_tool = None
 
 @tool
 def web_search(query : str) -> str:
+    """Search the web for information relevant to the query."""
     return tavily_tool.invoke(query)
 
 @dataclass

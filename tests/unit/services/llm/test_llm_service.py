@@ -206,20 +206,15 @@ def test_llmservice_empty_context_files_uses_existing_text_chain():
     assert service._langchain.calls[0]["payload"]["question"] == "Q"
 
 
-def test_llmservice_ollama_file_context_warns_and_does_not_normalize(monkeypatch):
+def test_llmservice_ollama_file_context_dispatches_without_warning():
+    import warnings
+
     service = LLMService(model_provider=ModelProvider.OLLAMA.value)
-    service._langchain = DummyChain("ok")
-
-    def fail_if_called(_context_files):
-        raise AssertionError("Ollama placeholder must not normalize or process files")
-
-    monkeypatch.setattr(service, "_normalize_context_files", fail_if_called)
-
-    with pytest.warns(RuntimeWarning, match="supported only for OPENAI and AZURE"):
-        assert service.chat("Q", context_files="C:/missing/file.pdf") == "ok"
-
-    assert len(service._langchain.calls) == 1
-    assert service._langchain.calls[0]["payload"]["question"] == "Q"
+    service._llm = RecordingChatModel()
+    with warnings.catch_warnings(record=True) as caught:
+        assert service.chat("Q", context_files=b"local context") == "ok"
+    assert not caught
+    assert "local context" in service._llm.calls[0][-1].content[0]["text"]
 
 
 @pytest.mark.parametrize(

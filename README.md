@@ -338,6 +338,16 @@ For an editable installation with the test dependencies, run from the checkout:
 python -m pip install -e ".[test]"
 ```
 
+For LLM tests, install the provider dependencies as well:
+
+```bash
+python -m pip install -e ".[test,llm]"
+```
+
+The `llm` extra uses compatible LangChain v1 packages, with explicit provider
+integrations and `langchain-classic` for the legacy tool service. Add the `docs`
+extra when using local Office document extraction.
+
 Install only the additional extras needed for your change. Start with relevant tests, for example:
 
 ```bash

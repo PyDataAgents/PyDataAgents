@@ -27,9 +27,9 @@ dependencies = [
     "pandas",
     "fastapi[standard]",
     "APScheduler",
-    "pwdlib[argon2]",
-    "odata-query",
-    "fastmcp",
+    "pwdlib[argon2]>=0.4.2,<1",
+    "odata-query>=1.0.1,<2",
+    "fastmcp>=4.2.10,<5",
     "bs4",
 ]
 
@@ -75,7 +75,7 @@ office = [
 ]
 
 browser = [
-  "selenium",
+  "selenium>=4.55.0,<5",
 ]
 
 cad = [  
@@ -105,22 +105,27 @@ ocr = [
 ]
 
 sftp = [
-  "paramiko",
+  "paramiko>=5.1.0,<6",
 ]
 
 llm = [
-  "langchain-ollama",
-  "langchain-chroma",
-  "langchain_mistralai",
-  "langchain-unstructured",
-  "langchain-tavily",
-  "langchain[huggingface,openai,all]",
+  "pypdf",
+  "langchain>=1.7.0,<2",
+  "langchain-core>=1.9.5,<2",
+  "langchain-classic>=1.1.0,<2",
+  "langchain-openai>=1.8.11,<2",
+  "langchain-huggingface>=1.3.0,<2",
+  "langchain-ollama>=1.1.0,<2",
+  "langchain-chroma>=1.0.0,<2",
+  "langchain-mistralai>=1.2.1,<2",
+  "langchain-unstructured>=1.0.0,<1.1",
+  "langchain-tavily>=0.2.18,<0.3",
   "sentence-transformers",
-  "langchain_text_splitters",
-  "langchain_community",
-  "langgraph>=1.0.10",
+  "langchain-text-splitters>=1.2.0,<2",
+  "langchain-community>=0.4.2,<0.5",
+  "langgraph>=1.3.5,<2",
   "hf_xet",
-  "mistralai",
+  "mistralai>=1.12.4,<3",
   "spacy",
 ]
 
@@ -134,8 +139,8 @@ sim = [
 ]
 
 test = [
-  "pytest",
-  "pytest-asyncio",
+  "pytest>=8.4,<10",
+  "pytest-asyncio>=1.5.0,<2",
 ]
 
 [tool.setuptools]

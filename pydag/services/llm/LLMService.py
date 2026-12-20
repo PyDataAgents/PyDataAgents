@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlparse
-import warnings
+from urllib.request import urlopen
 
 from langchain_openai import AzureChatOpenAI, ChatOpenAI
 from langchain_ollama import ChatOllama
@@ -18,6 +18,7 @@ from loguru import logger
 from ...services.ServiceException import ServiceException
 from ...services.Service import Service
 from ...utils.LLMUtils import build_message_history_input, compile_message_history_graph, get_message_content
+from ...utils.ContextFileUtils import infer_context_mime_type, extract_context_text
 
 SYS_GENERAL_ASSISTANT : str = "You are a helpful assistant. Answer the following question:\n\n{question}"
 DEFAULT_INTERNET_SEARCH_MAX_RESULTS: int = 5
@@ -50,8 +51,10 @@ class LLMService(Service):
 
     File inputs use `context_files` and may be URLs, file URLs, local paths
     (absolute or relative to the current working directory), data URIs, base64
-    strings, bytes, or lists. OPENAI and AZURE send them to the model; OLLAMA
-    warns and continues text-only.
+    strings, bytes, or lists. OPENAI and AZURE send them to the model. OLLAMA
+    requires absolute local paths and sends images to a vision-capable model;
+    other documents are extracted locally as text, without native file upload.
+    Scanned/image-only PDFs are not OCR'd and may have no extractable text.
     """
     
     api_key : str = field(default=None, metadata={"description": "api token for a web based model provider, e.g. OPENAI"})
@@ -111,7 +114,13 @@ class LLMService(Service):
         use_internet_context: bool | None = None,
         context_files: str | bytes | list[str | bytes] | None = None,
     ) -> str:
-        """Chat with optional file context for OPENAI/AZURE; OLLAMA warns and ignores files."""
+        """Chat with optional file context for OPENAI, AZURE and OLLAMA.
+
+        Ollama images require a vision-capable model. Other files are extracted
+        locally as text, without native file upload. Scanned/image-only PDFs
+        are not OCR'd and may have no extractable text. Ollama local paths must
+        be absolute; PDFs require pypdf and Office documents require docs extras.
+        """
         internet_context = self._get_internet_context_text(question, use_internet_context=use_internet_context)
         model_question = question if internet_context == "" else (
             "Question:\n"
@@ -146,16 +155,7 @@ class LLMService(Service):
     def _prepare_context_files_for_provider(self, context_files):
         if not self._context_files_supplied(context_files):
             return None
-        if self.model_provider == ModelProvider.OLLAMA.value:
-            self._handle_ollama_context_files_placeholder(context_files)
-            return None
         return context_files
-
-    def _handle_ollama_context_files_placeholder(self, context_files) -> None:
-        _ = context_files
-        message = "File inputs are currently supported only for OPENAI and AZURE models. OLLAMA file processing is not implemented yet; supplied files will be ignored."
-        logger.warning(message)
-        warnings.warn(message, RuntimeWarning, stacklevel=2)
 
     def _context_files_supplied(self, context_files) -> bool:
         return context_files is not None and context_files != []
@@ -167,14 +167,23 @@ class LLMService(Service):
         history_messages: list | None = None,
         system_message: str | None = None,
     ):
-        if self.model_provider not in {ModelProvider.OPENAI.value, ModelProvider.AZURE.value}:
+        if self.model_provider not in {ModelProvider.OPENAI.value, ModelProvider.AZURE.value, ModelProvider.OLLAMA.value}:
             raise ServiceException(
-                "File inputs are supported only for OPENAI and AZURE providers in " + self.cname()
+                "File inputs are supported only for OPENAI, AZURE and OLLAMA providers in " + self.cname()
             )
 
-        content_blocks = [{"type": "text", "text": str(prompt_text)}] + [
-            self._context_file_to_content_block(file) for file in self._normalize_context_files(context_files)
-        ]
+        try:
+            files = self._normalize_context_files(context_files)
+        except (ValueError, OSError) as exc:
+            if self.model_provider != ModelProvider.OLLAMA.value:
+                raise
+            raise ServiceException("Invalid Ollama context file: " + str(exc)) from exc
+        if self.model_provider == ModelProvider.OLLAMA.value:
+            content_blocks = self._ollama_context_content_blocks(prompt_text, files)
+        else:
+            content_blocks = [{"type": "text", "text": str(prompt_text)}] + [
+                self._context_file_to_content_block(file) for file in files
+            ]
         messages = (
             ([SystemMessage(content=str(system_message))] if system_message is not None and str(system_message).strip() != "" else [])
             + (history_messages or [])
@@ -235,6 +244,8 @@ class LLMService(Service):
         return ContextFile("inline", self._decode_base64_context_file(text), default_filename, GENERIC_FILE_MIME_TYPE)
 
     def _normalize_local_context_file(self, file_path: str) -> ContextFile:
+        if self.model_provider == ModelProvider.OLLAMA.value and not self._is_absolute_local_path(file_path):
+            raise ServiceException("Ollama context files require absolute local paths: " + file_path)
         normalized_path = os.path.normpath(file_path)
         if not os.path.isfile(normalized_path):
             raise ServiceException("context file does not exist: " + normalized_path)
@@ -300,6 +311,48 @@ class LLMService(Service):
         if block_type == "file":
             block.update({"filename": file.filename, "mime_type": file.mime_type})
         return block
+
+    def _resolve_ollama_context_file(self, file: ContextFile) -> tuple[bytes, str]:
+        """Read file bytes locally; remote downloads are used only for Ollama."""
+        mime_type = file.mime_type
+        try:
+            if file.source == "remote":
+                with urlopen(str(file.value), timeout=30) as response:
+                    data = response.read()
+                    header_type = response.headers.get_content_type()
+                    if response.headers.get("Content-Type") and header_type != GENERIC_FILE_MIME_TYPE:
+                        mime_type = header_type
+            elif file.source == "local":
+                data = Path(str(file.value)).read_bytes()
+            else:
+                data = bytes(file.value)
+            return data, infer_context_mime_type(data, mime_type)
+        except Exception as exc:
+            raise ServiceException("Failed to read Ollama context file: " + file.filename) from exc
+
+    def _ollama_context_content_blocks(self, prompt_text: str, files: list[ContextFile]) -> list[dict]:
+        """Send images natively and append locally extracted document text."""
+        images = []
+        sections = [str(prompt_text)]
+        for file in files:
+            data, mime_type = self._resolve_ollama_context_file(file)
+            if mime_type.startswith("image/"):
+                images.append({
+                    "type": "image_url",
+                    "image_url": {"url": "data:" + mime_type + ";base64," + base64.b64encode(data).decode("ascii")},
+                })
+                continue
+            try:
+                text = extract_context_text(data, mime_type)
+            except Exception as exc:
+                raise ServiceException(
+                    "Cannot extract Ollama context file '" + file.filename + "' (" + mime_type + "): " + str(exc)
+                ) from exc
+            if not text.strip():
+                text = "[No extractable text. Scanned/image-only PDFs are not OCR'd.]"
+                logger.warning("No extractable text in Ollama context file: {} (OCR is disabled)", file.filename)
+            sections.append("File Context: " + file.filename + "\n" + text)
+        return [{"type": "text", "text": "\n\n".join(sections)}] + images
 
     def _get_internet_context_text(self, query: str | None, use_internet_context: bool | None = None) -> str:
         if use_internet_context is False or not self.use_internet_context:

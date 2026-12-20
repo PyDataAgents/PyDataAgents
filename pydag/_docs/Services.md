@@ -40,9 +40,9 @@
 | [`IOLinkService`](#iolinkservice-in-pydagservicesiolinkiolinkservicepy) | A `ReadService`, that reads process data from an IOLink Device via IoT API.The endpoint 'http://{self.host}/iolinkmaster/port[{self.port}]/iolinkdevice/pdin/getdata' is used for data collection.In order to serve the data correctly into `Buffer`s, an IODD schema file has to be provided (as .zip or .xml).The `MappingService` `addresses` property can be used to extract only partial data, by specifying the required keys as list. |
 | [`VVB301Service`](#vvb301service-in-pydagservicesiolinksensorsvvb301servicepy) | A `MappingService` that reads BLOB data from IOLink Device VVB301         |
 | [`LLMSQLService`](#llmsqlservice-in-pydagservicesllmllmsqlservicepy) | Service to interact with SQL databases.Taken in parts from https://python.langchain.com/docs/tutorials/sql_qa/ |
-| [`LLMService`](#llmservice-in-pydagservicesllmllmservicepy) | `Service` for chat based LLM interaction.Internet context uses Tavily and requires a Tavily API key configured as`tavily_api_key` or the `TAVILY_API_KEY` environment variable.File inputs use `context_files` and may be URLs, file URLs, local paths(absolute or relative to the current working directory), data URIs, base64strings, bytes, or lists. OPENAI and AZURE send them to the model; OLLAMAwarns and continues text-only. |
+| [`LLMService`](#llmservice-in-pydagservicesllmllmservicepy) | Chat with optional internet and file context. OPENAI/AZURE send files to the model. OLLAMA sends images natively and extracts document text locally; see below for requirements and limitations. |
 | [`LLMToolService`](#llmtoolservice-in-pydagservicesllmllmtoolservicepy) |  |
-| [`RAGService`](#ragservice-in-pydagservicesllmragservicepy) | Retrieval Augmented Generation (RAG) Service for document based LLM knowledge retrieval in chat form.Optional per-call file context is accepted through `chat(..., context_files=...)`.External URLs, local file URLs, local paths absolute or relative to thecurrent working directory, data URIs, plain base64 strings, raw bytes, orlists of those values are accepted. File inputs are supported only forOPENAI and AZURE. OLLAMA file handling is not implemented yet; supplyingfiles with OLLAMA emits a warning and continues text-only. |
+| [`RAGService`](#ragservice-in-pydagservicesllmragservicepy) | Retrieval augmented chat with optional per-call file context for OPENAI, AZURE and OLLAMA. |
 | [`MQTTService`](#mqttservice-in-pydagservicesmqttmqttservicepy) | `MappingService` for subscribing or writing data from/to MQTT topics.     |
 | [`MSGraphService`](#msgraphservice-in-pydagservicesofficemsgraphservicepy) | `Service` that provieds functionalities to access Microsoft Graph API     |
 | [`OpcUaService`](#opcuaservice-in-pydagservicesopcuaopcuaservicepy) | `MappingService` for reading and writing data from/to OPC UA servers.     |
@@ -1374,8 +1374,10 @@ Internet context uses Tavily and requires a Tavily API key configured as
 
 File inputs use `context_files` and may be URLs, file URLs, local paths
 (absolute or relative to the current working directory), data URIs, base64
-strings, bytes, or lists. OPENAI and AZURE send them to the model; OLLAMA
-warns and continues text-only.
+strings, bytes, or lists. OPENAI and AZURE send them to the model. OLLAMA
+requires absolute local paths and sends images to a vision-capable model;
+other documents are extracted locally as text, without native file upload.
+Scanned/image-only PDFs are not OCR'd and may have no extractable text.
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
@@ -1455,9 +1457,10 @@ Retrieval Augmented Generation (RAG) Service for document based LLM knowledge re
 Optional per-call file context is accepted through `chat(..., context_files=...)`.
 External URLs, local file URLs, local paths absolute or relative to the
 current working directory, data URIs, plain base64 strings, raw bytes, or
-lists of those values are accepted. File inputs are supported only for
-OPENAI and AZURE. OLLAMA file handling is not implemented yet; supplying
-files with OLLAMA emits a warning and continues text-only.
+lists of those values are accepted. File inputs support OPENAI, AZURE and
+OLLAMA. Ollama local paths must be absolute. Images require a vision-capable
+Ollama model; other documents are extracted locally as text, without native
+file upload. Scanned/image-only PDFs are not OCR'd and may yield no text.
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |

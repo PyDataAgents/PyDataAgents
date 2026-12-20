@@ -2,7 +2,11 @@ import matplotlib
 #matplotlib.use("Agg")  # non-GUI backend, comment if you want to see the plots
 import matplotlib.pyplot as plt
 
-from EasyFEA import ElemType, Matplotlib, Models, Simulations
+from EasyFEA import ElemType, Models, Simulations
+try:
+    from EasyFEA import Matplotlib
+except ImportError:
+    from EasyFEA import Display as Matplotlib
 from EasyFEA.Geoms import Domain
 
 def test_000():
@@ -40,7 +44,8 @@ def test_000():
     # ----------------------------------------------
     Matplotlib.Plot_Mesh(simu, deformFactor=10)
     Matplotlib.Plot_BoundaryConditions(simu)
-    Matplotlib.Plot(simu, "uy", plotMesh=True)
-    Matplotlib.Plot(simu, "Svm", plotMesh=True, nColors=11)
+    plot_result = getattr(Matplotlib, "Plot_Result", None) or Matplotlib.Plot
+    plot_result(simu, "uy", plotMesh=True)
+    plot_result(simu, "Svm", plotMesh=True, nColors=11)
     
     plt.show()
