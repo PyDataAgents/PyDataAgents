@@ -10,6 +10,7 @@ from nicegui.element import Element
 import plotly.graph_objs as go
 
 
+from pydag.services.Service import Service
 from pydag.utils.DataUtils import DataUtils
 from pydag.agents.AgentKeywords import AgentKeywords
 from pydag.agents.AgentElement import AgentElement
@@ -379,6 +380,8 @@ class AgentElementConfigForm(UIComponent):
                                     ui_inputs[config_option] = value
                             else:
                                 ui_inputs[config_option] = ui.input(label=config_option, value=value).tooltip(description)
+                                if isinstance(self._agent_element, Service):
+                                    pass
                     
                     def on_submit():
                         data = {}
