@@ -376,7 +376,7 @@ class AgentElementConfigForm(UIComponent):
                                     else:
                                         ui_inputs[config_option] = value
                                 else:    
-                                    ui_inputs[config_option] = value                                                                
+                                    ui_inputs[config_option] = value
                             else:
                                 ui_inputs[config_option] = ui.input(label=config_option, value=value).tooltip(description)
                     

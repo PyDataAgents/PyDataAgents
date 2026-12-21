@@ -14,14 +14,10 @@ from dataclasses import asdict, dataclass, field
 
 from pydag.agents.app.AgentApp import AgentApp
 from pydag.agents.ui.UIElements import UIPage
-<<<<<<< HEAD
-from pydag.agents.ui.UIException import UIException
-from pydag.services.datamodel.FormulaModels import SymbolInput
-=======
 from pydag.services.datamodel.FormulaModels import Material, SymbolInput
->>>>>>> develop
 from pydag.services.datamodel.FormulaService import FormulaEngine, FormulaService
 from pydag.services.datamodel.MaterialRegistry import MaterialRegistry
+from pydag.agents.ui.UIException import UIException
 
 
 CSS_HEAD = """
