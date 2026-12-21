@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
+from enum import Enum
 import threading
 from datetime import datetime
 import time
@@ -48,7 +49,10 @@ class ObserverService(Service):
         self._counts : int = 0        
         self._scheduler : Union[BlockingScheduler|BackgroundScheduler] = None
         self._scheduled_job : Job = None
-    
+        # convert enum `ThreadType`s to str,if passed as enum
+        if isinstance(self.thread_type, Enum):
+            self.thread_type = str(self.thread_type)
+            
     def _on_install(self, agent : Agent = None):
         super()._on_install(agent)
         self._check_thread_enums()
