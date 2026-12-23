@@ -2,10 +2,18 @@ import os
 import shutil
 import pytesseract
 from pdf2image import convert_from_path
+import pytest
 
 from pydag.buffers.ListBuffer import ListBuffer
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.nodes.vision.OCRAction import OCRAction
+
+
+@pytest.mark.skipif(
+    shutil.which("pdftoppm") is None,
+    reason="Poppler is not installed or not on PATH",
+)
+
 
 def test_000():
     # make sure poopler is installed and on PATH (in windows)
@@ -29,6 +37,7 @@ def test_010():
     print("Tesseract:", shutil.which("tesseract"))
     print("pdfinfo:", shutil.which("pdfinfo"))
     print("pdftoppm:", shutil.which("pdftoppm"))
+
     
 def test_020():
     
