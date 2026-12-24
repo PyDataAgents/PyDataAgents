@@ -216,12 +216,12 @@ class UIDataModelPage(UIPage):
                                     if o:
                                         style_str : str = None
                                         if "height" in o:
-                                            style_str = f"height:{o["height"]}"
+                                            style_str = f"height:{o['height']}"
                                         elif "width" in o:
                                             if style_str:
-                                                style_str = f"{style_str}; width:{o["width"]}"
+                                                style_str = f"{style_str}; width:{o['width']}"
                                             else:
-                                                style_str = f"width:{o["width"]}"
+                                                style_str = f"width:{o['width']}"
                                     if style_str:
                                         elem = ui.image(source = v).bind_source(target_object = dm, target_name = n).style(style_str)
                                     else:
@@ -269,7 +269,7 @@ class UIDataModelPage(UIPage):
                                         if isinstance(options, str):
                                             if "@" in options:
                                                 elem = ui.select(label=l, value=None, options=[""]).bind_value(target_object = dm, target_name = n)                                               
-                                                elem.props(f"data-options='{options.replace("@", "")}'")
+                                                elem.props(f"data-options='{options.replace('@', '')}'")
                                             else:
                                                 raise UIException(f"ui_options should contain a string with '@' referencing a {DataModel.__name__} variable")
                                         elif isinstance(options, dict) or isinstance(options, list):

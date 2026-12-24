@@ -1,9 +1,13 @@
 import os
 import time
 import cv2
+import pytest
 
 from pydag.services.vision.WebcamVideoRollbackService import WebcamVideoRollbackService
 from pydag.utils.FileUtils import FileUtils
+
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")
+
 
 def test_000(): 
     print(cv2.__file__)

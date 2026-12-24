@@ -1,3 +1,6 @@
+import os
+import pytest
+
 from pydag.services.ThreadType import ThreadType
 from pydag.services.vision.WebcamService import WebcamService
 from pydag.buffers.DataType import DataType
@@ -5,6 +8,7 @@ from pydag.buffers.ListBuffer import ListBuffer
 from pydag.utils.DataUtils import DataUtils
 
 
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")
 def test_webcam_adapter():
     buf = ListBuffer(data_type=DataType.IMAGE)
     buf.install()

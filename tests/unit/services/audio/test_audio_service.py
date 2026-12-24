@@ -1,10 +1,13 @@
+import os
 import time
+import pytest
 import sounddevice as sd
 import numpy as np
 
 from pydag.services.audio.AudioService import AudioService
 from pydag.buffers.ListBuffer import ListBuffer
 
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")
 def test_000():
 
     duration = 2  # seconds
@@ -24,15 +27,18 @@ def test_000():
     sd.wait()
     print("Playback finished.")
 
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")
 def test_001():
     d = sd.query_devices(None, 'input')
     print(len(d))
     
+
 def test_002():
     a = AudioService()
     print(a.config_options())    
 
-    
+
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")    
 def test_010():
     sample_rate = 44100
     block_size = 1024  # number of frames per buffer (about 23ms at 44.1kHz)
@@ -58,7 +64,8 @@ def test_010():
                     break
         except KeyboardInterrupt:
             print("Stopped.")
-            
+
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")            
 def test_011():
     sample_rate = 44100
     block_size = 512  # number of frames per buffer (about 23ms at 44.1kHz)
@@ -91,7 +98,9 @@ def test_011():
                 
         except KeyboardInterrupt:
             print("Stopped.")
-            
+
+
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")            
 def test_020():
     audio = AudioService(id="A1", sample_rate=16_000)
     audio.install()
@@ -99,6 +108,7 @@ def test_020():
     print(audio.config_options())
     
     
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")    
 def test_030():
     
     buf = ListBuffer(capacity=10000)
@@ -118,7 +128,8 @@ def test_030():
     
     print(buf.data())
 
-    
+
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")    
 def test_031():
     
     sr = 16_000

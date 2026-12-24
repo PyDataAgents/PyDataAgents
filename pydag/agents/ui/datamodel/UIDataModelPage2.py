@@ -140,12 +140,12 @@ class UIDataModelPage2(UIPage):
                                     if o:
                                         style_str : str = None
                                         if "height" in o:
-                                            style_str = f"height:{o["height"]}"
+                                            style_str = f"height:{o['height']}"
                                         elif "width" in o:
                                             if style_str:
-                                                style_str = f"{style_str}; width:{o["width"]}"
+                                                style_str = f"{style_str}; width:{o['width']}"
                                             else:
-                                                style_str = f"width:{o["width"]}"
+                                                style_str = f"width:{o['width']}"
                                     if style_str:
                                         elem = ui.image(source = v).style(style_str)
                                     else:
@@ -193,13 +193,13 @@ class UIDataModelPage2(UIPage):
                                         if isinstance(options, str):
                                             if "@" in options:
                                                 elem = ui.select(label=l, value=None, options=[""])                                                
-                                                elem.props(f"data-options='{options.replace("@", "")}'")
+                                                elem.props(f"data-options='{options.replace('@', '')}'")
                                             else:
                                                 raise UIException(f"ui_options should contain a string with '@' referencing a {DataModel.__name__} variable")
                                         elif isinstance(options, dict) or isinstance(options, list):
                                             elem = ui.select(label=l, value=v, options=options)
                                     else:
-                                        raise UIException(f"ui_type='select' must specify 'ui_options'")
+                                        raise UIException("ui_type='select' must specify 'ui_options'")
                                                                         
                                 case "slider":
                                     pass
