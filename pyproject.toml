@@ -130,7 +130,7 @@ vision= [
 
 sim = [
   "ross-rotordynamics",
-  "EasyFEA",
+  "easyfea",
 ]
 
 test = [
