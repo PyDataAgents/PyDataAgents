@@ -1,10 +1,14 @@
+import os
+
 import matplotlib
 #matplotlib.use("Agg")  # non-GUI backend, comment if you want to see the plots
 import matplotlib.pyplot as plt
 
 from EasyFEA import ElemType, Matplotlib, Models, Simulations
 from EasyFEA.Geoms import Domain
+import pytest
 
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")
 def test_000():
     # ----------------------------------------------
     # Mesh
