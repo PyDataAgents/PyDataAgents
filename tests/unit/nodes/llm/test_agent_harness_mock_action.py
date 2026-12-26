@@ -65,9 +65,9 @@ def _parent(rows):
 def test_install_rejects_invalid_configuration(action, popen, settings, message):
     for name, value in settings.items():
         setattr(action, name, value)
-    with pytest.raises(AgentElementException, match=message) as error:
+    with pytest.raises(NodeException, match=message) as error:
         action.install()
-    assert isinstance(error.value.__cause__, NodeException)
+    assert isinstance(error.value, NodeException)
     popen.assert_not_called()
 
 

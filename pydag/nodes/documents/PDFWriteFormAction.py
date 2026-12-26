@@ -77,7 +77,7 @@ class PDFWriteFormAction(BufferNode, Action):
         BufferNode._validate_keys(self.path_input_keys)
         BufferNode._validate_keys(self.fill_input_keys)
         if len(self.output_keys) != 4:
-            raise NodeException(f"{self.cname()} requires exactly 4 output_keys, got {len(self.output_keys)}")
+            raise NodeException(f"{self.__class__.__name__} requires exactly 4 output_keys, got {len(self.output_keys)}")
         if self.row_mode not in {"per_pdf", "per_field"}:
             raise NodeException("row_mode must be either 'per_pdf' or 'per_field'")
         if self.overwrite_source and self.output_folder is not None:

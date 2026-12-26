@@ -200,12 +200,14 @@ def test_write_pdf_form_rejects_non_pdf_input_when_extension_required(tmp_path):
 
 def test_write_pdf_form_install_rejects_duplicate_fill_input_keys():
     writer = PDFWriteFormAction(fill_input_keys=["answer", "answer"])
-    _assert_install_fails_with_node_exception(writer, "keys must contain unique entries")
+    with pytest.raises(NodeException, match="keys must contain unique entries"):
+        writer.install()
 
 
 def test_write_pdf_form_install_rejects_duplicate_output_keys():
     writer = PDFWriteFormAction(output_keys=["filepath", "filepath", "written_fields", "written_field_count"])
-    _assert_install_fails_with_node_exception(writer, "keys must contain unique entries")
+    with pytest.raises(NodeException, match="keys must contain unique entries"):
+        writer.install()
 
 
 def test_write_pdf_form_rejects_output_path_that_matches_source_pdf():

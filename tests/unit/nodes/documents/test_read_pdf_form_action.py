@@ -190,20 +190,20 @@ def test_read_pdf_form_raises_for_missing_pdf():
 
 def test_read_pdf_form_install_raises_for_invalid_row_mode():
     reader = PDFReadFormAction(row_mode="invalid")
-    _assert_install_fails_with_node_exception(
-        reader,
-        "row_mode must be either 'per_pdf' or 'per_field'",
-    )
+    with pytest.raises(NodeException, match="row_mode must be either 'per_pdf' or 'per_field'"):
+        reader.install()
 
 
 def test_read_pdf_form_install_rejects_duplicate_input_keys():
     reader = PDFReadFormAction(input_keys=["values", "values"])
-    _assert_install_fails_with_node_exception(reader, "keys must contain unique entries")
+    with pytest.raises(NodeException, match="keys must contain unique entries"):
+        reader.install()
 
 
 def test_read_pdf_form_install_rejects_duplicate_output_keys():
     reader = PDFReadFormAction(output_keys=["filepath", "metadata", "fields", "fields", "llm_prompt"])
-    _assert_install_fails_with_node_exception(reader, "keys must contain unique entries")
+    with pytest.raises(NodeException, match="keys must contain unique entries"):
+        reader.install()
 
 
 def test_generate_llm_prompt_includes_exact_json_key_template():
