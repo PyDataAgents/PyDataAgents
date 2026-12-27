@@ -103,7 +103,7 @@ Application that stores an `Agent` and provides REST API and UI based on configu
 | `with_api` | `bool` | `False` | if True, a REST API Service is created by default for REST interactions on port specified in port |
 | `api_key_file` | `str` | `"path/to/file.txt"` | file path for API key storage and loading |
 | `with_ui` | `bool` | `False` | if True, a NiceGUI UI is created by default for the Agent |
-| `dark_mode` | `bool` | `True` | enables dark mode |
+| `dark_mode` | `bool` | `False` | enables dark mode |
 | `color_schema` | `dict` | `'dict()'` | color schema for the ui, see https://nicegui.io/docs/colors for more details |
 | `with_config` | `bool` | `False` |  |
 | `agent` | `Agent` | `'Agent()'` | the `Agent` instance to be used by the `AgentApp` |
@@ -122,7 +122,7 @@ agent_app = AgentApp(
 	with_api=False,
 	api_key_file="path/to/file.txt",
 	with_ui=False,
-	dark_mode=True,
+	dark_mode=False,
 	color_schema='dict()',
 	with_config=False,
 	agent='Agent()',
@@ -140,7 +140,7 @@ Application that stores an `AgentStore` and provides a REST API and UI based on 
 | `port` | `int` | `8081` | port for the REST API Service |
 | `with_api` | `bool` | `False` | if True, a REST API Service is created by default for REST interactions on port specified in port |
 | `api_key_file` | `str` | `"path/to/file.txt"` | file path for API key storage and loading |
-| `dark_mode` | `bool` | `True` | enables dark mode |
+| `dark_mode` | `bool` | `False` | enables dark mode |
 | `color_schema` | `dict` | `'dict()'` | color schema for the ui, see https://nicegui.io/docs/colors for more details |
 | `with_config` | `bool` | `False` |  |
 | `agent` | `Agent` | `'Agent()'` | the `Agent` instance to be used by the `AgentApp` |
@@ -159,7 +159,7 @@ agent_store_app = AgentStoreApp(
 	port=8081,
 	with_api=False,
 	api_key_file="path/to/file.txt",
-	dark_mode=True,
+	dark_mode=False,
 	color_schema='dict()',
 	with_config=False,
 	agent='Agent()',

@@ -20,8 +20,8 @@ class AnonymousPromptAction(BufferNode, Action):
     """ `BufferNode` `Action` for anonymizing prompts by hashing sensitive information like emails, phone numbers, urls, bank details, addresses and names.
         The hashing is done with a salt to ensure that the same input will always produce the same output, but different inputs will produce different outputs.
         This allows for consistent anonymization while preventing reverse engineering of the original data.
-        This class requires the spacy model "de_core_news_lg" to be installed for entity recognition in german.
-        Download with: python -m spacy download de_core_news_lg 
+        This class requires the spacy model "de_core_news_lg" or "en_core_web_lg" to be installed for entity recognition in german/english.
+        Download with: python -m spacy download de_core_news_lg | en_core_web_lg
     """
     
     mails : bool = field(default=True, metadata={"description": "Whether to anonymize email addresses."})

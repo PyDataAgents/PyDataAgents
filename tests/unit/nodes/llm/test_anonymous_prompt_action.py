@@ -156,11 +156,7 @@ TEXT_DE = """
     
 def test_000():
     apa = AnonymousPromptAction(lang="en")
-    try:
-        apa.install()
-    except AgentElementException as e:
-        logger.error(e)
-        return
+    apa.install()
     new_text = apa._anonymize(TEXT_EN)
     print(new_text)    
 

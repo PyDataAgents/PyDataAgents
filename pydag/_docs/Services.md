@@ -19,9 +19,13 @@
 | [`SolidWorksService`](#solidworksservice-in-pydagservicescadsolidworksservicepy) |  |
 | [`CsvReadService`](#csvreadservice-in-pydagservicescsvcsvreadservicepy) | `MappingService` for reading data from CSV files.     |
 | [`CsvWriteService`](#csvwriteservice-in-pydagservicescsvcsvwriteservicepy) | `WriteService` for writing data to CSV files.     |
+| [`DataModelRegistry`](#datamodelregistry-in-pydagservicesdatamodeldatamodelregistrypy) |      |
 | [`DataModelService`](#datamodelservice-in-pydagservicesdatamodeldatamodelservicepy) | `Service` that enables modeling of data, in terms of script based computations on complex data relationships (e.g. to model machine elements or similar)<br>Model execution / model handlerthis file aggregates a chain of method calls, depending on the dependencies of the methods on dataclass variables.This means that only those methods are executed whose variables have changed.The model handler also registers variable inputs (from outside) and method outputs and then initiates the execution of methods accordingly.<br><br>Example of a model file:```pythonimport pandas as pdfrom pydag.services.datamodel.DataModel import DataModel@dataclassclass SimpleDataModel(DataModel):    a : float = field(default=None, metadata={"description": "variable 1"})    b : float = field(default=None, metadata={"description": "variable 2"})    c : float = field(default=None, metadata={"description": "variable 3", "hidden": True})    t : str = field(default=None, metadata={"description": "text variable 1", "hidden": True})    def method1(self):        self.b = self.a * 2 + 10.0        self.c = self.a + self.c        def method2(self):        self.t = f"Hello World {self.c}"        def method3(self, dms : DataModelService):        df = dms.lookup_table('NAME_OF_TABLE')        values = df.query(f"COL1 > 30 and COL2 <= {self.a}")        self.value = values["COL1"].to_list()[0]    ```<br>The model files always have to inherit from `DataModel`, they are `dataclasses` and all properties should be introduced as `fields`.<br><br>As an additional argument to `DataModel` methods the argument `dms` of type `DataModelService` can be passed, which allows acces to the lookup-tables via dms.lookup_store([Name of the table]) with Pandas Dataframes can be provided in order to lookup values based on model variables |
-| [`FormulaService`](#formulaservice-in-pydagservicesdatamodelformulaservicepy) |  |
+| [`FormulaRegistry`](#formularegistry-in-pydagservicesdatamodelformularegistrypy) |  |
+| [`FormulaService`](#formulaservice-in-pydagservicesdatamodelformulaservicepy) | A `Service` that provides access to a library of engineering formulas and materials. It allows users to list available formula categories, search for formulas, retrieve detailed information about specific formulas, and solve formulas given known values and desired target units. The service also provides a list of supported units for calculations. |
+| [`MaterialRegistry`](#materialregistry-in-pydagservicesdatamodelmaterialregistrypy) | `Service` that registers all materials defined by the sources found in the locations defined by`material_sources`     |
 | [`MultiModelService`](#multimodelservice-in-pydagservicesdatamodelmultimodelservicepy) | `Service` that allows the management of multiple `Datamodel`s at once, enhancing the `DataModelService` capabilities     |
+| [`Registry`](#registry-in-pydagservicesdatamodelregistrypy) | Registry is a service that manages a collection of items, allowing forregistration, retrieval, and listing of items. It serves as a base classfor more specific registries like FormulaRegistry and MaterialRegistry. |
 | [`InfluxDbService`](#influxdbservice-in-pydagservicesdbinfluxdbservicepy) | `MappingService` thats reads or writes to InfluxDB.<br>Address Schema:<br>address = "b=[bucket];m=[measurement];f=[field]" |
 | [`SQLService`](#sqlservice-in-pydagservicesdbsqlservicepy) |  |
 | [`CopyFileService`](#copyfileservice-in-pydagservicesdocumentscopyfileservicepy) | `Service`to copy files from one location to another |
@@ -40,9 +44,9 @@
 | [`IOLinkService`](#iolinkservice-in-pydagservicesiolinkiolinkservicepy) | A `ReadService`, that reads process data from an IOLink Device via IoT API.The endpoint 'http://{self.host}/iolinkmaster/port[{self.port}]/iolinkdevice/pdin/getdata' is used for data collection.In order to serve the data correctly into `Buffer`s, an IODD schema file has to be provided (as .zip or .xml).The `MappingService` `addresses` property can be used to extract only partial data, by specifying the required keys as list. |
 | [`VVB301Service`](#vvb301service-in-pydagservicesiolinksensorsvvb301servicepy) | A `MappingService` that reads BLOB data from IOLink Device VVB301         |
 | [`LLMSQLService`](#llmsqlservice-in-pydagservicesllmllmsqlservicepy) | Service to interact with SQL databases.Taken in parts from https://python.langchain.com/docs/tutorials/sql_qa/ |
-| [`LLMService`](#llmservice-in-pydagservicesllmllmservicepy) | Chat with optional internet and file context. OPENAI/AZURE send files to the model. OLLAMA sends images natively and extracts document text locally; see below for requirements and limitations. |
+| [`LLMService`](#llmservice-in-pydagservicesllmllmservicepy) | `Service` for chat based LLM interaction.Internet context uses Tavily and requires a Tavily API key configured as`tavily_api_key` or the `TAVILY_API_KEY` environment variable.File inputs use `context_files` and may be URLs, file URLs, local paths(absolute or relative to the current working directory), data URIs, base64strings, bytes, or lists. OPENAI and AZURE send them to the model. OLLAMArequires absolute local paths and sends images to a vision-capable model;other documents are extracted locally as text, without native file upload.Scanned/image-only PDFs are not OCR'd and may have no extractable text. |
 | [`LLMToolService`](#llmtoolservice-in-pydagservicesllmllmtoolservicepy) |  |
-| [`RAGService`](#ragservice-in-pydagservicesllmragservicepy) | Retrieval augmented chat with optional per-call file context for OPENAI, AZURE and OLLAMA. |
+| [`RAGService`](#ragservice-in-pydagservicesllmragservicepy) | Retrieval Augmented Generation (RAG) Service for document based LLM knowledge retrieval in chat form.Optional per-call file context is accepted through `chat(..., context_files=...)`.External URLs, local file URLs, local paths absolute or relative to thecurrent working directory, data URIs, plain base64 strings, raw bytes, orlists of those values are accepted. File inputs support OPENAI, AZURE andOLLAMA. Ollama local paths must be absolute. Images require a vision-capableOllama model; other documents are extracted locally as text, without nativefile upload. Scanned/image-only PDFs are not OCR'd and may yield no text. |
 | [`MQTTService`](#mqttservice-in-pydagservicesmqttmqttservicepy) | `MappingService` for subscribing or writing data from/to MQTT topics.     |
 | [`MSGraphService`](#msgraphservice-in-pydagservicesofficemsgraphservicepy) | `Service` that provieds functionalities to access Microsoft Graph API     |
 | [`OpcUaService`](#opcuaservice-in-pydagservicesopcuaopcuaservicepy) | `MappingService` for reading and writing data from/to OPC UA servers.     |
@@ -604,6 +608,32 @@ csv_write_service = CsvWriteService(
 ```
 
 [Go to Summary](#summary)
+## `DataModelRegistry` (in `pydag\services\datamodel\DataModelRegistry.py`)
+
+    
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
+| `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
+| `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
+| `load_runtime_models` | `bool` | `False` |  |
+| `model_sources` | `list[str]` | `'list()'` |  |
+
+
+```python
+# Example usage of `DataModelRegistry`
+from pydag.services.datamodel.DataModelRegistry import DataModelRegistry  # Adjust import if needed
+
+data_model_registry = DataModelRegistry(
+	auto_start=True,
+	id="<string>",
+	load_on_install=False,
+	load_runtime_models=False,
+	model_sources='list()'
+)
+```
+
+[Go to Summary](#summary)
 ## `DataModelService` (in `pydag\services\datamodel\DataModelService.py`)
 
 `Service` that enables modeling of data, in terms of script based computations on complex data relationships (e.g. to model machine elements or similar)
@@ -665,15 +695,39 @@ data_model_service = DataModelService(
 ```
 
 [Go to Summary](#summary)
-## `FormulaService` (in `pydag\services\datamodel\FormulaService.py`)
+## `FormulaRegistry` (in `pydag\services\datamodel\FormulaRegistry.py`)
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
 | `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
 | `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
-| `formula_sources` | `list[str]` | `"<string>"` |  |
-| `material_sources` | `list[str]` | `"<string>"` |  |
+| `model_sources` | `list[str]` | `"lambda: [os.path.dirname(__file__) + os.sep + 'models']()"` | folders to load the formula models from |
+
+
+```python
+# Example usage of `FormulaRegistry`
+from pydag.services.datamodel.FormulaRegistry import FormulaRegistry  # Adjust import if needed
+
+formula_registry = FormulaRegistry(
+	auto_start=True,
+	id="<string>",
+	load_on_install=False,
+	model_sources="lambda: [os.path.dirname(__file__) + os.sep + 'models']()"
+)
+```
+
+[Go to Summary](#summary)
+## `FormulaService` (in `pydag\services\datamodel\FormulaService.py`)
+
+A `Service` that provides access to a library of engineering formulas and materials. It allows users to list available formula categories, search for formulas, retrieve detailed information about specific formulas, and solve formulas given known values and desired target units. The service also provides a list of supported units for calculations.
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
+| `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
+| `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
+| `formula_registry` | `FormulaRegistry` | `"<string>"` |  |
+| `material_registry` | `MaterialRegistry` | `"<string>"` |  |
 
 
 ```python
@@ -684,8 +738,33 @@ formula_service = FormulaService(
 	auto_start=True,
 	id="<string>",
 	load_on_install=False,
-	formula_sources="<string>",
-	material_sources="<string>"
+	formula_registry="<string>",
+	material_registry="<string>"
+)
+```
+
+[Go to Summary](#summary)
+## `MaterialRegistry` (in `pydag\services\datamodel\MaterialRegistry.py`)
+
+`Service` that registers all materials defined by the sources found in the locations defined by
+`material_sources`    
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
+| `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
+| `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
+| `material_sources` | `list[str]` | `"lambda: [os.path.dirname(__file__) + os.sep + 'materials']()"` | folders to load the material models from |
+
+
+```python
+# Example usage of `MaterialRegistry`
+from pydag.services.datamodel.MaterialRegistry import MaterialRegistry  # Adjust import if needed
+
+material_registry = MaterialRegistry(
+	auto_start=True,
+	id="<string>",
+	load_on_install=False,
+	material_sources="lambda: [os.path.dirname(__file__) + os.sep + 'materials']()"
 )
 ```
 
@@ -713,6 +792,30 @@ multi_model_service = MultiModelService(
 	load_on_install=False,
 	model_paths="<string>",
 	model_names="John Doe"
+)
+```
+
+[Go to Summary](#summary)
+## `Registry` (in `pydag\services\datamodel\Registry.py`)
+
+Registry is a service that manages a collection of items, allowing for
+registration, retrieval, and listing of items. It serves as a base class
+for more specific registries like FormulaRegistry and MaterialRegistry.
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
+| `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
+| `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
+
+
+```python
+# Example usage of `Registry`
+from pydag.services.datamodel.Registry import Registry  # Adjust import if needed
+
+registry = Registry(
+	auto_start=True,
+	id="<string>",
+	load_on_install=False
 )
 ```
 
@@ -1133,7 +1236,7 @@ npz_service = NpzService(
 | `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
 | `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
 | `path` | `Path` | `"<value>"` |  |
-| `timestamp` | `datetime` | `"2026-12-02T21:12:41Z"  # datetime as ISO string` |  |
+| `timestamp` | `datetime` | `"2026-12-27T13:39:48Z"  # datetime as ISO string` |  |
 
 
 ```python
@@ -1144,7 +1247,7 @@ backup = Backup(
 	id="<string>",
 	load_on_install=False,
 	path="<value>",
-	timestamp="2026-12-02T21:12:41Z"  # datetime as ISO string
+	timestamp="2026-12-27T13:39:48Z"  # datetime as ISO string
 )
 ```
 
@@ -2326,6 +2429,7 @@ webcam_video_rollback_service = WebcamVideoRollbackService(
 | `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
 | `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
 | `browser_type` | `str` | `'EDGE'` | type of browser, EDGE | FIREFOX | CHROME |
+| `headless` | `bool` | `"lambda: os.getenv('CI') == 'true'()"` | if True, then the browser instance is started in headless mode (here: it defaults to headless when run in a CI environment) |
 
 
 ```python
@@ -2336,7 +2440,8 @@ browser_automation_service = BrowserAutomationService(
 	auto_start=True,
 	id="<string>",
 	load_on_install=False,
-	browser_type='EDGE'
+	browser_type='EDGE',
+	headless="lambda: os.getenv('CI') == 'true'()"
 )
 ```
 

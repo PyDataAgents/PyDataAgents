@@ -18,7 +18,7 @@ def test_000():
     print(db1.size())
     assert db.size() - n == db1.size(), "duplicate DatasetBuffer does not have correct size after data() call"
 
-@pytest.mark.skipif(not Path(os.getcwd() + os.sep + "resources").is_dir(), reason="Required directory does not exist")
+@pytest.mark.skipif(not Path(os.getcwd() + os.sep + "resources" + os.sep + "inputs" + os.sep + "CWRU_Bearing").is_dir(), reason="Required directory does not exist")
 def test_001():
     signal_2 = DatasetBuffer(id="signal_2", dataset_name="CWRU", sort_by_y=True, index_enabled=False)
     signal_2.install()

@@ -1,0 +1,65 @@
+host: localhost
+port: 8081
+with_api: false
+api_key_file: null
+with_ui: false
+dark_mode: false
+color_schema: {}
+with_config: false
+agent:
+  id: AG1
+  description: null
+  load_on_install: false
+  with_persistence: false
+  save_folder: .save\
+  buffer_store:
+    B1:
+      type: pydag.buffers.ListBuffer
+      id: B1
+      load_on_install: false
+      capacity: 1
+      data_type: NUMERIC
+      initial_values: null
+      unit: null
+      description: null
+      duplicate_ids: []
+  service_store:
+    A1:
+      type: pydag.services.ads.AdsService
+      id: A1
+      load_on_install: false
+      auto_start: true
+      thread_type: MILLI_SECOND
+      observing_time: 10
+      buffer_ids:
+      - B1
+      addresses:
+      - MAIN.AdsCsvGrabberTest
+      mapping_type: READ
+      n: 1
+      persistent: true
+      ams_net_id: 191.1.1.1.1.1
+      ip_address: null
+      twincat: 3
+    A2:
+      type: pydag.services.csv.CsvWriteService
+      id: A2
+      load_on_install: false
+      auto_start: true
+      thread_type: MILLI_SECOND
+      observing_time: 10
+      buffer_ids:
+      - B1
+      addresses: []
+      mapping_type: WRITE
+      n: 0
+      persistent: false
+      folder: c:\workspace\python\PyDataAgents\tests\unit\agents
+      file_post_fix: 125kN
+      file_extension: csv
+      max_samples: 1000000
+      delimiter: ;
+      decimal_precision: 3
+      file_prefix_format: null
+      timeout: null
+ui_pages: []

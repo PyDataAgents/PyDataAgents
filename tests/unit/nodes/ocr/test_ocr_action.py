@@ -14,7 +14,7 @@ from pydag.nodes.vision.OCRAction import OCRAction
     reason="Poppler is not installed or not on PATH",
 )
 def test_000():
-    # make sure popopler is installed and on PATH (in windows)
+    # make sure poppler is installed and on PATH (in windows)
     # https://github.com/oschwartz10612/poppler-windows/releases/tag/v25.11.0-0
     # make sure tesseract is installed and on PATH (in windows)
     # https://tesseract-ocr.github.io/tessdoc/Installation.html

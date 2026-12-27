@@ -7,10 +7,10 @@ from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.buffers.signals.Sine import Sine
 from pydag.buffers.SignalBuffer import SignalBuffer
 
-# The tests mirror those in test_PSD but adapted for 256 RIFE features and key naming (-feature-rife-<i>)
+# The tests mirror those in test_PSD but adapted for 320 RIFE features and key naming (-feature-rife-<i>)
 
-def test_rife_sine_returns_256_zeros():
-    # Single streaming sine signal; expect exactly 256 features when data available.
+def test_rife_sine_returns_320_zeros():
+    # Single streaming sine signal; expect exactly 320 features when data available.
     signal = Sine(f=1, a=1, p=0, n=0.1)
     sine_buff = SignalBuffer(signal=signal, capacity=1000)
     sine_buff.install()
@@ -27,13 +27,13 @@ def test_rife_sine_returns_256_zeros():
         data = rife.get_buffer().data(persistent=False)
         if data and len(data.values()) > 0:
             first_key = list(data.keys())[0]
-            assert len(data[first_key]) == 256, f"Data length must be 256, but got: {len(data[first_key])}"
+            assert len(data[first_key]) == 320, f"Data length must be 320, but got: {len(data[first_key])}"
             for k, vec in data.items():
                 assert all(x == 0 for x in vec), "All feature values must be zero for short input data"
 
 
 def test_rife_short_input_zero_padding_behavior():
-    # Single streaming sine signal; expect exactly 256 features when data available. Test what happens with short input data with length 10.
+    # Single streaming sine signal; expect exactly 320 features when data available. Test what happens with short input data with length 10.
     signal = Sine(f=1, a=1, p=0, n=0.1)
     sine_buff = SignalBuffer(signal=signal, capacity=1000)
     sine_buff.install()
@@ -61,7 +61,7 @@ def test_rife_short_input_zero_padding_behavior():
 
 
 def test_rife_multiple_inference_samples_accumulate():
-    # Single streaming sine signal; expect exactly 256 features when data available. Test what happens with short input data with length 10 and multiple inference samples.
+    # Single streaming sine signal; expect exactly 320 features when data available. Test what happens with short input data with length 10 and multiple inference samples.
     signal = Sine(f=1, a=1, p=0, n=0.1)
     sine_buff = SignalBuffer(signal=signal, capacity=1000)
     sine_buff.install()

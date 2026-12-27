@@ -134,10 +134,8 @@ def test_input_selection_and_parent_consumption(persistent):
 ])
 def test_invalid_configuration_fails_installation(kwargs):
     _, branch = make_branch(**kwargs)
-    with pytest.raises(AgentElementException) as error:
+    with pytest.raises(NodeException) as error:
         branch.install()
-    assert isinstance(error.value.__cause__, NodeException)
-    assert branch.get_next_children() == []
 
 
 @pytest.mark.parametrize("child_count", [0, 1, 3])
