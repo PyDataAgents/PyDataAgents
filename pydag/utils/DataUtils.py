@@ -1,4 +1,5 @@
 from dataclasses import fields, is_dataclass
+import functools
 import math
 import operator
 from urllib.parse import parse_qs
@@ -362,9 +363,15 @@ class DataUtils:
 
     @classmethod
     def evaluate(cls, node, data: dict[str, Any]) -> Any:
+        """ 
+            evaluates a `ast` node based on the data input 
+        """
         # Property access
         if isinstance(node, ast.Identifier):
-            return data[node.name]
+            if len(node.namespace) > 0:
+                return functools.reduce(operator.getitem, node.namespace, data)[node.name]
+            else:
+                return data[node.name]
 
         # Nested property access
         if isinstance(node, ast.Attribute):

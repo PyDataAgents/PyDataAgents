@@ -270,8 +270,9 @@ class Material:
     name : str = None    
     material_number_DIN_EN_100027_2 : Optional[str] | None = None
     chemical_name_DIN_EN_10027_1 : Optional[str] | None = None
+    material_groups : Optional[dict[str, str]] | None = None
+    standards : Optional[list[str]] | None = None
     common_names : Optional[list[str]] = None
-    category : Optional[str] = None
     mechanical_properties : MechanicalProperties = field(default_factory=MechanicalProperties())
     chemical_properties : ChemicalProperties = field(default_factory=ChemicalProperties())
     technological_properties : TechnologicalProperties = field(default_factory=TechnologicalProperties())

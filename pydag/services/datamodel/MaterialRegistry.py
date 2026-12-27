@@ -2,10 +2,12 @@ from dataclasses import asdict, dataclass, field
 import os
 from pathlib import Path
 from typing import Any
+from odata_query.exceptions import ParsingException
 import yaml
 
 
 from pydag.agents.Agent import Agent
+from pydag.services.datamodel.DataModelException import DataModelException
 from pydag.services.datamodel.Registry import Registry
 from pydag.services.datamodel.FormulaModels import Material
 from pydag.utils.DataUtils import DataUtils
@@ -75,8 +77,11 @@ class MaterialRegistry(Registry):
         if not query.strip():
             return list(self._materials.values())
         
-        return [
-            material
-            for material_id, material in self._materials.items()
-            if DataUtils.matches(asdict(material), query)
-        ]
+        try:
+            return [
+                material
+                for material_id, material in self._materials.items()
+                if DataUtils.matches(asdict(material), query)
+            ]
+        except ParsingException as e:
+            raise DataModelException("Could not parse the odata query") from e

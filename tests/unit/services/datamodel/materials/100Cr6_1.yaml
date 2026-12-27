@@ -2,12 +2,12 @@ id: dee285f7-89d0-54cf-a828-2be81ac1503e
 name: 100Cr6
 material_number_DIN_EN_100027_2: '1.3505'
 chemical_name_DIN_EN_10027_1: 100Cr6
-material_groups:
+material_groups: 
   de:
   - Wälzlagerstahl
   en:
   - Bearing Steel
-  standards:
+standards:
   - EN ISO 683-17
 mechanical_properties:
   alpha_th:

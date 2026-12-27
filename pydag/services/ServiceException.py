@@ -1,4 +1,4 @@
-from ..agents.AgentElementException import AgentElementException
+from pydag.agents.AgentElementException import AgentElementException
 
 
 class ServiceException(AgentElementException):
