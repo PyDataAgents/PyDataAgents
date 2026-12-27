@@ -1,9 +1,12 @@
 from loguru import logger
+import pytest
+import spacy
 
 from pydag.agents.AgentElementException import AgentElementException
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.nodes.llm.AnonymousPromptAction import AnonymousPromptAction
+from pydag.nodes.llm.AnonymousPromptAction import EN_LG, DE_LG
 
 TEXT_EN = """
         OFFER / QUOTATION
@@ -153,13 +156,15 @@ TEXT_DE = """
     TechSolutions GmbH
 """
 
-    
+
+@pytest.mark.skipif(spacy.util.is_package(EN_LG), reason="no spacy english package downloaded")    
 def test_000():
     apa = AnonymousPromptAction(lang="en")
     apa.install()
     new_text = apa._anonymize(TEXT_EN)
     print(new_text)    
 
+@pytest.mark.skipif(spacy.util.is_package(DE_LG), reason="no spacy german package downloaded")
 def test_010():
     apa = AnonymousPromptAction(lang="de")
     try:
@@ -170,6 +175,7 @@ def test_010():
     new_text = apa._anonymize(TEXT_DE)
     print(new_text)
     
+@pytest.mark.skipif(spacy.util.is_package(DE_LG), reason="no spacy german package downloaded")
 def test_020():
     buf = DictBuffer(index_enabled=False, timestamps_enabled=False)
     buf.install()
@@ -193,7 +199,8 @@ def test_020():
     apa.execute()
     
     print(apa.get_buffer().data())
-    
+
+@pytest.mark.skipif(spacy.util.is_package(EN_LG), reason="no spacy english package downloaded")
 def test_021():
     buf = DictBuffer(index_enabled=False, timestamps_enabled=False)
     buf.install()
