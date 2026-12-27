@@ -133,6 +133,11 @@ def test_on_off_second_thread():
     s.start()
     time.sleep(24)
     s.stop()
+    
+def test_thread_type_casting():
+    s = TestService(observing_time=[3, 5], thread_type=ThreadType.ON_OFF_SECONDS)
+    assert isinstance(s.thread_type, str)
+    
 
 class TestObserver(Observer):
     def observe(self):

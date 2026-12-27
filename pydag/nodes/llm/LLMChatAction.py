@@ -35,9 +35,11 @@ class LLMChatAction(BufferNode, ServiceNode, Action):
     `context_files_value`. V1 accepts external URLs, local file URLs, local
     paths (absolute or relative to the current working directory), data URIs,
     plain base64 strings, raw bytes, or lists of those values. File inputs are
-    supported only for OPENAI and AZURE model providers. OLLAMA file processing
-    is not implemented yet; supplying files with OLLAMA emits a warning and
-    continues text-only.
+    supported for OPENAI, AZURE and OLLAMA model providers. Ollama requires
+    absolute local paths and a vision-capable model for images. Non-image
+    documents are extracted locally as text, without native file upload.
+    Scanned/image-only PDFs are not OCR'd and may yield no extractable text.
+    PDFs require pypdf; Office documents require the docs optional dependencies.
 
     ``output_mode='json'`` extracts ``output_keys[1:]`` from a complete JSON
     object and inserts the original question locally under ``output_keys[0]``.

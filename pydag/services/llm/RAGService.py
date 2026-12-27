@@ -27,9 +27,10 @@ class RAGService(LLMService):
     Optional per-call file context is accepted through `chat(..., context_files=...)`.
     External URLs, local file URLs, local paths absolute or relative to the
     current working directory, data URIs, plain base64 strings, raw bytes, or
-    lists of those values are accepted. File inputs are supported only for
-    OPENAI and AZURE. OLLAMA file handling is not implemented yet; supplying
-    files with OLLAMA emits a warning and continues text-only.
+    lists of those values are accepted. File inputs support OPENAI, AZURE and
+    OLLAMA. Ollama local paths must be absolute. Images require a vision-capable
+    Ollama model; other documents are extracted locally as text, without native
+    file upload. Scanned/image-only PDFs are not OCR'd and may yield no text.
     """
 
     # Constants
@@ -347,8 +348,11 @@ class RAGService(LLMService):
             context_files: Optional file context. Accepts external URLs,
             local file URLs, local paths absolute or relative to the current
             working directory, data URIs, plain base64 strings, raw bytes, or
-            lists of those values. File inputs are supported only for OPENAI
-            and AZURE.
+            lists of those values. Supported providers: OPENAI, AZURE and OLLAMA.
+            Ollama local paths must be absolute; images require a vision-capable
+            model. Non-image documents are extracted locally as text without
+            native file upload. Scanned/image-only PDFs are not OCR'd and may
+            yield no extractable text. PDFs require pypdf; Office requires docs extras.
             session_id: Session id used for retained message history.
         """
         if question is None or str(question).strip() == "":
