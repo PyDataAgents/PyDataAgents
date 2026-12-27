@@ -13,14 +13,12 @@ from pydag.nodes.vision.OCRAction import OCRAction
     shutil.which("pdftoppm") is None,
     reason="Poppler is not installed or not on PATH",
 )
-
-
 def test_000():
-    # make sure poopler is installed and on PATH (in windows)
+    # make sure popopler is installed and on PATH (in windows)
     # https://github.com/oschwartz10612/poppler-windows/releases/tag/v25.11.0-0
     # make sure tesseract is installed and on PATH (in windows)
     # https://tesseract-ocr.github.io/tessdoc/Installation.html
-    # https://github.com/UB-Mannheim/tesseract/wiki (for windows)
+    #   (for windows)
     
     # Convert PDF pages to PIL images
     pdf_path = os.path.dirname(__file__) + os.sep + "test.pdf"
@@ -38,7 +36,11 @@ def test_010():
     print("pdfinfo:", shutil.which("pdfinfo"))
     print("pdftoppm:", shutil.which("pdftoppm"))
 
-    
+
+@pytest.mark.skipif(
+    shutil.which("pdftoppm") is None,
+    reason="Poppler is not installed or not on PATH",
+)
 def test_020():
     
     fpath = os.path.dirname(__file__) + os.sep + "test.pdf"
@@ -61,7 +63,12 @@ def test_020():
     oa.execute()
     
     print(oa.get_buffer().data(persistent=True))
-    
+
+
+@pytest.mark.skipif(
+    shutil.which("pdftoppm") is None,
+    reason="Poppler is not installed or not on PATH",
+)  
 def test_030():
     fpath = os.path.dirname(__file__) + os.sep + "handwritten.jpg"
     
@@ -85,7 +92,11 @@ def test_030():
     print(oa.get_buffer().data(persistent=True))    
     t1 = oa.get_buffer().data(persistent=True)["text"][0]    
     assert t1 == '', "Expected no text to be extracted from handwritten image, but got: " + t1
-    
+
+@pytest.mark.skipif(
+    shutil.which("pdftoppm") is None,
+    reason="Poppler is not installed or not on PATH",
+) 
 def test_031():
     fpath = os.path.dirname(__file__) + os.sep + "scan_sample.pdf"
     
@@ -111,6 +122,11 @@ def test_031():
     t1 = oa.get_buffer().data(persistent=True)["text"][0]    
     assert t1 is not ''
 
+
+@pytest.mark.skipif(
+    shutil.which("pdftoppm") is None,
+    reason="Poppler is not installed or not on PATH",
+)
 def test_032():
     fpath = os.path.dirname(__file__) + os.sep + "work_order1.png"
     

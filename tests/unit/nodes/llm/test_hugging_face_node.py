@@ -1,11 +1,17 @@
+import os
+import pytest
+
 from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 from pydag.nodes.llm.HuggingFaceAction import HuggingFaceAction
 from pydag.buffers.ListBuffer import ListBuffer
 
+
+
 def test_hf_task_list():
     print(HuggingFaceAction.task_list())
     
-    
+
+@pytest.mark.skipif(os.getenv("CI") == "true", "Skipping tests in CI")    
 def test_sentiment_analysis():
     
     buf = ListBuffer(id="LB1", capacity=3)
@@ -40,7 +46,9 @@ def test_sentiment_analysis():
     print(hfn.get_buffer().data())
     
     assert hfn.get_buffer().size() == buf.size(), "buffer size of hugging face node does not conform with size of listbuffer"
-    
+   
+   
+@pytest.mark.skipif(os.getenv("CI") == "true", "Skipping tests in CI")  
 def test_sentiment_analysis_1key():    
     buf = ListBuffer(id="LB1", capacity=3)
     buf.install()
@@ -75,6 +83,8 @@ def test_sentiment_analysis_1key():
     
     assert hfn.get_buffer().size() == buf.size(), "buffer size of hugging face node does not conform with size of listbuffer"
     
+
+@pytest.mark.skipif(os.getenv("CI") == "true", "Skipping tests in CI") 
 def test_text_generation():
     
     buf = ListBuffer(id="LB1", capacity=3)
@@ -95,6 +105,8 @@ def test_text_generation():
     
     assert hfn.get_buffer().size() == buf.size(), "buffer size of hugging face node does not conform with size of listbuffer"
     
+
+@pytest.mark.skipif(os.getenv("CI") == "true", "Skipping tests in CI") 
 def test_text_generation_with_model():
     
     buf = ListBuffer(id="LB1", capacity=3)

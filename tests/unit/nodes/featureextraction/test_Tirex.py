@@ -23,7 +23,7 @@ def test_tirex_exec_produces_n_length():
     for i in range(10):
         time.sleep(0.5)  # Simulate some delay for signal sampling
         rocket.execute()
-        data = rocket.get_buffer().data(n=10, persistent=False)
+        data = rocket.get_buffer().data(n=n, persistent=False)
         if data is not None:
             assert type(data) == dict
             for key in data.keys():

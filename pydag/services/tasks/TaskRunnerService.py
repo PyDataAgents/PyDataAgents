@@ -45,7 +45,7 @@ class TaskRunnerService(ObserverService):
 
     def __post_init__(self):
         super().__post_init__()
-        self._tasks: list[dict[str, Any]] = []
+        self._tasks: list[dict[str, callable | Action]] = []
         self._input_types: list[list[type | None]] = []
         self._output_types: list[list[type | None]] = []
         self._input_fields: dict[str, type | None] = {}
