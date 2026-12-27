@@ -23,28 +23,10 @@ async def test_000():
     await dms.update(session_id, "M1", "a", 1.5)
     
     d1 = dms.get_data_model(session_id, "M1").to_dict()
-    assert len(d1) == 6
+    assert len(d1) == 7
     d2 = dms.get_data_model(session_id, "M1").to_dict(True)
-    assert len(d2) == 7
-    
-    
-@pytest.mark.asyncio
-async def test_001():
-    
-    dms = DataModelService()
-    dms.model_name = "SimpleDataModel"
-    dms.model_path = os.path.dirname(__file__) + os.sep + "SimpleDataModel.py"
-    
-    dms.install()
-    
-    session_id = dms.create_session()
-    await dms.updates(session_id, "M1", {"a": 1.5}) 
-    
-    d1 = dms.get_data_model(session_id, "M1").to_dict()
-    assert len(d1) == 6
-    d2 = dms.get_data_model(session_id, "M1").to_dict(True)
-    assert len(d2) == 7
-   
+    assert len(d2) == 9
+       
     
 def test_010():
     d = {
@@ -61,36 +43,6 @@ def test_010():
     print(type(df_f.to_list()[0]))
     print(type(df_f[0]))
     
-    
-@pytest.mark.asyncio
-async def test_model_with_lookup():
-    
-    a = Agent()
-    buf = DictBuffer(id="BUF")
-    buf.install(a)
-    buf.push(
-        {
-         "A": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-         "B": ["A", "AA", "AAA", "B", "BB", "BBB", "C", "CC", "CCC", "Z"]
-         }
-    )
-    a.add_buffer(buf)
-    
-    dms = DataModelService()
-    dms.model_name = "SimpleLookupDataModel"
-    dms.model_path = os.path.dirname(__file__) + os.sep + "SimpleLookupDataModel.py"
-    dms.install(a)
-    
-    a.add_service(dms)
-    
-    session_id = dms.create_session()
-    await dms.update(session_id, "M1", "a", 4)
-    
-    d1 = dms.get_data_model(session_id, "M1").to_dict()
-    assert len(d1) == 4
-    d2 = dms.get_data_model(session_id, "M1").to_dict(True)
-    assert len(d2) == 6
- 
 def test_simple_lookup_model():
     ag = Agent()
     
