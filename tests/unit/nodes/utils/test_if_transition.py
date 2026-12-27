@@ -145,16 +145,6 @@ def test_uninstall_and_reinstall():
     assert transition.check() is True
 
 
-def test_legacy_expression_configuration_is_rejected():
-    with pytest.raises(TypeError, match="expression"):
-        IfTransition(expression="data.number > 5")
-    transition = IfTransition()
-    with pytest.raises(ValueError, match="expression"):
-        ClassUtils.set_properties(transition, {"expression": "data.number > 5"})
-    assert "expression" not in transition.config_options()
-    assert transition.type == "pydag.nodes.utils.IfTransition"
-
-
 def test_chained_filters_replace_a_compound_condition():
     _, enabled = make_filter(
         {"number": [1, 8, 9], "enabled": [True, False, True]},

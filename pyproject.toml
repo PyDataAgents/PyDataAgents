@@ -31,6 +31,8 @@ dependencies = [
     "odata-query",
     "fastmcp",
     "bs4",
+    "jsonpath-ng",
+    "quickjs-ng"
 ]
 
 [project.optional-dependencies]
@@ -50,7 +52,6 @@ iiot = [
     "sounddevice",
     "paho-mqtt",
     "urllib3",
-    "jsonpath-ng",
     "python-snap7",
     "websocket-client",
     "pyserial",

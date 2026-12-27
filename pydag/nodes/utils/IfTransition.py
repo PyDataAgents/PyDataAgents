@@ -37,6 +37,11 @@ class IfTransition(BufferNode, Transition):
     }
     _UNARY_CONDITIONS: ClassVar[set[str]] = {"exists", "is_null", "is_not_null"}
 
+    def __post_init__(self):
+        super().__post_init__()
+        self._query = None
+        self._comparison_value = None
+    
     def _json_copy(self, value: Any) -> Any:
         """Detach JSON-compatible data, preserving Python's NaN/Inf values."""
         try:
