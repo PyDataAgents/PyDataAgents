@@ -15,7 +15,7 @@ def test_000():
         time.sleep(3)
 
         with urlopen(
-            f"http://localhost:{hhs}", timeout=5
+            f"http://localhost:{hhs.port}", timeout=5
         ) as response:
             assert response.status == 200
     finally:

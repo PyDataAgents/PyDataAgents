@@ -6,14 +6,13 @@ import pytest
 from pydag.services.vision.WebcamVideoRollbackService import WebcamVideoRollbackService
 from pydag.utils.FileUtils import FileUtils
 
-@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")
-
-
 def test_000(): 
     print(cv2.__file__)
     print(cv2.VideoWriter)
     print(cv2.VideoCapture)
-    
+
+
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skipped in CI environment")    
 def test_webcam_rollback_service():
     folder = os.path.dirname(__file__) + os.sep + "video"
     vlen = 1 * 3
