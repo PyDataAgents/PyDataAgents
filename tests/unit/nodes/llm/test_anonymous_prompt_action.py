@@ -157,14 +157,14 @@ TEXT_DE = """
 """
 
 
-@pytest.mark.skipif(spacy.util.is_package(EN_LG), reason="no spacy english package downloaded")    
+@pytest.mark.skipif(not spacy.util.is_package(EN_LG), reason="no spacy english package downloaded")    
 def test_000():
     apa = AnonymousPromptAction(lang="en")
     apa.install()
     new_text = apa._anonymize(TEXT_EN)
     print(new_text)    
 
-@pytest.mark.skipif(spacy.util.is_package(DE_LG), reason="no spacy german package downloaded")
+@pytest.mark.skipif(not spacy.util.is_package(DE_LG), reason="no spacy german package downloaded")
 def test_010():
     apa = AnonymousPromptAction(lang="de")
     try:
@@ -175,7 +175,7 @@ def test_010():
     new_text = apa._anonymize(TEXT_DE)
     print(new_text)
     
-@pytest.mark.skipif(spacy.util.is_package(DE_LG), reason="no spacy german package downloaded")
+@pytest.mark.skipif(not spacy.util.is_package(DE_LG), reason="no spacy german package downloaded")
 def test_020():
     buf = DictBuffer(index_enabled=False, timestamps_enabled=False)
     buf.install()
@@ -200,7 +200,7 @@ def test_020():
     
     print(apa.get_buffer().data())
 
-@pytest.mark.skipif(spacy.util.is_package(EN_LG), reason="no spacy english package downloaded")
+@pytest.mark.skipif(not spacy.util.is_package(EN_LG), reason="no spacy english package downloaded")
 def test_021():
     buf = DictBuffer(index_enabled=False, timestamps_enabled=False)
     buf.install()
