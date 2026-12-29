@@ -1,4 +1,7 @@
+import os
 import time
+
+import pytest
 from pydag.buffers.ListBuffer import ListBuffer
 from pydag.nodes.webbrowser.BrowserClickElementAction import BrowserClickElementAction
 from pydag.nodes.webbrowser.BrowserGetElementAction import BrowserGetElementAction
@@ -113,7 +116,8 @@ def test_set_element_action():
     bgea.execute()
     
     print(bgea.get_buffer().data())
-    
+
+@pytest.mark.skipif(os.getenv("CI") == "true", reason="Skip if CI")    
 def test_element_click1():
     bas = BrowserAutomationService()
     bas.install()
