@@ -9,13 +9,13 @@ on:
       - "pydag/**"
       - "tests/unit/**"
       - "pyproject.toml"
-  #push:
-  #  branches:
-  #    - develop
-  #  paths:
-  #    - "pydag/**"
-  #    - "tests/unit/**"
-  #    - "pyproject.toml"
+  push:
+    branches:
+      - develop
+    paths:
+      - "pydag/**"
+      - "tests/unit/**"
+      - "pyproject.toml"
 
 jobs:
   unit-tests:
@@ -39,7 +39,7 @@ jobs:
             ${{ runner.os }}-pip-
 
       - name: Install project dependencies
-        run: pip install ".[ui, iiot, docs, office, browser, cad, db, dsp, ocr, sftp, llm, vision, sim]"
+        run: pip install ".[all]"
 
       - name: Install pytest
         run: pip install pytest pytest-asyncio

@@ -44,6 +44,8 @@ ui = [
 
 dm = [
     "sympy",
+    "ross-rotordynamics",
+    "easyfea",
 ]
 
 iiot = [
@@ -55,6 +57,7 @@ iiot = [
     "python-snap7",
     "websocket-client",
     "pyserial",
+    "paramiko>=5.1.0,<6",
 ]
 
 docs = [
@@ -99,16 +102,6 @@ dsp = [
   "librosa",
 ]
 
-ocr = [
-  "pdf2image",
-  "pytesseract",
-  "pillow",
-]
-
-sftp = [
-  "paramiko>=5.1.0,<6",
-]
-
 llm = [
   "pypdf",
   "langchain>=1.7.0,<2",
@@ -132,16 +125,29 @@ llm = [
 
 vision= [
   "opencv-python",
-]
-
-sim = [
-  "ross-rotordynamics",
-  "easyfea",
+  "pdf2image",
+  "pytesseract",
+  "pillow",
 ]
 
 test = [
   "pytest>=8.4,<10",
   "pytest-asyncio>=1.5.0,<2",
+]
+
+all = [
+  "pydag[ui]",
+  "pydag[dm]",
+  "pydag[iiot]",
+  "pydag[docs]",
+  "pydag[office]",
+  "pydag[browser]",
+  "pydag[cad]",
+  "pydag[db]",
+  "pydag[dsp]",
+  "pydag[vision]",
+  "pydag[llm]", 
+  "pydag[test]",
 ]
 
 [tool.setuptools]
