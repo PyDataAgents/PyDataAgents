@@ -130,11 +130,6 @@ vision= [
   "pillow",
 ]
 
-test = [
-  "pytest>=8.4,<10",
-  "pytest-asyncio>=1.5.0,<2",
-]
-
 all = [
   "pydag[ui]",
   "pydag[dm]",
@@ -147,7 +142,6 @@ all = [
   "pydag[dsp]",
   "pydag[vision]",
   "pydag[llm]", 
-  "pydag[test]",
 ]
 
 [tool.setuptools]
