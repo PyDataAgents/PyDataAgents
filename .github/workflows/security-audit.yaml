@@ -74,7 +74,7 @@ jobs:
         shell: powershell
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+          REPORT_EMAIL: ${{ secrets.SECURITY_REPORT_MAIL }}
           REPORT_FROM: oboarding@resend.dev
         run: |
           $pipData = Get-Content pip-audit.json -Raw | ConvertFrom-Json
