@@ -68,3 +68,111 @@ jobs:
             }
           }
         shell: powershell
+
+      - name: Send security report via Resend
+        if: always()
+        shell: powershell
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+          REPORT_FROM: oboarding@resend.dev
+        run: |
+          $pipData = Get-Content pip-audit.json -Raw | ConvertFrom-Json
+          $banditData = Get-Content bandit.json -Raw | ConvertFrom-Json
+
+          # Count vulnerabilities
+          $pipCount = 0
+          foreach ($dep in $pipData.dependencies) {
+            $pipCount += $dep.vulns.Count
+          }
+
+          $banditCount = $banditData.results.Count
+          $total = $pipCount + $banditCount
+
+          # Build pip-audit HTML
+          $pipHtml = ""
+
+          foreach ($dep in $pipData.dependencies) {
+            foreach ($vuln in $dep.vulns) {
+              $pipHtml += "<tr><td>$($dep.name)</td><td>$($vuln.id)</td><td>$($vuln.description)</td></tr>"
+            }
+          }
+
+          if (!$pipHtml) {
+            $pipHtml = "<tr><td colspan='3'>No vulnerabilities found.</td></tr>"
+          }
+
+          # Build Bandit HTML
+          $banditHtml = ""
+
+          foreach ($issue in $banditData.results) {
+            $banditHtml += "<tr><td>$($issue.filename)</td><td>$($issue.line_number)</td><td>$($issue.issue_severity)</td><td>$($issue.issue_text)</td></tr>"
+          }
+
+          if (!$banditHtml) {
+            $banditHtml = "<tr><td colspan='4'>No security issues found.</td></tr>"
+          }
+
+          # GitHub Actions URL
+          $runUrl = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+
+          # Email HTML
+          $html = @"
+          <html>
+          <body style="font-family: Arial; color: #333;">
+            <h2>Weekly Security Audit</h2>
+
+            <p><b>Repository:</b> $env:GITHUB_REPOSITORY</p>
+            <p><b>Date:</b> $(Get-Date -Format 'yyyy-MM-dd HH:mm')</p>
+
+            <h3>Summary</h3>
+            <ul>
+              <li>pip-audit vulnerabilities: $pipCount</li>
+              <li>Bandit findings: $banditCount</li>
+              <li><b>Total findings: $total</b></li>
+            </ul>
+
+            <h3>pip-audit Results</h3>
+            <table border="1" cellpadding="8" cellspacing="0">
+              <tr><th>Package</th><th>ID</th><th>Description</th></tr>
+              $pipHtml
+            </table>
+
+            <h3>Bandit Results</h3>
+            <table border="1" cellpadding="8" cellspacing="0">
+              <tr><th>File</th><th>Line</th><th>Severity</th><th>Description</th></tr>
+              $banditHtml
+            </table>
+
+            <p><a href="$runUrl">View GitHub Actions Run</a></p>
+          </body>
+          </html>
+          "@
+
+          # Resend API request
+          $body = @{
+            from = $env:REPORT_FROM
+            to = @($env:REPORT_EMAIL)
+            subject = "Weekly Security Audit - $total Findings"
+            html = $html
+          } | ConvertTo-Json -Depth 10
+
+          $headers = @{
+            Authorization = "Bearer $env:RESEND_API_KEY"
+            "Content-Type" = "application/json"
+          }
+
+          try {
+            $response = Invoke-RestMethod `
+              -Uri "https://api.resend.com/emails" `
+              -Method Post `
+              -Headers $headers `
+              -Body $body
+
+            Write-Host "Security report sent successfully!"
+            Write-Host "Resend Email ID: $($response.id)"
+          }
+          catch {
+            Write-Error "Failed to send security report: $_"
+            throw
+          }
