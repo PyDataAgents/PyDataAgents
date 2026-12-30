@@ -380,20 +380,14 @@ class UIMaterialPage(UIPage):
     """Browse registered materials with OData filters and nested property details."""
 
     rows_per_page : int = field(default=15, metadata={"description": ""})
+    material_registry : MaterialRegistry = field(default=None, metadata={"description": ""})
+    path : str = field(default="/materials", metadata={"description": ""})
     
-    def __init__(self, material_registry: MaterialRegistry):
-        self._material_registry = material_registry
-        self.__post_init__()
-
-    def __post_init__(self):
-        super().__post_init__()
-        self.path = '/materials'
-
     def _render(self):
         self.add_css_head(CSS_HEAD)
         self.create_header('Material Registry', home_path='/')
         ui.label('Material Registry').classes('text-2xl font-bold')
-        materials : dict[str, Material] = self._material_registry.materials()
+        materials : dict[str, Material] = self.material_registry.materials()
         selected : Material = next(iter(materials.values()), None)
 
         with ui.row().classes('w-full items-start gap-4'):
@@ -554,7 +548,7 @@ class UIMaterialPage(UIPage):
 
         def run_search():
             try:
-                found = self._material_registry.search(filter_input.value or '')
+                found = self.material_registry.search(filter_input.value or '')
                 name_pattern = (name_like_input.value or '').strip()
                 if name_pattern:
                     regex = re.compile('^' + re.escape(name_pattern).replace('%', '.*').replace('_', '.') + '$', re.IGNORECASE)
