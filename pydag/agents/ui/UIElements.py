@@ -58,6 +58,8 @@ class UIPage():
         self._timer : ui.timer = None
      
     def register(self, agent_app : AgentApp):
+        """ Register this page with the agent application and set up its rendered UI
+            and refresh timer. It uses @ui.page to create a client instance of the UI """
         
         self._agent_app = agent_app
         

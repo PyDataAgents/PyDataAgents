@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any, Tuple, get_origin
 from nicegui import app, ui
 from nicegui.element import Element
+from nicegui.elements.upload import Upload
 
 from pydag.agents.app.AgentApp import AgentApp
 from pydag.agents.ui.UIException import UIException
@@ -102,7 +103,7 @@ class UIDataModelSearchPage(UIPage):
         self._routes : dict[str, str] = {}
     
     def register(self, agent_app : AgentApp):
-        """Register this page and each configured datamodel detail page."""
+        """ Register this page and each configured datamodel detail page."""
         super().register(agent_app)
         self._routes.clear()
         self.registry.install(self._agent_app.agent)
@@ -148,10 +149,12 @@ class UIDataModelSearchPage(UIPage):
                     cards.append((card, searchable_text))
                     if dmc.__name__ in self._routes:
                         ui.link(f'{k} öffnen', self._routes[k])
-                        #image_path = self._layout_dir / f'{formula_set.id}.png'
-                        #if image_path.is_file():
-                        #    image = ui.image(image_path).props('fit=contain').classes('w-full h-30 rounded')
-                        #    image.props['alt'] = formula_set.name or formula_set.id
+                        # check if image is available
+                        dm : DataModel = dmc()
+                        image_path = Path(dm.model_path.replace(".py", ".png"))
+                        if image_path.is_file():
+                            image = ui.image(image_path).props('fit=contain').classes('w-full h-30 rounded')
+                            image.props['alt'] = k or dm.alias
                         ui.label(k).classes('text-lg font-bold')
                         if dmc.__doc__:
                             ui.label(dmc.__doc__)
@@ -169,7 +172,6 @@ class UIDataModelPage(UIPage):
         
     def __post_init__(self):
         super().__post_init__()
-        self._columns : list[Element] = []
         self._ui_field_elements : dict[str, Element] = {}
         self._suspend_on_change: bool = False
         
@@ -180,8 +182,27 @@ class UIDataModelPage(UIPage):
             doc : str = dm.__doc__
             # add global css 
             ui.add_head_html(CSS_HEAD_DEFAULT)
+            upload_elements : list[Upload] = []
+            with ui.row().classes("w-full justify-end"):
+                ui.button(
+                    icon="delete",
+                    color="negative",
+                    on_click=lambda: self._clear_input_fields(dm, upload_elements),
+                ).props("flat round").tooltip("Clear all input fields")
             ui.label(doc)
-            self._create_fields(dm)
+            self._create_fields(dm, upload_elements)
+
+    def _clear_input_fields(self, dm: DataModel, upload_elements : list[Upload]):
+        self._suspend_on_change = True
+        try:
+            for name in dm.get_input_variables():
+                setattr(dm, name, None)
+            for name in dm.get_output_variables():
+                setattr(dm, name, None)
+            for upload in upload_elements:
+                upload.reset()
+        finally:
+            self._suspend_on_change = False
     
     def _on_model_compute(self, dm : DataModel, name : str):
         if self._suspend_on_change:
@@ -199,22 +220,21 @@ class UIDataModelPage(UIPage):
         finally:
             self._suspend_on_change = False
 
-    def _create_fields(self, dm : DataModel):        
+    def _create_fields(self, dm : DataModel, upload_elements : list[Upload]):
+        """Create the input and output field elements for a data model,
+            upload_elements is passed from _render() to append Upload Elements if required to collection for reset."""
         data_fields : Tuple[Field] = fields(dm.__class__)
         fi : Field
         input_vars : dict[str, str] = dm.get_input_variables()
         output_vars : dict[str, str] = dm.get_output_variables()
         
-        # go through all fields an search for design choices regarding number of columns and field groups       
-        for col in self._columns:
-            col.delete()
-        self._columns.clear()
         # clear any previously stored field elements to avoid duplicate event handlers
         self._ui_field_elements.clear()
+        col_elements : list[Element] = []
         with ui.row().classes("w-full"):
             for _ in range(0, self.columns):
                 col : Element = ui.column()
-                self._columns.append(col)
+                col_elements.append(col)
         
         divide_input_output : bool = False
         if self.columns == 2:
@@ -259,26 +279,26 @@ class UIDataModelPage(UIPage):
                         if g not in group_elems:
                             if divide_input_output:
                                 if n in input_vars:
-                                    with self._columns[0]:
+                                    with col_elements[0]:
                                         g_elem = ui.expansion(text = g, value = False)
                                         group_elems.update({g: g_elem})
                                 else:
-                                    with self._columns[1]:
+                                    with col_elements[1]:
                                         g_elem = ui.expansion(text = g, value = False)
                                         group_elems.update({g: g_elem})
                             else:
-                                with self._columns[c]:
+                                with col_elements[c]:
                                     g_elem = ui.expansion(text = g, value = False)
                                     group_elems.update({g: g_elem})
                         parent = group_elems[g]
                     else:
                         if divide_input_output:
                             if n in input_vars:
-                                parent = self._columns[0]
+                                parent = col_elements[0]
                             else:
-                                parent = self._columns[1]
+                                parent = col_elements[1]
                         else:
-                            parent = self._columns[c]
+                            parent = col_elements[c]
                     with parent:
                         if ut:
                             match ut:
@@ -309,6 +329,7 @@ class UIDataModelPage(UIPage):
                                         raise UIException("type table requires ui_options")
                                 case "file":
                                     elem = ui.upload(on_upload=lambda data, name=n, dm=dm: self._upload_handler(data=data, name=name, dm=dm))
+                                    upload_elements.append(elem)
                                 case "audio":
                                     elem = ui.audio(src=v).bind_source(target_object = dm, target_name = n)
                                     if o:
