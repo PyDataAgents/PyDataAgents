@@ -57,3 +57,6 @@ class DataModelRegistry(Registry):
             if any(keyword.lower() in dm_doc for keyword in keywords):
                 results.append(dm)
         return results
+    
+    def models(self) -> dict[str, DataModel]:
+        return self._datamodels
