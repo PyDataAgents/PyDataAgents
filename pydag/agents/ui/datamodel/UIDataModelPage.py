@@ -38,6 +38,14 @@ CSS_HEAD_DEFAULT = """
                         max-width: 100%;
                         border: 1px solid #d1d5db;
                     }
+
+                    .datamodel-sidebar {
+                        width: 0;
+                    }
+
+                    .datamodel-sidebar-expanded {
+                        width: 60px;
+                    }
                     
                     /* Light mode */
                     .datamodel-readonly .q-field__control {
@@ -183,14 +191,57 @@ class UIDataModelPage(UIPage):
             # add global css 
             ui.add_head_html(CSS_HEAD_DEFAULT)
             upload_elements : list[Upload] = []
-            with ui.row().classes("w-full justify-end"):
-                ui.button(
-                    icon="delete",
-                    color="negative",
-                    on_click=lambda: self._clear_input_fields(dm, upload_elements),
-                ).props("flat round").tooltip("Clear all input fields")
-            ui.label(doc)
-            self._create_fields(dm, upload_elements)
+            with ui.row().classes("w-full items-stretch no-wrap"):
+                with ui.column().classes("grow min-w-0"):
+                    ui.label(doc)
+                    self._create_fields(dm, upload_elements)
+                with ui.column().classes(
+                    "datamodel-sidebar relative shrink-0 self-stretch transition-all"
+                ) as sidebar:
+                    sidebar_expanded = False
+
+                    def expand_sidebar():
+                        nonlocal sidebar_expanded
+                        sidebar_expanded = True
+                        sidebar.classes(
+                            add="datamodel-sidebar-expanded border-l border-gray-300",
+                            remove="datamodel-sidebar",
+                        )
+                        collapsed_toggle.set_visibility(False)
+                        expanded_controls.set_visibility(True)
+
+                    def collapse_sidebar():
+                        nonlocal sidebar_expanded
+                        sidebar_expanded = False
+                        sidebar.classes(
+                            add="datamodel-sidebar",
+                            remove="datamodel-sidebar-expanded border-l border-gray-300",
+                        )
+                        expanded_controls.set_visibility(False)
+                        collapsed_toggle.set_visibility(True)
+
+                    collapsed_toggle = ui.button(
+                        icon="menu",
+                        on_click=expand_sidebar,
+                    ).props("flat dense").style(
+                        "position: absolute; top: 0; right: 0; transform: translateX(-100%); "
+                        "width: 20px; min-width: 20px; padding: 0"
+                    ).tooltip("Open menu")
+                    with ui.row().classes("w-full items-center justify-around") as expanded_controls:
+                        ui.button(
+                            icon="chevron_right",
+                            on_click=collapse_sidebar,
+                        ).props("flat dense").style(
+                            "width: 30px; min-width: 30px; padding: 0"
+                        ).tooltip("Collapse menu")
+                        ui.button(
+                            icon="delete",
+                            color="negative",
+                            on_click=lambda: self._clear_input_fields(dm, upload_elements),
+                        ).props("flat round").style(
+                            "width: 30px; min-width: 30px; padding: 0"
+                        ).tooltip("Clear all input fields")
+                    expanded_controls.set_visibility(sidebar_expanded)
 
     def _clear_input_fields(self, dm: DataModel, upload_elements : list[Upload]):
         self._suspend_on_change = True
