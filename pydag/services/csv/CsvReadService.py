@@ -6,13 +6,13 @@ from loguru import logger
 
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.buffers.Buffer import Buffer
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from pydag.utils.DataUtils import DataUtils
 from pydag.agents.Agent import Agent
 from pydag.utils.FileUtils import FileUtils
-from ..MappingType import MappingType
-from ..ReadService import ReadService
-from ..MappingService import MappingService
+from pydag.services.MappingType import MappingType
+from pydag.services.ReadService import ReadService
+from pydag.services.MappingService import MappingService
 
 
 class CsvReadMode(str, enum.Enum):

@@ -3,9 +3,9 @@ import pyads
 from loguru import logger
 
 
-from ..ServiceException import ServiceException
-from ..ReadService import ReadService
-from ..WriteService import WriteService
+from pydag.services.ServiceException import ServiceException
+from pydag.services.ReadService import ReadService
+from pydag.services.WriteService import WriteService
 from pydag.agents.Agent import Agent
 
 

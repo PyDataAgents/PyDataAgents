@@ -5,9 +5,9 @@ from pathlib import Path
 import os
 
 
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from pydag.agents.Agent import Agent
-from ..Service import Service
+from pydag.services.Service import Service
 
 EDM_VAULT_OBJECT = "ConisioLib.EdmVault"
 VAULT_SERIAL_GENERATOR = ""

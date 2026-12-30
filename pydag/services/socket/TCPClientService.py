@@ -3,7 +3,7 @@ import socket
 
 
 from pydag.agents.Agent import Agent
-from .ByteStreamService import ByteStreamService
+from pydag.services.socket.ByteStreamService import ByteStreamService
 
 @dataclass
 class TCPClientService(ByteStreamService):

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from .PublishService import PublishService
+from pydag.services.PublishService import PublishService
 from pydag.services.ServiceException import ServiceException
 from pydag.services.ObserverException import ObserverException
-from .MappingObserver import MappingObserver
+from pydag.services.MappingObserver import MappingObserver
 
 
 class PublishMappingObserver(MappingObserver):

@@ -8,8 +8,8 @@ from loguru import logger
 from pydag.nodes.TriggerAction import TriggerAction
 from pydag.utils.FileUtils import FileUtils
 from pydag.services.ThreadType import ThreadType
-from ..ObserverService import ObserverService
-from .StatemachineException import StatemachineException
+from pydag.services.ObserverService import ObserverService
+from pydag.services.statemachine.StatemachineException import StatemachineException
 from pydag.nodes.Node import Node
 
 if TYPE_CHECKING:

@@ -9,8 +9,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sentence_transformers import SentenceTransformer
 from langchain_community.vectorstores.utils import filter_complex_metadata
 from pydag.agents.AgentKeywords import AgentKeywords
-from ..Service import Service
-from ..ServiceException import ServiceException
+from pydag.services.Service import Service
+from pydag.services.ServiceException import ServiceException
 
 @dataclass
 class FileEmbeddingService(Service):

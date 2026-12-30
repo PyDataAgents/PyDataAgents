@@ -1,7 +1,7 @@
 from pydag.services.ServiceException import ServiceException
-from .ReadService import ReadService
+from pydag.services.ReadService import ReadService
 from pydag.services.ObserverException import ObserverException
-from .MappingObserver import MappingObserver
+from pydag.services.MappingObserver import MappingObserver
 
 class ReadMappingObserver(MappingObserver):
     """ `MappingObserver` for reading from sources

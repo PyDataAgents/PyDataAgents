@@ -8,11 +8,11 @@ from typing import Any, Callable
 import typing
 
 
-from ..ThreadType import ThreadType
-from ..ServiceException import ServiceException
-from ..Observer import Observer
+from pydag.services.ThreadType import ThreadType
+from pydag.services.ServiceException import ServiceException
+from pydag.services.Observer import Observer
 from pydag.agents.Agent import Agent
-from ..ObserverService import ObserverService
+from pydag.services.ObserverService import ObserverService
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.Action import Action
 from pydag.nodes.BufferNode import BufferNode

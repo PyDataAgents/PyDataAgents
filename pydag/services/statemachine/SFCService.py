@@ -5,15 +5,15 @@ from typing import TYPE_CHECKING
 from pydag.nodes.NodeException import NodeException
 
 
-from ..ObserverException import ObserverException
+from pydag.services.ObserverException import ObserverException
 from pydag.agents.AgentStates import AgentElementState, ServiceState
 from pydag.nodes.utils.StopAction import StopAction
-from .StatemachineService import StatemachineService
+from pydag.services.statemachine.StatemachineService import StatemachineService
 from pydag.nodes.Action import Action
 from pydag.nodes.Node import Node
-from .StatemachineException import StatemachineException
+from pydag.services.statemachine.StatemachineException import StatemachineException
 from pydag.nodes.Transition import Transition
-from ..Observer import Observer
+from pydag.services.Observer import Observer
 from pydag.nodes.utils.JoinTransition import JoinTransition
 
 if TYPE_CHECKING:

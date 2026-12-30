@@ -2,9 +2,9 @@ from __future__ import annotations
 from loguru import logger
 
 
-from .LogStore import LogEntry, LogStore
-from .SQLiteLogStore import SQLiteLogStore
-from .InMemoryLogStore import InMemoryLogStore
+from pydag.utils.logs.LogStore import LogEntry, LogStore
+from pydag.utils.logs.SQLiteLogStore import SQLiteLogStore
+from pydag.utils.logs.InMemoryLogStore import InMemoryLogStore
 
 def logstore_sink(message):
     """ """

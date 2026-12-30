@@ -2,7 +2,7 @@ from __future__ import annotations
 from collections import deque
 from threading import Lock
 
-from .LogStore import LogEntry, LogStore
+from pydag.utils.logs.LogStore import LogEntry, LogStore
 
 class InMemoryLogStore(LogStore):
     def __init__(self, max_entries=1000):

@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 
 
-from..NodeException import NodeException
+from pydag.nodes.NodeException import NodeException
 from pydag.services.office.MSGraphService import MSGraphService
 from pydag.nodes.ServiceNode import ServiceNode
 from pydag.nodes.Action import Action

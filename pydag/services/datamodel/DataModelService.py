@@ -12,11 +12,11 @@ import asyncio
 
 from pydag.buffers.Buffer import Buffer
 from pydag.utils.ClassUtils import ClassUtils
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from pydag.utils.FileUtils import FileUtils
 from pydag.agents.Agent import Agent
-from ..Service import Service
-from .DataModel import DataModel
+from pydag.services.Service import Service
+from pydag.services.datamodel.DataModel import DataModel
 
 class DataModelSession():
     

@@ -4,7 +4,7 @@ import socketserver
 import threading
 from loguru import logger
 
-from ..Service import Service
+from pydag.services.Service import Service
 
 def make_handler(html : str):
     class HTMLHandler(SimpleHTTPRequestHandler):

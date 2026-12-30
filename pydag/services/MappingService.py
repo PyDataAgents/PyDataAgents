@@ -4,13 +4,13 @@ from typing import TYPE_CHECKING
 from loguru import logger
 
 
-from .ThreadType import ThreadType
+from pydag.services.ThreadType import ThreadType
 from pydag.utils.StringUtils import StringUtils
-from .Service import Service
+from pydag.services.Service import Service
 from pydag.services.ServiceException import ServiceException
 from pydag.buffers.Buffer import Buffer
-from .MappingObserver import MappingObserver
-from .MappingType import MappingType
+from pydag.services.MappingObserver import MappingObserver
+from pydag.services.MappingType import MappingType
 from pydag.services.ObserverService import ObserverService
 
 if TYPE_CHECKING:
@@ -39,14 +39,14 @@ class MappingService(ObserverService):
         self._buffers : dict[str, Buffer] = dict()
         
     def _on_install(self, agent : Agent = None):
-        from .PublishService import PublishService
-        from .SubscribeService import SubscribeService
-        from .WriteService import WriteService
-        from .ReadService import ReadService        
-        from .PublishMappingObserver import PublishMappingObserver
-        from .ReadMappingObserver import ReadMappingObserver
-        from .SubscribeMappingObserver import SubscribeMappingObserver
-        from .WriteMappingObserver import WriteMappingObserver
+        from pydag.services.PublishService import PublishService
+        from pydag.services.SubscribeService import SubscribeService
+        from pydag.services.WriteService import WriteService
+        from pydag.services.ReadService import ReadService
+        from pydag.services.PublishMappingObserver import PublishMappingObserver
+        from pydag.services.ReadMappingObserver import ReadMappingObserver
+        from pydag.services.SubscribeMappingObserver import SubscribeMappingObserver
+        from pydag.services.WriteMappingObserver import WriteMappingObserver
         # assemble buffers from agent
         if len(self._buffers) == 0:
             if agent is not None:

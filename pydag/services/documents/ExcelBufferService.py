@@ -3,10 +3,10 @@ from dataclasses import dataclass, field
 from openpyxl import load_workbook
 import pandas as pd
 
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from pydag.utils.FileUtils import FileUtils
 from pydag.buffers.DictBuffer import DictBuffer
-from ..Service import Service
+from pydag.services.Service import Service
 from pydag.agents.Agent import Agent
 
 

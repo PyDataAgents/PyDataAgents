@@ -2,11 +2,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-from ..ObserverException import ObserverException
+from pydag.services.ObserverException import ObserverException
 from pydag.agents.Agent import Agent
 from pydag.nodes.Transition import Transition
-from .StatemachineService import StatemachineService
-from ..Observer import Observer
+from pydag.services.statemachine.StatemachineService import StatemachineService
+from pydag.services.Observer import Observer
 from pydag.nodes.Action import Action
 
 

@@ -4,8 +4,8 @@ from dataclasses import dataclass
 
 from pydag.utils.FileUtils import FileUtils
 from pydag.agents.AgentElement import AgentElement
-from ..Observer import Observer
-from ..ObserverService import ObserverService
+from pydag.services.Observer import Observer
+from pydag.services.ObserverService import ObserverService
 
 
 class PersistObserver(Observer):

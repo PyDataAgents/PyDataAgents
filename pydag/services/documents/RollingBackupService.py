@@ -5,11 +5,11 @@ from pathlib import Path
 import shutil
 from loguru import logger
 
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from pydag.utils.FileUtils import FileUtils
-from ..Observer import Observer
+from pydag.services.Observer import Observer
 from pydag.agents.Agent import Agent
-from ..ObserverService import ObserverService
+from pydag.services.ObserverService import ObserverService
 
 class DiscardMode(str, enum.Enum):
     EQUIDISTANT = "equidistant"

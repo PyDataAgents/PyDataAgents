@@ -8,7 +8,7 @@ import webbrowser
 import requests
 from loguru import logger
 
-from ..webserver.HttpHTMLService import HttpHTMLService
+from pydag.services.webserver.HttpHTMLService import HttpHTMLService
 from pydag.agents.Agent import Agent
 from pydag.services.ServiceException import ServiceException
 from pydag.services.Service import Service

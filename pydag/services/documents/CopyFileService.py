@@ -5,7 +5,7 @@ import os
 from pydag.agents.Agent import Agent
 from pydag.utils.TimeUtils import TimeUtils
 from pydag.utils.FileUtils import FileUtils
-from ..Observer import Observer
+from pydag.services.Observer import Observer
 from pydag.services.ThreadType import ThreadType
 from pydag.services.ObserverService import ObserverService
 

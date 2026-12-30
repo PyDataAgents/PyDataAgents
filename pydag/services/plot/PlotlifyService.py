@@ -5,7 +5,7 @@ from loguru import logger
 from pydag.buffers.Buffer import Buffer
 from pydag.services.ServiceException import ServiceException
 from pydag.services.Service import Service
-from .PlotlyElements import Color, FillType, Mode, PlotType, Plotly, PlotlyDocument, Trace
+from pydag.services.plot.PlotlyElements import Color, FillType, Mode, PlotType, Plotly, PlotlyDocument, Trace
 
 
 class PlotlifyService(Service):

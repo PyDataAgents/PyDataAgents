@@ -2,9 +2,9 @@ from dataclasses import dataclass, field
 import serial
 
 
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from pydag.agents.Agent import Agent
-from .ByteStreamService import ByteStreamService
+from pydag.services.socket.ByteStreamService import ByteStreamService
 
 
 @dataclass

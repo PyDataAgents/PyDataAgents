@@ -3,10 +3,10 @@ import snap7
 from snap7.type import Areas
 
 
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from pydag.agents.Agent import Agent
-from ..ReadService import ReadService
-from ..WriteService import WriteService
+from pydag.services.ReadService import ReadService
+from pydag.services.WriteService import WriteService
 from pydag.buffers.DataType import DataType
 
 @dataclass

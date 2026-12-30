@@ -5,11 +5,11 @@ from loguru import logger
 
 from pydag.agents.AgentElementException import AgentElementException
 from pydag.agents.AgentStates import AgentElementState
-from ..ThreadType import ThreadType
-from ..MappingService import MappingService
-from ..Observer import Observer
+from pydag.services.ThreadType import ThreadType
+from pydag.services.MappingService import MappingService
+from pydag.services.Observer import Observer
 from pydag.agents.Agent import Agent
-from ..ObserverService import ObserverService
+from pydag.services.ObserverService import ObserverService
 
 
 class RestartObserver(Observer):

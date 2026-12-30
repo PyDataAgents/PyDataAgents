@@ -9,8 +9,8 @@ from loguru import logger
 from matplotlib import lines
 
 from pydag.agents.AgentElement import AgentElement
-from .ClassUtils import ClassUtils
-from .TimeUtils import TimeUtils
+from pydag.utils.ClassUtils import ClassUtils
+from pydag.utils.TimeUtils import TimeUtils
 
 ICON_FOLDER = "element_icons"
 

@@ -1,7 +1,7 @@
 from pydag.services.ServiceException import ServiceException
-from .WriteService import WriteService
+from pydag.services.WriteService import WriteService
 from pydag.services.ObserverException import ObserverException
-from .MappingObserver import MappingObserver
+from pydag.services.MappingObserver import MappingObserver
 
 
 class WriteMappingObserver(MappingObserver):

@@ -15,7 +15,7 @@ from langchain_community.vectorstores.utils import filter_complex_metadata
 from langchain_core.runnables import RunnableMap
 from pydag.agents.AgentKeywords import AgentKeywords
 
-from ..llm.LLMService import LLMService
+from pydag.services.llm.LLMService import LLMService
 from pydag.utils.LLMUtils import build_message_history_input, compile_message_history_graph, get_message_content
 from pydag.services.ServiceException import ServiceException
 

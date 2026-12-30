@@ -1,5 +1,5 @@
 #import dash
-from ..Service import Service
+from pydag.services.Service import Service
 
 
 class DashPlotService(Service):

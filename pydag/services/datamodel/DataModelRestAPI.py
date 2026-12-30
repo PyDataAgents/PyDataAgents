@@ -2,9 +2,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Body, HTTPException, Path
 
 
-from ..Service import Service
+from pydag.services.Service import Service
 from pydag.agents.Agent import Agent
-from .DataModelService import DataModelService
+from pydag.services.datamodel.DataModelService import DataModelService
 
 class DataModelRestAPI:
     """

@@ -3,9 +3,9 @@ from fastapi import APIRouter, Path, Query
 from loguru import logger
 
 from pydag.agents.Agent import Agent
-from ..llm.LLMSQLService import LLMSQLService
-from ..llm.LLMService import LLMService
-from ..llm.RAGService import RAGService
+from pydag.services.llm.LLMSQLService import LLMSQLService
+from pydag.services.llm.LLMService import LLMService
+from pydag.services.llm.RAGService import RAGService
 
 
 class LLMRestAPI:

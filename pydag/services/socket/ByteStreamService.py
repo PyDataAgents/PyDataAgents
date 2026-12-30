@@ -4,9 +4,9 @@ import re
 import struct
 from typing import Union
 
-from ..ServiceException import ServiceException
-from ..WriteService import WriteService
-from ..ReadService import ReadService
+from pydag.services.ServiceException import ServiceException
+from pydag.services.WriteService import WriteService
+from pydag.services.ReadService import ReadService
 
 SCHEMA_SIZES = {
     'i': 4,  # int

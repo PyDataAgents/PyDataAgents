@@ -3,9 +3,9 @@ import json
 import paho.mqtt.client as mqtt
 
 
-from ..ServiceException import ServiceException
-from ..SubscribeService import SubscribeService
-from ..WriteService import WriteService
+from pydag.services.ServiceException import ServiceException
+from pydag.services.SubscribeService import SubscribeService
+from pydag.services.WriteService import WriteService
 from pydag.agents.Agent import Agent
 from pydag.utils.StringUtils import StringUtils
 

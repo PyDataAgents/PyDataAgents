@@ -4,7 +4,7 @@ import win32com.client
 import pythoncom
 from loguru import logger
 
-from ..Service import Service
+from pydag.services.Service import Service
 from pydag.agents.Agent import Agent
 
 

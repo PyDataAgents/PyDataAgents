@@ -9,7 +9,7 @@ from langchain_community.utilities import SQLDatabase
 from langchain_community.tools.sql_database.tool import QuerySQLDatabaseTool
 
 from pydag.services.ServiceException import ServiceException
-from .LLMService import LLMService, ModelProvider
+from pydag.services.llm.LLMService import LLMService, ModelProvider
 
 class State(TypedDict):
     question : str

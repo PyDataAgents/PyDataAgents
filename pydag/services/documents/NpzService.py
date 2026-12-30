@@ -4,12 +4,12 @@ import numpy as np
 
 from pydag.agents.Agent import Agent
 from pydag.utils.DataUtils import DataUtils
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from pydag.buffers.Buffer import Buffer
 from pydag.buffers.ListBuffer import ListBuffer
 from pydag.buffers.DictBuffer import DictBuffer
 from pydag.utils.FileUtils import FileUtils
-from ..ReadService import ReadService
+from pydag.services.ReadService import ReadService
 
 
 @dataclass

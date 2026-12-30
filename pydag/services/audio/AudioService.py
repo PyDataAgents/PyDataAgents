@@ -4,9 +4,9 @@ import numpy as np
 from loguru import logger
 
 
-from ..SubscribeService import SubscribeService
+from pydag.services.SubscribeService import SubscribeService
 from pydag.agents.Agent import Agent
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 
 
 @dataclass

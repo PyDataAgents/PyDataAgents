@@ -5,8 +5,8 @@ import uvicorn
 from starlette.applications import Starlette
 from starlette.staticfiles import StaticFiles
 
-from ..Service import Service
-from ..ServiceException import ServiceException
+from pydag.services.Service import Service
+from pydag.services.ServiceException import ServiceException
 
 
 def create_asgi(root: str, port : int):

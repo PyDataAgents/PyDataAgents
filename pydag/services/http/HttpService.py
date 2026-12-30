@@ -3,10 +3,10 @@ import json
 import jsonpath_ng
 import urllib3
 
-from ..MappingService import MappingService
-from ..ServiceException import ServiceException
-from ..WriteService import WriteService
-from ..ReadService import ReadService
+from pydag.services.MappingService import MappingService
+from pydag.services.ServiceException import ServiceException
+from pydag.services.WriteService import WriteService
+from pydag.services.ReadService import ReadService
 from pydag.agents.Agent import Agent
 from pydag.buffers.ListBuffer import ListBuffer
 from pydag.buffers.DictBuffer import DictBuffer

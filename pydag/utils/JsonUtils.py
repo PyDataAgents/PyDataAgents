@@ -1,7 +1,7 @@
 import json
 from typing import Any
 
-from .FileUtils import FileUtils
+from pydag.utils.FileUtils import FileUtils
 
 
 def _reject_constant(value: str) -> None:

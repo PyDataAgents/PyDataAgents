@@ -3,7 +3,7 @@ from langchain_core.tools import tool
 from langchain_classic.agents import initialize_agent, AgentType
 
 
-from ..llm.LLMService import LLMService
+from pydag.services.llm.LLMService import LLMService
 
 
 tavily_tool = None

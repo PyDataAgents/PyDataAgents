@@ -4,8 +4,8 @@ import cv2
 
 
 from pydag.buffers.Buffer import Buffer
-from ..ServiceException import ServiceException
-from ..ReadService import ReadService
+from pydag.services.ServiceException import ServiceException
+from pydag.services.ReadService import ReadService
 from pydag.agents.Agent import Agent
 
 

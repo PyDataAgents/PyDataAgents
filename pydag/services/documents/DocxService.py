@@ -2,11 +2,11 @@ from dataclasses import dataclass, field
 
 from docform import DocxTemplate
 
-from ..ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from pydag.agents.Agent import Agent
 from pydag.utils.FileUtils import FileUtils
 from pydag.utils.DataUtils import DataUtils
-from ..WriteService import WriteService
+from pydag.services.WriteService import WriteService
 
 
 @dataclass
