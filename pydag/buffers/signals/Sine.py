@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from pydag.buffers.signals import Signal
+from pydag.buffers.signals.Signal import Signal
 from pydag.utils.MathUtils import MathUtils
 
 @dataclass

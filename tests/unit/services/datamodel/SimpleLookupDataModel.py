@@ -7,6 +7,7 @@ from pydag.services.datamodel.DataModel import DataModel
 
 @dataclass
 class SimpleLookupDataModel(DataModel):
+    """ A simple `DataMdodel` with lookup functionality """
     
     a : float = field(default=None, metadata={"description": "variable 1"})
     b : float = field(default=None, metadata={"description": "variable 2"})

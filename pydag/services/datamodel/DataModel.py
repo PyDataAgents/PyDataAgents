@@ -1,8 +1,6 @@
-from abc import ABC
 import ast
 from dataclasses import Field, dataclass, field, fields
 import inspect
-import os
 from pathlib import Path
 from typing import Any
 import uuid
@@ -16,7 +14,7 @@ from pydag.utils.DataUtils import DataUtils
 from pydag.utils.ClassUtils import ClassUtils
 
 @dataclass
-class DataModel(ABC):
+class DataModel():
     """ base class for data models, which are used to define computational methods, as well as the properties of the model itself.
     The data model can be used to build physics based models, data models for web ui, cad configurators and more ... 
     For the UI generation, the following metadata properties are used:

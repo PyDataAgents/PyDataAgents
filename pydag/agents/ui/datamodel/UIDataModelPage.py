@@ -98,23 +98,25 @@ class UIDataModelSearchPage(UIPage):
     registry : DataModelRegistry = field(default=None, metadata={"description": ""})
     
     def __post_init__(self):
+        super().__post_init__()
         self._routes : dict[str, str] = {}
     
-    def register(self, agent_app : AgentApp) -> None:
+    def register(self, agent_app : AgentApp):
         """Register this page and each configured datamodel detail page."""
+        super().register(agent_app)
         self._routes.clear()
-        dm : DataModel
-        for dm in self.registry.models():
-            page = UIDataModelPage(path=self.path + "/" + dm.alias)
+        self.registry.install(self._agent_app.agent)
+        for k, dmc in self.registry.models().items():
+            dm : DataModel = dmc()
+            page = UIDataModelPage(path=self.path + "/" + k, model_path=dm.model_path)
             if page.path not in self._routes:
                 page.register(agent_app)
-                self._routes[dm.alias] = page.path
-        super().register(agent_app)
+                self._routes[k] = page.path
     
     def _render(self):
         self.create_header(f"{DataModel.__name__}s")
         ui.label(f"{DataModel.__name__}s").classes('text-2xl font-bold')
-        models = list(self.registry.models())
+        models : dict[str, type] = self.registry.models()
         count = ui.label(f'{len(models)} Modelle in {self.registry.__class__.__name__}')
         cards = []
 
@@ -129,31 +131,30 @@ class UIDataModelSearchPage(UIPage):
             empty.set_visibility(visible_count == 0)
 
         ui.input(
-            f"{DataModel.__class__.__name__}s suchen",
+            f"{DataModel.__name__}s suchen",
             placeholder="Alias, Beschreibung, Modellname",
             on_change=filter_cards
         ).props('outlined clearable').classes('w-full')
         empty = ui.label(f'Keine {DataModel.__name__}s gefunden.').classes('datamodel-muted')
         empty.set_visibility(not models)
         with ui.grid(columns=4).classes('w-full gap-4 items-stretch'):
-            dm : DataModel
-            for dm in models:
+            dmc : type
+            for k, dmc in models.items():
                 searchable_text = ' '.join([
-                    dm.alias or '',
-                    dm.__doc__ or '',
-                    dm.__class__.__name__ or ''
+                    dmc.__name__ or '',
+                    dmc.__doc__ or ''
                 ]).casefold()
                 with ui.card().classes('w-full min-w-0 h-full') as card:
                     cards.append((card, searchable_text))
-                    if dm.alias in self._routes:
-                        ui.link(f'{DataModel.__name__} öffnen', self._routes[dm.alias])
+                    if dmc.__name__ in self._routes:
+                        ui.link(f'{k} öffnen', self._routes[k])
                         #image_path = self._layout_dir / f'{formula_set.id}.png'
                         #if image_path.is_file():
                         #    image = ui.image(image_path).props('fit=contain').classes('w-full h-30 rounded')
                         #    image.props['alt'] = formula_set.name or formula_set.id
-                        ui.label(dm.alias).classes('text-lg font-bold')
-                        if dm.__doc__:
-                            ui.label(dm.__doc__)
+                        ui.label(k).classes('text-lg font-bold')
+                        if dmc.__doc__:
+                            ui.label(dmc.__doc__)
                     else:
                         ui.label('Für dieses Modell ist noch kein Formular vorhanden.').classes('datamodel-muted')
 
@@ -284,8 +285,8 @@ class UIDataModelPage(UIPage):
                                 case "image":
                                     fname = Path(v).name
                                     app.add_static_file(local_file=v, url_path=f"assets/images/{fname}")
+                                    style_str : str = None                                                                            
                                     if o:
-                                        style_str : str = None
                                         if "height" in o:
                                             style_str = f"height:{o['height']}"
                                         elif "width" in o:

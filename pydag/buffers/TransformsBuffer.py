@@ -9,7 +9,7 @@ class TransformsBuffer(ListBuffer):
     It is used to transform data from one format to another.
     """
     
-    transformations : list[ObjectTransformation] = field(default=[], metadata = {"description": "List of transformations to apply to the data"})
+    transformations : list[ObjectTransformation] = field(default_factory=list, metadata = {"description": "List of transformations to apply to the data"})
         
     def push(self, elements : list):
         transformed_elements = elements

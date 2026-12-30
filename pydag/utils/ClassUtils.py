@@ -7,6 +7,7 @@ import sys
 import inspect
 from types import FunctionType
 from typing import Any, get_type_hints
+from loguru import logger
 
 from pydag.utils.logs.LogUtils import log_progress
 
@@ -329,15 +330,21 @@ class ClassUtils:
         spec = importlib.util.spec_from_file_location(module_name, path)
         module = importlib.util.module_from_spec(spec)
         sys.modules[module_name] = module
-        spec.loader.exec_module(module)
+        try:
+            spec.loader.exec_module(module)
+        except Exception as e:
+            logger.error(e)
+            return None
         # Fetch class by name
         try:
-            cls = getattr(module, class_name)
+            clazz = getattr(module, class_name)
         except AttributeError as e:
-            cls = None
-        if inspect.isclass(cls):
-            return cls
+            #logger.error(e)
+            return None
+        if inspect.isclass(clazz):
+            return clazz
         else:
+            #logger.error(f"{str(clazz)} is not a class")
             return None
 
     @staticmethod

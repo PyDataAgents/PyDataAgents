@@ -17,7 +17,7 @@ class DataModelRegistry(Registry):
     
     def __post_init__(self):
         super().__post_init__()
-        self._datamodels : dict[str, DataModel] = {}
+        self._datamodels : dict[str, type] = {}
     
     def _on_install(self, agent : Agent = None):
         fo : str
@@ -53,5 +53,5 @@ class DataModelRegistry(Registry):
                 results.append(dm)
         return results
     
-    def models(self) -> dict[str, DataModel]:
+    def models(self) -> dict[str, type]:
         return self._datamodels

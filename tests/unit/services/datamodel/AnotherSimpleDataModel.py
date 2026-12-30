@@ -3,6 +3,7 @@ from pydag.services.datamodel.DataModel import DataModel
 
 @dataclass
 class AnotherSimpleDataModel(DataModel):
+    """ Another simple `Datamodel`"""
     
     x : int = field(default=None, metadata={"description": "variable 1"})
     y : float = field(default=None, metadata={"description": "variable 2"})
