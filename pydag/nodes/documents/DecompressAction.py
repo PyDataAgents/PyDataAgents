@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
 
 
-from ...utils.FileUtils import FileUtils
-from ...nodes.Action import Action
-from ...nodes.NodeException import NodeException
+from pydag.utils.FileUtils import FileUtils
+from pydag.nodes.Action import Action
+from pydag.nodes.NodeException import NodeException
 
 
 @dataclass

@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
-from ...buffers.Buffer import Buffer
-from ..Action import Action
-from ..AgentNode import AgentNode
-from ...utils.ClassUtils import ClassUtils
-from ..NodeException import NodeException
+from pydag.buffers.Buffer import Buffer
+from pydag.nodes.Action import Action
+from pydag.nodes.AgentNode import AgentNode
+from pydag.utils.ClassUtils import ClassUtils
+from pydag.nodes.NodeException import NodeException
 
 @dataclass
 class AddBufferAction(AgentNode, Action):

@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
 
-from ..NodeException import NodeException
-from ..Action import Action
-from ..BufferNode import BufferNode
-from ...utils.FileUtils import FileUtils
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
+from pydag.utils.FileUtils import FileUtils
 
 @dataclass
 class CopyFilesAction(BufferNode, Action):

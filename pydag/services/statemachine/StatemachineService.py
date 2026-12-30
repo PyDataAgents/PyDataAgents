@@ -5,15 +5,15 @@ from typing import TYPE_CHECKING
 from loguru import logger
 
 
-from ...nodes.TriggerAction import TriggerAction
-from ...utils.FileUtils import FileUtils
-from ...services.ThreadType import ThreadType
+from pydag.nodes.TriggerAction import TriggerAction
+from pydag.utils.FileUtils import FileUtils
+from pydag.services.ThreadType import ThreadType
 from ..ObserverService import ObserverService
 from .StatemachineException import StatemachineException
-from ...nodes.Node import Node
+from pydag.nodes.Node import Node
 
 if TYPE_CHECKING:
-    from ...agents.Agent import Agent
+    from pydag.agents.Agent import Agent
    
 @dataclass
 class StatemachineService(ObserverService):

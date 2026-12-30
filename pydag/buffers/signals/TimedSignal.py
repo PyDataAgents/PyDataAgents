@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 
-from ...utils.TimeUtils import TimeUtils
-from ...buffers.signals.Signal import Signal
+from pydag.utils.TimeUtils import TimeUtils
+from pydag.buffers.signals.Signal import Signal
 
 
 @dataclass

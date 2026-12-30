@@ -4,8 +4,8 @@ from email.mime.text import MIMEText
 import smtplib
 from loguru import logger
 
-from ..NodeException import NodeException
-from ..Action import Action
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.Action import Action
 
 
 @dataclass

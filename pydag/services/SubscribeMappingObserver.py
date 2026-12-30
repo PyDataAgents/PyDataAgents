@@ -1,6 +1,6 @@
 from .SubscribeService import SubscribeService
-from .ServiceException import ServiceException
-from .ObserverException import ObserverException
+from pydag.services.ServiceException import ServiceException
+from pydag.services.ObserverException import ObserverException
 from .MappingObserver import MappingObserver
 
 class SubscribeMappingObserver(MappingObserver):

@@ -2,9 +2,9 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 
-from ...utils.DataUtils import DataUtils
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.utils.DataUtils import DataUtils
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

@@ -5,10 +5,10 @@ import struct
 import threading
 from loguru import logger
 
-from ...ServiceException import ServiceException
-from ...SubscribeService import SubscribeService
-from ....agents.AgentStates import AgentElementState
-from ....buffers.Buffer import Buffer
+from pydag.services.ServiceException import ServiceException
+from pydag.services.SubscribeService import SubscribeService
+from pydag.agents.AgentStates import AgentElementState
+from pydag.buffers.Buffer import Buffer
 
 MSG_ID_BYTES : int = 2
 MSG_ID_FORMAT : str = "<h"

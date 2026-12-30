@@ -1,5 +1,5 @@
-from ..Transition import Transition
-from .CountAction import CountAction
+from pydag.nodes.Transition import Transition
+from pydag.nodes.utils.CountAction import CountAction
 
 
 class CountTransition(Transition):

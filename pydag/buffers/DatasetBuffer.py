@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 import os
 
-from ..buffers.BufferException import BufferException
-from ..agents.Agent import Agent
-from .DictBuffer import DictBuffer
+from pydag.buffers.BufferException import BufferException
+from pydag.agents.Agent import Agent
+from pydag.buffers.DictBuffer import DictBuffer
 
 class DatasetNames(str, enum.Enum):
     ArrowHead = "ArrowHead"

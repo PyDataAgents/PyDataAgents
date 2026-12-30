@@ -6,8 +6,8 @@ from pydag.buffers.DictBuffer import DictBuffer
 from pydag.nodes.NodeException import NodeException
 
 
-from ...nodes.Action import Action
-from ...nodes.BufferNode import BufferNode
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

@@ -8,7 +8,7 @@ from typing import List, Dict, Set
 from loguru import logger
 from matplotlib import lines
 
-from ..agents.AgentElement import AgentElement
+from pydag.agents.AgentElement import AgentElement
 from .ClassUtils import ClassUtils
 from .TimeUtils import TimeUtils
 

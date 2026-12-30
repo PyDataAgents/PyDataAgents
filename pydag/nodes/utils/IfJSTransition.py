@@ -3,10 +3,10 @@ from dataclasses import dataclass, field
 import quickjs
 
 
-from ...agents.Agent import Agent
-from ..BufferNode import BufferNode
-from ..NodeException import NodeException
-from ..Transition import Transition
+from pydag.agents.Agent import Agent
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.Transition import Transition
 
 
 @dataclass

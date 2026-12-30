@@ -4,7 +4,7 @@ from fastapi import APIRouter, Body, Path, HTTPException
 
 from pydag.services.Service import Service
 
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from ..tasks.TaskRunnerService import TaskRunnerService
 
 

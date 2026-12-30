@@ -1,5 +1,5 @@
-from ..Node import Node
-from ..Action import Action
+from pydag.nodes.Node import Node
+from pydag.nodes.Action import Action
 
 
 class StopAction(Action):

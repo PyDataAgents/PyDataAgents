@@ -4,11 +4,11 @@ from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 from loguru import logger
 
-from ...services.ServiceException import ServiceException
-from ...buffers.Buffer import Buffer
-from ...agents.Agent import Agent
-from ...buffers.DictBuffer import DictBuffer
-from ...services.Service import Service
+from pydag.services.ServiceException import ServiceException
+from pydag.buffers.Buffer import Buffer
+from pydag.agents.Agent import Agent
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.services.Service import Service
 
 
 @dataclass

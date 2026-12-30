@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
-from ..buffers.Buffer import Buffer
-from ..services.Observer import Observer
+from pydag.buffers.Buffer import Buffer
+from pydag.services.Observer import Observer
 
 
 @dataclass

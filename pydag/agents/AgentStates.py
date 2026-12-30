@@ -1,7 +1,7 @@
 from collections import deque
 from enum import Enum
 
-from ..utils.TimeUtils import TimeUtils
+from pydag.utils.TimeUtils import TimeUtils
 
 
 class AgentElementState():

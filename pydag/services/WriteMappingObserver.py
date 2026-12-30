@@ -1,6 +1,6 @@
-from .ServiceException import ServiceException
+from pydag.services.ServiceException import ServiceException
 from .WriteService import WriteService
-from .ObserverException import ObserverException
+from pydag.services.ObserverException import ObserverException
 from .MappingObserver import MappingObserver
 
 

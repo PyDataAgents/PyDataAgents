@@ -4,12 +4,12 @@ import enum
 from loguru import logger
 
 
-from ...buffers.DictBuffer import DictBuffer
-from ...buffers.Buffer import Buffer
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.buffers.Buffer import Buffer
 from ..ServiceException import ServiceException
-from ...utils.DataUtils import DataUtils
-from ...agents.Agent import Agent
-from ...utils.FileUtils import FileUtils
+from pydag.utils.DataUtils import DataUtils
+from pydag.agents.Agent import Agent
+from pydag.utils.FileUtils import FileUtils
 from ..MappingType import MappingType
 from ..ReadService import ReadService
 from ..MappingService import MappingService

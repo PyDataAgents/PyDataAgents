@@ -3,10 +3,10 @@ from typing import Dict, Tuple
 import torch
 from torch import nn
 
-from ...agents.Agent import Agent
-from ...utils.DataUtils import DataUtils
-from ...agents.AgentKeywords import AgentKeywords
-from ..LearningNode import LearningNode
+from pydag.agents.Agent import Agent
+from pydag.utils.DataUtils import DataUtils
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.nodes.LearningNode import LearningNode
 
 @dataclass
 class CNN1DAutoencoder(LearningNode, nn.Module):

@@ -1,8 +1,8 @@
 from abc import abstractmethod
 from dataclasses import dataclass, field
-from .DataType import DataType
-from ..agents.Agent import Agent
-from ..agents.AgentElement import AgentElement
+from pydag.buffers.DataType import DataType
+from pydag.agents.Agent import Agent
+from pydag.agents.AgentElement import AgentElement
 
 @dataclass
 class ObjectTransformation(AgentElement):

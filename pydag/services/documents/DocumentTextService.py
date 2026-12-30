@@ -3,12 +3,12 @@ import os
 from loguru import logger
 
 
-from ...buffers.Buffer import Buffer
+from pydag.buffers.Buffer import Buffer
 from ..ServiceException import ServiceException
 from ..ReadService import ReadService
-from ...agents.Agent import Agent
-from ...buffers.ListBuffer import ListBuffer
-from ...utils.FileUtils import FileUtils
+from pydag.agents.Agent import Agent
+from pydag.buffers.ListBuffer import ListBuffer
+from pydag.utils.FileUtils import FileUtils
 
 
 @dataclass

@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from ..Action import Action
+from pydag.nodes.Action import Action
 
 
 @dataclass

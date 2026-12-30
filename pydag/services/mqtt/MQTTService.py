@@ -6,8 +6,8 @@ import paho.mqtt.client as mqtt
 from ..ServiceException import ServiceException
 from ..SubscribeService import SubscribeService
 from ..WriteService import WriteService
-from ...agents.Agent import Agent
-from ...utils.StringUtils import StringUtils
+from pydag.agents.Agent import Agent
+from pydag.utils.StringUtils import StringUtils
 
 
 ROOT_TOPIC = "#"

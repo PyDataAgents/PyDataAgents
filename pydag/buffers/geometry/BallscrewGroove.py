@@ -2,8 +2,8 @@ from typing import Tuple
 import numpy as np
 
 
-from .Helix import Helix
-from .D3Geometry import D3Geometry
+from pydag.buffers.geometry.Helix import Helix
+from pydag.buffers.geometry.D3Geometry import D3Geometry
 
 
 class BallscrewGroove(D3Geometry):

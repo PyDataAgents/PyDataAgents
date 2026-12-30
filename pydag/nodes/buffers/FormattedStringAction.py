@@ -1,15 +1,15 @@
 from dataclasses import dataclass, field
 import re
 
-from ..NodeException import NodeException
-from ...utils.DataUtils import DataUtils
-from ...buffers.DataType import DataType
-from ...buffers.ListBuffer import ListBuffer
-from ...buffers.DictBuffer import DictBuffer
-from ...agents.Agent import Agent
-from ...agents.AgentKeywords import AgentKeywords
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
+from pydag.utils.DataUtils import DataUtils
+from pydag.buffers.DataType import DataType
+from pydag.buffers.ListBuffer import ListBuffer
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.agents.Agent import Agent
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

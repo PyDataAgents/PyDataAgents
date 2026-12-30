@@ -13,11 +13,11 @@ import asyncio
 
 from ..Service import Service
 from .DataModelService import DataModelReadAccessVisitor, DataModelSession, DataModelWriteAccessVisitor
-from ...buffers.Buffer import Buffer
-from ...utils.ClassUtils import ClassUtils
+from pydag.buffers.Buffer import Buffer
+from pydag.utils.ClassUtils import ClassUtils
 from ..ServiceException import ServiceException
-from ...utils.FileUtils import FileUtils
-from ...agents.Agent import Agent
+from pydag.utils.FileUtils import FileUtils
+from pydag.agents.Agent import Agent
 from .DataModel import DataModel
 
 

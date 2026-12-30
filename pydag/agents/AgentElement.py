@@ -8,13 +8,13 @@ import uuid
 from loguru import logger
 
 
-from .AgentElementException import AgentElementException
-from .AgentStates import AgentElementState
-from ..utils.ClassUtils import ClassUtils
-from ..utils.FileUtils import FileUtils
+from pydag.agents.AgentElementException import AgentElementException
+from pydag.agents.AgentStates import AgentElementState
+from pydag.utils.ClassUtils import ClassUtils
+from pydag.utils.FileUtils import FileUtils
 
 if TYPE_CHECKING:
-    from .Agent import Agent
+    from pydag.agents.Agent import Agent
     
 @dataclass
 class AgentElement(ABC):

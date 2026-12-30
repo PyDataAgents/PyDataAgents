@@ -3,7 +3,7 @@ from abc import abstractmethod
 from dataclasses import dataclass
 
 
-from .MappingService import MappingService
+from pydag.services.MappingService import MappingService
 
 
 @dataclass

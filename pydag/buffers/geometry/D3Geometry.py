@@ -2,7 +2,7 @@ from abc import abstractmethod
 from typing import Tuple
 import numpy as np
 
-from .D2Geometry import D2Geometry
+from pydag.buffers.geometry.D2Geometry import D2Geometry
 
 
 class D3Geometry(D2Geometry):

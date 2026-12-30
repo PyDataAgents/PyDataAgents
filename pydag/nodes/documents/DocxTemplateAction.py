@@ -2,11 +2,11 @@ from dataclasses import dataclass, field
 
 from docform import DocxTemplate
 
-from ...agents.Agent import Agent
-from ...utils.FileUtils import FileUtils
-from ...nodes.NodeException import NodeException
-from ...nodes.BufferNode import BufferNode
-from ...nodes.Action import Action
+from pydag.agents.Agent import Agent
+from pydag.utils.FileUtils import FileUtils
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.Action import Action
 
 
 @dataclass

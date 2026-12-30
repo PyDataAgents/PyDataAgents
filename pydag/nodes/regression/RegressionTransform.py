@@ -5,9 +5,9 @@ import numpy as np
 import torch
 
 
-from ...agents.Agent import Agent
-from ..LearningNode import LearningNode
-from ...agents.AgentKeywords import AgentKeywords
+from pydag.agents.Agent import Agent
+from pydag.nodes.LearningNode import LearningNode
+from pydag.agents.AgentKeywords import AgentKeywords
 
 
 @dataclass

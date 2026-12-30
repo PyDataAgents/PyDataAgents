@@ -3,9 +3,9 @@ from dataclasses import dataclass, field
 from typing import Union
 
 
-from .NodeException import NodeException
-from ..agents.AgentStates import AgentElementState, NodeState
-from ..agents.AgentElement import AgentElement
+from pydag.nodes.NodeException import NodeException
+from pydag.agents.AgentStates import AgentElementState, NodeState
+from pydag.agents.AgentElement import AgentElement
 
 @dataclass
 class Node(AgentElement):

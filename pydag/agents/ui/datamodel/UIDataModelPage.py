@@ -130,7 +130,7 @@ class UIDataModelSearchPage(UIPage):
 
         ui.input(
             f"{DataModel.__class__.__name__}s suchen",
-            placeholder="Titel, Beschreibung, Kategorie oder Tag",
+            placeholder="Alias, Beschreibung, Modellname",
             on_change=filter_cards
         ).props('outlined clearable').classes('w-full')
         empty = ui.label(f'Keine {DataModel.__name__}s gefunden.').classes('datamodel-muted')
@@ -159,7 +159,7 @@ class UIDataModelSearchPage(UIPage):
 
 @dataclass
 class UIDataModelPage(UIPage):
-    """ UI page for displaying `DataModelService`. """
+    """ `UIPage` for displaying `DataModel`s """
     
     path : str = field(default="/data_model", metadata={"description": ""})
     upload_folder : str = field(default=None, metadata={"description": "default folder for uploads, this folder must be specified before ui elements like Upload can work"})    

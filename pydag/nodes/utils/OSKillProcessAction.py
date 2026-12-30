@@ -3,7 +3,7 @@ import os
 import psutil
 
 
-from ..Action import Action
+from pydag.nodes.Action import Action
 
 
 @dataclass

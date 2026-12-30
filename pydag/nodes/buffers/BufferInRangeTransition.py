@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
-from ..BufferNode import BufferNode
-from ..Transition import Transition
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.Transition import Transition
 
 
 @dataclass

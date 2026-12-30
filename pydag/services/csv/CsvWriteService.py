@@ -4,13 +4,13 @@ import os
 from loguru import logger
 
 
-from ...utils.TimeUtils import TimeUtils
+from pydag.utils.TimeUtils import TimeUtils
 from ..MappingType import MappingType
 from ..WriteService import WriteService
-from ...utils.DataUtils import DataUtils
-from ...agents.Agent import Agent
-from ...buffers.Buffer import Buffer
-from ...utils.FileUtils import FileUtils
+from pydag.utils.DataUtils import DataUtils
+from pydag.agents.Agent import Agent
+from pydag.buffers.Buffer import Buffer
+from pydag.utils.FileUtils import FileUtils
 from ..ServiceException import ServiceException
 
 @dataclass

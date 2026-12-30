@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
-from .ListBuffer import ListBuffer
-from .ObjectTransformation import ObjectTransformation
+from pydag.buffers.ListBuffer import ListBuffer
+from pydag.buffers.ObjectTransformation import ObjectTransformation
 
 @dataclass
 class TransformsBuffer(ListBuffer):

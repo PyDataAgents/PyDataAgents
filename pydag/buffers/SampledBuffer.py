@@ -1,10 +1,10 @@
 from dataclasses import dataclass, field
 from apscheduler.schedulers.background import BackgroundScheduler
 
-from ..buffers.signals.SampledSignal import SampledSignal
-from ..buffers.BufferException import BufferException
-from ..agents.Agent import Agent
-from .TimedBuffer import TimedBuffer
+from pydag.buffers.signals.SampledSignal import SampledSignal
+from pydag.buffers.BufferException import BufferException
+from pydag.agents.Agent import Agent
+from pydag.buffers.TimedBuffer import TimedBuffer
 
 
 @dataclass

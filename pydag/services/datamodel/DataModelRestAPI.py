@@ -3,7 +3,7 @@ from fastapi import APIRouter, Body, HTTPException, Path
 
 
 from ..Service import Service
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from .DataModelService import DataModelService
 
 class DataModelRestAPI:

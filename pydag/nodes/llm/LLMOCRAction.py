@@ -8,13 +8,13 @@ except ImportError:
 from langchain_ollama import ChatOllama
 from langchain_core.messages import HumanMessage
 
-from ..NodeException import NodeException
-from ...services.llm.LLMService import ModelProvider
-from ...utils.StringUtils import StringUtils
-from ...utils.DataUtils import DataUtils
-from ...nodes.BufferNode import BufferNode
-from ...nodes.Action import Action
-from ...agents.Agent import Agent
+from pydag.nodes.NodeException import NodeException
+from pydag.services.llm.LLMService import ModelProvider
+from pydag.utils.StringUtils import StringUtils
+from pydag.utils.DataUtils import DataUtils
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.Action import Action
+from pydag.agents.Agent import Agent
 
 
 @dataclass

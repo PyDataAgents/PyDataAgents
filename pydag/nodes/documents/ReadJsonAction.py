@@ -2,8 +2,8 @@ from dataclasses import dataclass, field
 import json
 
 import jsonpath_ng
-from ...nodes.Action import Action
-from ...nodes.BufferNode import BufferNode
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

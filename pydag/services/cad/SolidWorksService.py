@@ -5,7 +5,7 @@ import pythoncom
 from loguru import logger
 
 from ..Service import Service
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 
 
 @dataclass

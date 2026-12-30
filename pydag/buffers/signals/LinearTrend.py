@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 from typing import Tuple
 
-from ...utils.MathUtils import MathUtils
-from ...buffers.signals.Signal import Signal
+from pydag.utils.MathUtils import MathUtils
+from pydag.buffers.signals.Signal import Signal
 
 
 @dataclass

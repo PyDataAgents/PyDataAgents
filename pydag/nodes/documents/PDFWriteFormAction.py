@@ -8,13 +8,13 @@ import re
 from typing import Any
 import pymupdf
 
-from ...agents.Agent import Agent
-from ...buffers.DictBuffer import DictBuffer
-from ...utils.FileUtils import FileUtils
-from ...utils.PDFUtils import PDFUtils
-from ..Action import Action
-from ..BufferNode import BufferNode
-from ..NodeException import NodeException
+from pydag.agents.Agent import Agent
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.utils.FileUtils import FileUtils
+from pydag.utils.PDFUtils import PDFUtils
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
 
 
 @dataclass

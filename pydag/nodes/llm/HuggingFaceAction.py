@@ -4,11 +4,11 @@ from transformers import pipeline
 from transformers.pipelines import PIPELINE_REGISTRY
 
 
-from ...utils.DataUtils import DataUtils
-from ..NodeException import NodeException
-from ..Action import Action
-from ..BufferNode import BufferNode
-from ...agents.Agent import Agent
+from pydag.utils.DataUtils import DataUtils
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
+from pydag.agents.Agent import Agent
 
 
 @dataclass

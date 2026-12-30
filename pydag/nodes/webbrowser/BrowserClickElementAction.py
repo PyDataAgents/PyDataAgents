@@ -4,9 +4,9 @@ from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-from ...nodes.NodeException import NodeException
-from ...services.webbrowser.BrowserAutomationService import BrowserAutomationService
-from .BrowserAutomationAction import BrowserAutomationAction
+from pydag.nodes.NodeException import NodeException
+from pydag.services.webbrowser.BrowserAutomationService import BrowserAutomationService
+from pydag.nodes.webbrowser.BrowserAutomationAction import BrowserAutomationAction
 
 @dataclass
 class BrowserClickElementAction(BrowserAutomationAction):

@@ -1,4 +1,4 @@
-from ..Action import Action
+from pydag.nodes.Action import Action
 
 
 class CountAction(Action):

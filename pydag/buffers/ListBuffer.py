@@ -4,8 +4,8 @@ import time
 from loguru import logger
 import numpy as np
 
-from ..agents.AgentKeywords import AgentKeywords
-from .Buffer import Buffer
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.buffers.Buffer import Buffer
 
 class ListBuffer(Buffer):
     """`Buffer` that stores its values in a capacity limited list

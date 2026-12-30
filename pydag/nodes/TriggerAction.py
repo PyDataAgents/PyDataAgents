@@ -3,8 +3,8 @@ from dataclasses import dataclass
 import time
 
 
-from ..agents.AgentStates import NodeState
-from .Action import Action
+from pydag.agents.AgentStates import NodeState
+from pydag.nodes.Action import Action
 
 
 @dataclass

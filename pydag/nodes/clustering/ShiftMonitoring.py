@@ -7,8 +7,8 @@ from scipy.spatial import KDTree
 from scipy.spatial.distance import jensenshannon
 from scipy.stats import wasserstein_distance
 
-from ...agents.AgentKeywords import AgentKeywords
-from ..LearningNode import LearningNode
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.nodes.LearningNode import LearningNode
 
 
 class CompareMode(str, enum.Enum):

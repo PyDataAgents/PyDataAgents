@@ -3,11 +3,11 @@ import re
 import ast
 from typing import Dict, Tuple
 
-from ...nodes.NodeException import NodeException
-from ...nodes.ServiceNode import ServiceNode
-from ...services.llm.LLMService import LLMService
-from ...agents.Agent import Agent
-from ..LearningNode import LearningNode
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.ServiceNode import ServiceNode
+from pydag.services.llm.LLMService import LLMService
+from pydag.agents.Agent import Agent
+from pydag.nodes.LearningNode import LearningNode
 
 SYS_PYTHON_EXPERT : str = """You are a Python expert. Write complete, executable Python functions that accomplishes the task specified by the user.
 Create code ONLY. NO EXPLANATION! Return ONLY the code inside triple backticks.

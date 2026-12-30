@@ -2,8 +2,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-from ...utils.FileUtils import FileUtils
-from ...agents.AgentElement import AgentElement
+from pydag.utils.FileUtils import FileUtils
+from pydag.agents.AgentElement import AgentElement
 from ..Observer import Observer
 from ..ObserverService import ObserverService
 

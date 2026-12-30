@@ -3,15 +3,15 @@ from datetime import datetime
 from pathlib import Path
 from loguru import logger
 
-from ...utils.HTMLUtils import HTMLUtils
-from ...utils.FileUtils import FileUtils
-from ...utils.TimeUtils import TimeUtils
+from pydag.utils.HTMLUtils import HTMLUtils
+from pydag.utils.FileUtils import FileUtils
+from pydag.utils.TimeUtils import TimeUtils
 from ..Observer import Observer
-from ...services.ThreadType import ThreadType
-from ...services.ObserverService import ObserverService
-from ...buffers.DictBuffer import DictBuffer
-from ...agents.Agent import Agent
-from ...nodes.utils.MailAction import MailAction
+from pydag.services.ThreadType import ThreadType
+from pydag.services.ObserverService import ObserverService
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.agents.Agent import Agent
+from pydag.nodes.utils.MailAction import MailAction
 
 
 # Constants for the mail content

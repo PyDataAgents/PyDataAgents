@@ -12,18 +12,18 @@ from apscheduler.job import Job
 from loguru import logger
 
 
-from ..agents.AgentKeywords import AgentKeywords
-from ..agents.AgentStates import AgentElementState, ServiceState
-from ..services.ServiceException import ServiceException
-from ..utils.TimeUtils import TimeUtils
-from .ThreadType import ThreadType
-from .ObserverException import ObserverException
-from .Service import Service
-from .Observer import Observer
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.agents.AgentStates import AgentElementState, ServiceState
+from pydag.services.ServiceException import ServiceException
+from pydag.utils.TimeUtils import TimeUtils
+from pydag.services.ThreadType import ThreadType
+from pydag.services.ObserverException import ObserverException
+from pydag.services.Service import Service
+from pydag.services.Observer import Observer
 
 
 if TYPE_CHECKING:
-    from ..agents.Agent import Agent
+    from pydag.agents.Agent import Agent
 
 
 SAFETY_DIFF_TIME_UNITS : float = 1.0

@@ -6,7 +6,7 @@ import os
 
 
 from ..ServiceException import ServiceException
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from ..Service import Service
 
 EDM_VAULT_OBJECT = "ConisioLib.EdmVault"

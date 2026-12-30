@@ -4,10 +4,10 @@ import numpy as np
 
 from pydag.nodes.NodeException import NodeException
 
-from ...agents.Agent import Agent
-from ...utils.DataUtils import DataUtils
-from ..LearningNode import LearningNode
-from ...agents.AgentKeywords import AgentKeywords
+from pydag.agents.Agent import Agent
+from pydag.utils.DataUtils import DataUtils
+from pydag.nodes.LearningNode import LearningNode
+from pydag.agents.AgentKeywords import AgentKeywords
 
 
 @dataclass

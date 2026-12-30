@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from ..ObjectTransformation import ObjectTransformation
+from pydag.buffers.ObjectTransformation import ObjectTransformation
 
 
 @dataclass

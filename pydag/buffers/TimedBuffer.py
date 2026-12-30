@@ -2,8 +2,8 @@ import copy
 import time
 from loguru import logger
 
-from ..agents.AgentKeywords import AgentKeywords
-from .ListBuffer import ListBuffer
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.buffers.ListBuffer import ListBuffer
 
 
 class TimedBuffer(ListBuffer):

@@ -3,9 +3,9 @@ import paramiko
 from loguru import logger
 
 
-from ...agents.Agent import Agent
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.agents.Agent import Agent
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

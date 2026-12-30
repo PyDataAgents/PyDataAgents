@@ -3,11 +3,11 @@ from dataclasses import dataclass
 
 
 from ..ObserverException import ObserverException
-from ...agents.Agent import Agent
-from ...nodes.Transition import Transition
+from pydag.agents.Agent import Agent
+from pydag.nodes.Transition import Transition
 from .StatemachineService import StatemachineService
 from ..Observer import Observer
-from ...nodes.Action import Action
+from pydag.nodes.Action import Action
 
 
 class SimpleStatemachineObserver(Observer):

@@ -3,7 +3,7 @@ from typing import Tuple
 
 import numpy as np
 
-from .Helix import Helix
+from pydag.buffers.geometry.Helix import Helix
 
 
 class BallscrewContactHelix(Helix):

@@ -1,7 +1,7 @@
 from typing import Tuple
 
 import numpy as np
-from .D3Geometry import D3Geometry
+from pydag.buffers.geometry.D3Geometry import D3Geometry
 
 
 class Helix(D3Geometry):

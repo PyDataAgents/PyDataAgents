@@ -5,13 +5,13 @@ from typing import TYPE_CHECKING, Union
 from loguru import logger
 
 
-from .ServiceException import ServiceException
-from ..agents.AgentStates import AgentElementState, ServiceState
-from ..agents.AgentElement import AgentElement
+from pydag.services.ServiceException import ServiceException
+from pydag.agents.AgentStates import AgentElementState, ServiceState
+from pydag.agents.AgentElement import AgentElement
 
 
 if TYPE_CHECKING:
-    from ..agents.Agent import Agent
+    from pydag.agents.Agent import Agent
 
 @dataclass
 class Service(AgentElement):

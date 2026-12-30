@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 
-from ..buffers.BufferObserver import BufferObserver
-from ..buffers.ListBuffer import ListBuffer
+from pydag.buffers.BufferObserver import BufferObserver
+from pydag.buffers.ListBuffer import ListBuffer
 
 
 @dataclass

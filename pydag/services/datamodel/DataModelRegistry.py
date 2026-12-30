@@ -1,42 +1,37 @@
 from dataclasses import dataclass, field
-import os
 from pathlib import Path
 
 from pydag.agents.Agent import Agent
 from pydag.services.datamodel.DataModel import DataModel
 from pydag.services.datamodel.Registry import Registry
 from pydag.utils.ClassUtils import ClassUtils
+from pydag.utils.FileUtils import FileUtils
 
 @dataclass
 class DataModelRegistry(Registry):
-    """
+    """ A `Registry` `Service` providing access to all available `DataModel`s
     """
     
-    load_runtime_models : bool = field(default=False, metadata={})
     model_sources : list[str] = field(default_factory=list, metadata={})
+    recursive : bool = field(default=False, metadata={"description": "specifies whether to search for models in folders and subfolders recursively"})
     
     def __post_init__(self):
         super().__post_init__()
         self._datamodels : dict[str, DataModel] = {}
     
     def _on_install(self, agent : Agent = None):
-        if self.load_runtime_models:
-            scs : tuple[str,str] = ClassUtils.find_subclasses(DataModel, os.getcwd())
-            for sc in scs:
-                c = ClassUtils.load_class(sc[0], sc[1])
-                self._datamodels[sc[1]] = c
         fo : str
         for fo in self.model_sources:
             p : Path = Path(fo)
-            for file in p.iterdir():
-                if file.is_file():
-                    if file.suffix == ".py":
-                        cn : str = file.stem.replace(file.suffix, "")
-                        c = ClassUtils.load_class(file.absolute(), cn)
-                        if c is not None:
-                            if issubclass(c, DataModel):
-                                self._datamodels[c.__name__] = c                      
-    
+            files : list[str] = FileUtils.list_files(folder=fo, extension=".py", recursive=self.recursive)
+            for file in files:
+                fp : Path = Path(file)
+                cn : str = fp.stem.replace(fp.suffix, "")
+                c = ClassUtils.load_class(fp.absolute(), cn)
+                if c is not None:
+                    if issubclass(c, DataModel):
+                        self._datamodels[c.__name__] = c
+
     def _on_start(self):
         return
     

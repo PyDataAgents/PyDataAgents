@@ -8,7 +8,7 @@ from langchain_unstructured import UnstructuredLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sentence_transformers import SentenceTransformer
 from langchain_community.vectorstores.utils import filter_complex_metadata
-from ...agents.AgentKeywords import AgentKeywords
+from pydag.agents.AgentKeywords import AgentKeywords
 from ..Service import Service
 from ..ServiceException import ServiceException
 

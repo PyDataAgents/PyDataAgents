@@ -2,10 +2,10 @@ from dataclasses import dataclass, field
 
 
 from..NodeException import NodeException
-from ...services.office.MSGraphService import MSGraphService
-from ..ServiceNode import ServiceNode
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.services.office.MSGraphService import MSGraphService
+from pydag.nodes.ServiceNode import ServiceNode
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

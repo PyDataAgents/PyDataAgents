@@ -10,7 +10,7 @@ from pydag.services.statemachine.StatemachineService import StatemachineService
 from pydag.agents.AgentKeywords import AgentKeywords
 from pydag.utils.ClassUtils import ClassUtils
 from pydag.nodes.Node import Node
-from .RESTAPIManager import APIRole, RESTAPIManager
+from pydag.agents.api.RESTAPIManager import APIRole, RESTAPIManager
 
 if TYPE_CHECKING:
     from pydag.agents.Agent import Agent

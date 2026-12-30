@@ -1,12 +1,12 @@
 from dataclasses import dataclass, field
 
-from ...nodes.NodeException import NodeException
-from ...agents.Agent import Agent
-from ...agents.AgentElement import AgentElement
-from ..BufferNode import BufferNode
-from ..Action import Action
-from ..AgentNode import AgentNode
-from ...utils.ClassUtils import ClassUtils
+from pydag.nodes.NodeException import NodeException
+from pydag.agents.Agent import Agent
+from pydag.agents.AgentElement import AgentElement
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.Action import Action
+from pydag.nodes.AgentNode import AgentNode
+from pydag.utils.ClassUtils import ClassUtils
 
 @dataclass
 class ConfigureElementAction(AgentNode, BufferNode, Action):

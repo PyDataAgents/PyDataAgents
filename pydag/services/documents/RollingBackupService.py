@@ -6,9 +6,9 @@ import shutil
 from loguru import logger
 
 from ..ServiceException import ServiceException
-from ...utils.FileUtils import FileUtils
+from pydag.utils.FileUtils import FileUtils
 from ..Observer import Observer
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from ..ObserverService import ObserverService
 
 class DiscardMode(str, enum.Enum):

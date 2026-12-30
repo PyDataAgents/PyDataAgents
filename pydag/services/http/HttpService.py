@@ -7,10 +7,10 @@ from ..MappingService import MappingService
 from ..ServiceException import ServiceException
 from ..WriteService import WriteService
 from ..ReadService import ReadService
-from ...agents.Agent import Agent
-from ...buffers.ListBuffer import ListBuffer
-from ...buffers.DictBuffer import DictBuffer
-from ...buffers.Buffer import Buffer
+from pydag.agents.Agent import Agent
+from pydag.buffers.ListBuffer import ListBuffer
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.buffers.Buffer import Buffer
 
 @dataclass
 class HttpService(ReadService, WriteService):

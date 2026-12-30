@@ -3,7 +3,7 @@ import serial
 
 
 from ..ServiceException import ServiceException
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from .ByteStreamService import ByteStreamService
 
 

@@ -3,8 +3,8 @@ from dataclasses import dataclass, field
 from docform import DocxTemplate
 
 from ..ServiceException import ServiceException
-from ...agents.Agent import Agent
-from ...utils.FileUtils import FileUtils
+from pydag.agents.Agent import Agent
+from pydag.utils.FileUtils import FileUtils
 from pydag.utils.DataUtils import DataUtils
 from ..WriteService import WriteService
 

@@ -2,12 +2,12 @@ import copy
 from dataclasses import dataclass
 
 
-from ...buffers.Buffer import Buffer
-from ...buffers.TimedBuffer import TimedBuffer
-from ...utils.ClassUtils import ClassUtils
-from ...agents.Agent import Agent
-from ...nodes.Action import Action
-from ...nodes.BufferNode import BufferNode
+from pydag.buffers.Buffer import Buffer
+from pydag.buffers.TimedBuffer import TimedBuffer
+from pydag.utils.ClassUtils import ClassUtils
+from pydag.agents.Agent import Agent
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

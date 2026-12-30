@@ -68,7 +68,7 @@ def extract_context_text(data: bytes, mime_type: str) -> str:
 
         return "\n".join(page.extract_text() or "" for page in PdfReader(BytesIO(data)).pages)
     if mime_type in OFFICE_MIME_TYPES:
-        from ..services.documents.DocumentTextService import DocumentTextService
+        from pydag.services.documents.DocumentTextService import DocumentTextService
 
         with TemporaryDirectory(prefix="pydag_context_") as folder:
             path = Path(folder) / ("context" + OFFICE_MIME_TYPES[mime_type])

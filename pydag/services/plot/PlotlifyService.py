@@ -2,9 +2,9 @@ from typing import Union
 import numpy as np
 from loguru import logger
 
-from ...buffers.Buffer import Buffer
-from ...services.ServiceException import ServiceException
-from ...services.Service import Service
+from pydag.buffers.Buffer import Buffer
+from pydag.services.ServiceException import ServiceException
+from pydag.services.Service import Service
 from .PlotlyElements import Color, FillType, Mode, PlotType, Plotly, PlotlyDocument, Trace
 
 

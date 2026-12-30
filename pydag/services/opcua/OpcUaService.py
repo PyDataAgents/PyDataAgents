@@ -3,9 +3,9 @@ from opcua import Client, Node, ua
 from opcua.ua.uaerrors import UaStatusCodeError
 
 
-from ...buffers.DataType import DataType
+from pydag.buffers.DataType import DataType
 from ..BrowsingService import BrowseFilter, BrowsingService, Address
-from ...agents import Agent
+from pydag.agents import Agent
 from ..ReadService import ReadService
 from ..WriteService import WriteService
 from ..ServiceException import ServiceException

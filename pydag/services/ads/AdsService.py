@@ -6,7 +6,7 @@ from loguru import logger
 from ..ServiceException import ServiceException
 from ..ReadService import ReadService
 from ..WriteService import WriteService
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 
 
 @dataclass

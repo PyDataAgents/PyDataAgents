@@ -3,14 +3,14 @@ import influxdb_client
 from influxdb_client.client.write_api import SYNCHRONOUS
 
 
-from ...services.MappingService import MappingService
+from pydag.services.MappingService import MappingService
 from ..ServiceException import ServiceException
 from ..ReadService import ReadService
 from ..WriteService import WriteService
-from ...agents.Agent import Agent
-from ...buffers.DictBuffer import DictBuffer
-from ...buffers.ListBuffer import ListBuffer
-from ...buffers.TimedBuffer import TimedBuffer
+from pydag.agents.Agent import Agent
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.buffers.ListBuffer import ListBuffer
+from pydag.buffers.TimedBuffer import TimedBuffer
 
 
 BUCKET = "b"

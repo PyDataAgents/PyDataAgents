@@ -2,7 +2,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Path, Query
 from loguru import logger
 
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from ..llm.LLMSQLService import LLMSQLService
 from ..llm.LLMService import LLMService
 from ..llm.RAGService import RAGService

@@ -10,7 +10,7 @@ import numpy as np
 
 from pydag.utils.DataUtils import DataUtils
 
-from ...utils.FileUtils import FileUtils
+from pydag.utils.FileUtils import FileUtils
 
 class AngleRef(str, Enum):
     PREVIOUS = "previous"

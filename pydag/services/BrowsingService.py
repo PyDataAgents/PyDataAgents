@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
-from .ObserverService import ObserverService
+from pydag.services.ObserverService import ObserverService
 
 
 @dataclass

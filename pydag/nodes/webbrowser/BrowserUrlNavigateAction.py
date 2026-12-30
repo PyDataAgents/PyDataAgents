@@ -1,10 +1,10 @@
 from dataclasses import dataclass, field
 import time
 
-from ...services.Service import Service
-from ...nodes.NodeException import NodeException
-from ...services.webbrowser.BrowserAutomationService import BrowserAutomationService
-from .BrowserAutomationAction import BrowserAutomationAction
+from pydag.services.Service import Service
+from pydag.nodes.NodeException import NodeException
+from pydag.services.webbrowser.BrowserAutomationService import BrowserAutomationService
+from pydag.nodes.webbrowser.BrowserAutomationAction import BrowserAutomationAction
 
 @dataclass
 class BrowserUrlNavigateAction(BrowserAutomationAction):

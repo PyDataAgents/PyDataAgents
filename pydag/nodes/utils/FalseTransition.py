@@ -1,4 +1,4 @@
-from ..Transition import Transition
+from pydag.nodes.Transition import Transition
 
 
 class FalseTransition(Transition):

@@ -1,10 +1,10 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
-from .Observer import Observer
+from pydag.services.Observer import Observer
 
 
 if TYPE_CHECKING:
-    from .MappingService import MappingService
+    from pydag.services.MappingService import MappingService
 
 class MappingObserver(Observer):
     """ abstract base class for mapping observers

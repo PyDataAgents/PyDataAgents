@@ -1,6 +1,6 @@
-from ...buffers.Buffer import Buffer
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.buffers.Buffer import Buffer
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 class ClearBufferAction(BufferNode, Action):

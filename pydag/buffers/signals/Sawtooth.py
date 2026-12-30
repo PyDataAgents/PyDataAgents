@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 import math
-from .Signal import Signal
+from pydag.buffers.signals import Signal
 
 @dataclass
 class Sawtooth(Signal):

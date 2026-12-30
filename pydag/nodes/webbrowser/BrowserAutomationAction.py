@@ -1,11 +1,11 @@
 from dataclasses import dataclass
 
 
-from ...nodes.NodeException import NodeException
-from ...agents.Agent import Agent
-from ...services.webbrowser.BrowserAutomationService import BrowserAutomationService
-from ..Action import Action
-from ..ServiceNode import ServiceNode
+from pydag.nodes.NodeException import NodeException
+from pydag.agents.Agent import Agent
+from pydag.services.webbrowser.BrowserAutomationService import BrowserAutomationService
+from pydag.nodes.Action import Action
+from pydag.nodes.ServiceNode import ServiceNode
 
 
 @dataclass

@@ -1,13 +1,13 @@
 from dataclasses import dataclass, field
 
-from ...nodes.Node import Node
-from ...agents.AgentKeywords import AgentKeywords
-from ...nodes.NodeException import NodeException
-from ...buffers.DictBuffer import DictBuffer
-from ...buffers.Buffer import Buffer
-from ...agents.Agent import Agent
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.nodes.Node import Node
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.nodes.NodeException import NodeException
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.buffers.Buffer import Buffer
+from pydag.agents.Agent import Agent
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

@@ -1,6 +1,6 @@
 from dataclasses import dataclass
-from ..agents.Agent import Agent
-from .Node import Node
+from pydag.agents.Agent import Agent
+from pydag.nodes.Node import Node
 
 @dataclass
 class AgentNode(Node):

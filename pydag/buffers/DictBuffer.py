@@ -8,9 +8,9 @@ from loguru import logger
 from pydag.buffers.DataType import DataType
 
 
-from ..buffers.BufferException import BufferException
-from ..agents.AgentKeywords import AgentKeywords
-from .Buffer import Buffer
+from pydag.buffers.BufferException import BufferException
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.buffers.Buffer import Buffer
 
 
 @dataclass

@@ -1,11 +1,11 @@
 from dataclasses import dataclass, field
 
 
-from ...agents.Agent import Agent
-from ...utils.DataUtils import DataUtils
-from ..Action import Action
-from ..BufferNode import BufferNode
-from ..NodeException import NodeException
+from pydag.agents.Agent import Agent
+from pydag.utils.DataUtils import DataUtils
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
 
 
 @dataclass

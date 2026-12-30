@@ -5,7 +5,7 @@ from loguru import logger
 
 
 from ..SubscribeService import SubscribeService
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from ..ServiceException import ServiceException
 
 

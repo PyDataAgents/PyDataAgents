@@ -4,9 +4,9 @@ import subprocess
 
 import psutil
 
-from ...agents.Agent import Agent
-from ..BufferNode import BufferNode
-from ..Action import Action
+from pydag.agents.Agent import Agent
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.Action import Action
 
 
 @dataclass

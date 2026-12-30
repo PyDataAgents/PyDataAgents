@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 import time
 
-from ...utils.TimeUtils import TimeUtils
-from ..Action import Action
+from pydag.utils.TimeUtils import TimeUtils
+from pydag.nodes.Action import Action
 
 @dataclass
 class SleepUntilAction(Action):

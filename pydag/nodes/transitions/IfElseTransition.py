@@ -1,11 +1,11 @@
 from dataclasses import dataclass
 
-from ...buffers.Buffer import Buffer
-from ...buffers.DictBuffer import DictBuffer
-from ...utils.DataUtils import DataUtils
-from ..Node import Node
-from ..NodeException import NodeException
-from ..utils.IfTransition import IfTransition
+from pydag.buffers.Buffer import Buffer
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.utils.DataUtils import DataUtils
+from pydag.nodes.Node import Node
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.utils.IfTransition import IfTransition
 
 
 @dataclass

@@ -2,8 +2,8 @@ from abc import abstractmethod
 import time
 
 
-from ..agents.AgentStates import AgentElementState, NodeState
-from .Node import Node
+from pydag.agents.AgentStates import AgentElementState, NodeState
+from pydag.nodes.Node import Node
 
 
 class Action(Node):

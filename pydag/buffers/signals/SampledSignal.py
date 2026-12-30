@@ -2,8 +2,8 @@ from abc import abstractmethod
 from dataclasses import dataclass, field
 from typing import Tuple
 
-from ...agents.Agent import Agent 
-from ...agents.AgentElement import AgentElement
+from pydag.agents.Agent import Agent 
+from pydag.agents.AgentElement import AgentElement
 
 
 @dataclass

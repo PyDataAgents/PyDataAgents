@@ -4,15 +4,15 @@ from typing import TYPE_CHECKING, Any
 import uuid
 from loguru import logger
 
-from ..utils.DataUtils import DataUtils
-from ..nodes.NodeException import NodeException
-from ..agents.AgentKeywords import AgentKeywords
-from ..buffers.DictBuffer import DictBuffer
-from ..buffers.Buffer import Buffer
-from .Node import Node
+from pydag.utils.DataUtils import DataUtils
+from pydag.nodes.NodeException import NodeException
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.buffers.Buffer import Buffer
+from pydag.nodes.Node import Node
 
 if TYPE_CHECKING:
-    from ..agents.Agent import Agent
+    from pydag.agents.Agent import Agent
 
 TYPE_STRING = "type:string"
 TYPE_NUMBER = "type:number"

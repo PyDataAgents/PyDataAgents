@@ -3,8 +3,8 @@ from typing import Dict, Tuple
 import numpy as np
 from sklearn.manifold import Isomap
 
-from ..LearningNode import LearningNode
-from ...agents.AgentKeywords import AgentKeywords
+from pydag.nodes.LearningNode import LearningNode
+from pydag.agents.AgentKeywords import AgentKeywords
 
 @dataclass
 class IsomapDimReduction(LearningNode):

@@ -1,12 +1,12 @@
 from dataclasses import dataclass, field
 
 
-from ...agents import Agent
-from ...utils.TimeUtils import TimeUtils
-from ...utils.FileUtils import FileUtils
+from pydag.agents import Agent
+from pydag.utils.TimeUtils import TimeUtils
+from pydag.utils.FileUtils import FileUtils
 from ..Observer import Observer
-from ...services.ThreadType import ThreadType
-from ...services.ObserverService import ObserverService
+from pydag.services.ThreadType import ThreadType
+from pydag.services.ObserverService import ObserverService
 
 
 @dataclass

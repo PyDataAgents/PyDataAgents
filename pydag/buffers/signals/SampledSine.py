@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 
-from ...agents.Agent import Agent
-from ...buffers.signals.SampledSignal import SampledSignal
-from ...utils.MathUtils import MathUtils
+from pydag.agents.Agent import Agent
+from pydag.buffers.signals.SampledSignal import SampledSignal
+from pydag.utils.MathUtils import MathUtils
 
 @dataclass
 class SampledSine(SampledSignal):

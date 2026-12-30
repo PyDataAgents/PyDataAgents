@@ -8,9 +8,9 @@ from spacy.language import Language
 from pydag.nodes.NodeException import NodeException
 
 
-from ...agents.Agent import Agent
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.agents.Agent import Agent
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 EN_LG : str = "en_core_web_lg"
 DE_LG : str = "de_core_news_lg"

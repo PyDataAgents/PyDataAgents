@@ -5,13 +5,13 @@ from loguru import logger
 
 
 from .ThreadType import ThreadType
-from ..utils.StringUtils import StringUtils
+from pydag.utils.StringUtils import StringUtils
 from .Service import Service
-from .ServiceException import ServiceException
-from ..buffers.Buffer import Buffer
+from pydag.services.ServiceException import ServiceException
+from pydag.buffers.Buffer import Buffer
 from .MappingObserver import MappingObserver
 from .MappingType import MappingType
-from .ObserverService import ObserverService
+from pydag.services.ObserverService import ObserverService
 
 if TYPE_CHECKING:
     from pydag.agents.Agent import Agent

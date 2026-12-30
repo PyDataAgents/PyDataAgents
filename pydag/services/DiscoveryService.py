@@ -2,7 +2,7 @@ from abc import abstractmethod
 from dataclasses import dataclass
 
 
-from .ObserverService import ObserverService
+from pydag.services.ObserverService import ObserverService
 
 
 @dataclass

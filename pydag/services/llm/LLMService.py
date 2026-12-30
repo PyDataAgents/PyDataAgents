@@ -15,10 +15,10 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.prompts import PromptTemplate, ChatPromptTemplate, MessagesPlaceholder
 from loguru import logger
 
-from ...services.ServiceException import ServiceException
-from ...services.Service import Service
-from ...utils.LLMUtils import build_message_history_input, compile_message_history_graph, get_message_content
-from ...utils.ContextFileUtils import infer_context_mime_type, extract_context_text
+from pydag.services.ServiceException import ServiceException
+from pydag.services.Service import Service
+from pydag.utils.LLMUtils import build_message_history_input, compile_message_history_graph, get_message_content
+from pydag.utils.ContextFileUtils import infer_context_mime_type, extract_context_text
 
 SYS_GENERAL_ASSISTANT : str = "You are a helpful assistant. Answer the following question:\n\n{question}"
 DEFAULT_INTERNET_SEARCH_MAX_RESULTS: int = 5

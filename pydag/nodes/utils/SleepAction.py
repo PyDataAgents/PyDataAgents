@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 import time
 from loguru import logger
-from ..Action import Action
+from pydag.nodes.Action import Action
 
 @dataclass
 class SleepAction(Action):

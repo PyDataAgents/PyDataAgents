@@ -5,12 +5,12 @@ import json
 from loguru import logger
 
 
-from ...agents.AgentStates import AgentElementState
+from pydag.agents.AgentStates import AgentElementState
 from ..ServiceException import ServiceException
 from ..SubscribeService import SubscribeService
 from ..WriteService import WriteService
-from ...agents.Agent import Agent
-from ...buffers.Buffer import Buffer
+from pydag.agents.Agent import Agent
+from pydag.buffers.Buffer import Buffer
 
 
 @dataclass

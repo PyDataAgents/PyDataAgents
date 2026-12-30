@@ -3,10 +3,10 @@ import operator
 from dataclasses import dataclass, field
 from typing import Any, Callable, ClassVar
 
-from ...utils.DataUtils import DataUtils
-from ..BufferNode import BufferNode
-from ..NodeException import NodeException
-from ..Transition import Transition
+from pydag.utils.DataUtils import DataUtils
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.Transition import Transition
 
 
 @dataclass

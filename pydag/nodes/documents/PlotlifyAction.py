@@ -1,11 +1,11 @@
 from dataclasses import dataclass, field
 
-from ...agents.Agent import Agent
-from ...services.plot.PlotlyElements import Plotly, PlotlyDocument
-from ...buffers.Buffer import Buffer
-from ..Action import Action
-from ..BufferNode import BufferNode
-from ..NodeException import NodeException
+from pydag.agents.Agent import Agent
+from pydag.services.plot.PlotlyElements import Plotly, PlotlyDocument
+from pydag.buffers.Buffer import Buffer
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
 
 
 @dataclass

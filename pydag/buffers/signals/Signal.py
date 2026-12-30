@@ -2,9 +2,9 @@ from abc import abstractmethod
 from typing import Tuple
 from dataclasses import dataclass
 
-from ...agents.Agent import Agent
-from ...agents.AgentElement import AgentElement
-from ...utils.TimeUtils import TimeUtils
+from pydag.agents.Agent import Agent
+from pydag.agents.AgentElement import AgentElement
+from pydag.utils.TimeUtils import TimeUtils
 
 @dataclass
 class Signal(AgentElement):

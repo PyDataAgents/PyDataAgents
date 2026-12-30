@@ -2,9 +2,9 @@ from abc import abstractmethod
 import time
 
 
-from ..agents.Agent import Agent
-from ..agents.AgentStates import AgentElementState, NodeState
-from .Node import Node
+from pydag.agents.Agent import Agent
+from pydag.agents.AgentStates import AgentElementState, NodeState
+from pydag.nodes.Node import Node
 
 
 class Transition(Node):

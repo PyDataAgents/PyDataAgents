@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
 from apscheduler.schedulers.background import BackgroundScheduler
-from .BufferException import BufferException
-from .TimedBuffer import TimedBuffer
-from .signals.Signal import Signal
-from ..agents.Agent import Agent
+from pydag.buffers.BufferException import BufferException
+from pydag.buffers.TimedBuffer import TimedBuffer
+from pydag.buffers.signals.Signal import Signal
+from pydag.agents.Agent import Agent
 
 @dataclass
 class SignalBuffer(TimedBuffer):

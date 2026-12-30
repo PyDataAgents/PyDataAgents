@@ -1,10 +1,10 @@
 from dataclasses import dataclass, field
 import pyodbc
 
-from ...nodes.BufferNode import BufferNode
-from ...nodes.NodeException import NodeException
-from ...agents.Agent import Agent
-from ...nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
+from pydag.agents.Agent import Agent
+from pydag.nodes.Action import Action
 
 
 @dataclass

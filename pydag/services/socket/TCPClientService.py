@@ -2,7 +2,7 @@ from dataclasses import dataclass
 import socket
 
 
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from .ByteStreamService import ByteStreamService
 
 @dataclass

@@ -72,8 +72,8 @@ class Agent():
         """
         # check all with_xxx options to create services by default
         if self.with_persistence:
-            from ..services.utils.AgentPersistService import AgentPersistService
-            from ..services.ThreadType import ThreadType
+            from pydag.services.utils.AgentPersistService import AgentPersistService
+            from pydag.services.ThreadType import ThreadType
             aps = AgentPersistService(thread_type=ThreadType.SECOND.value, observing_time=3600)
             self.add_service(aps)
 
@@ -110,7 +110,7 @@ class Agent():
         Args:
             buffer (Buffer): the Buffer instance to add.
         """
-        from ..buffers.Buffer import Buffer
+        from pydag.buffers.Buffer import Buffer
         if not isinstance(buffer, Buffer):
             raise AgentException(f"Provided object is not of type {Buffer.__name__}")
         if buffer.id in self.buffer_store:
@@ -126,7 +126,7 @@ class Agent():
         Args:
             service (Service): The Service instance to add.
         """
-        from ..services.Service import Service
+        from pydag.services.Service import Service
         if not isinstance(service, Service):
             raise AgentException(f"Provided object is not of type {Service.__name__}")
         if service.id in self.service_store:
@@ -328,8 +328,8 @@ class Agent():
         """
         agent_element : AgentElement = self.get_element(id)
         if agent_element:
-            from ..buffers.Buffer import Buffer
-            from ..services.Service import Service
+            from pydag.buffers.Buffer import Buffer
+            from pydag.services.Service import Service
             services_for_restart : list[Service] = []
             elements_for_reinstall : list[AgentElement] = []
             elements_for_reinstall.append(agent_element)

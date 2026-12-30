@@ -2,10 +2,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import textwrap
 
-from ..NodeException import NodeException
-from ...agents.Agent import Agent
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
+from pydag.agents.Agent import Agent
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

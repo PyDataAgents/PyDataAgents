@@ -6,15 +6,15 @@ import threading
 from typing import TYPE_CHECKING, Union
 
 
-from .BufferException import BufferException
-from ..agents.AgentKeywords import AgentKeywords
-from ..agents.AgentStates import AgentElementState, BufferState
-from ..utils.ClassUtils import ClassUtils
-from .DataType import DataType
-from ..agents.AgentElement import AgentElement
+from pydag.buffers.BufferException import BufferException
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.agents.AgentStates import AgentElementState, BufferState
+from pydag.utils.ClassUtils import ClassUtils
+from pydag.buffers.DataType import DataType
+from pydag.agents.AgentElement import AgentElement
 
 if TYPE_CHECKING:
-    from ..agents.Agent import Agent
+    from pydag.agents.Agent import Agent
 
 @dataclass
 class Buffer(AgentElement):

@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
 
-from ..agents.Agent import Agent
-from ..services.Service import Service
-from .Node import Node
-from ..services.statemachine.StatemachineException import StatemachineException
+from pydag.agents.Agent import Agent
+from pydag.services.Service import Service
+from pydag.nodes.Node import Node
+from pydag.services.statemachine.StatemachineException import StatemachineException
 
 @dataclass
 class ServiceNode(Node):

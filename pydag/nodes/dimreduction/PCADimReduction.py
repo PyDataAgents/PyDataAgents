@@ -4,8 +4,8 @@ from sklearn.decomposition import KernelPCA
 import numpy as np
 
 
-from ..LearningNode import LearningNode
-from ...agents.AgentKeywords import AgentKeywords
+from pydag.nodes.LearningNode import LearningNode
+from pydag.agents.AgentKeywords import AgentKeywords
 
 @dataclass
 class PCADimReduction(LearningNode):

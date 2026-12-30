@@ -11,12 +11,12 @@ import typing
 from ..ThreadType import ThreadType
 from ..ServiceException import ServiceException
 from ..Observer import Observer
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from ..ObserverService import ObserverService
-from ...buffers.DictBuffer import DictBuffer
-from ...nodes.Action import Action
-from ...nodes.BufferNode import BufferNode
-from ...nodes.buffers.LinkBufferAction import LinkBufferAction
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.buffers.LinkBufferAction import LinkBufferAction
 
 
 class TaskObserver(Observer):

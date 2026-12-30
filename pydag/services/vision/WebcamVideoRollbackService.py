@@ -8,11 +8,11 @@ import time
 import cv2
 from loguru import logger
 
-from ...agents.Agent import Agent
-from ...utils.FileUtils import FileUtils
-from ...services.ServiceException import ServiceException
-from ...services.Service import Service
-from ...agents.AgentStates import ServiceState
+from pydag.agents.Agent import Agent
+from pydag.utils.FileUtils import FileUtils
+from pydag.services.ServiceException import ServiceException
+from pydag.services.Service import Service
+from pydag.agents.AgentStates import ServiceState
 
 
 @dataclass

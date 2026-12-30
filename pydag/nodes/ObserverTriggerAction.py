@@ -1,12 +1,12 @@
 from dataclasses import dataclass
 
 
-from ..services.ThreadType import ThreadType
-from .NodeException import NodeException
-from ..services.ObserverService import ObserverService
-from ..agents.Agent import Agent
-from .TriggerAction import TriggerAction
-from .ServiceNode import ServiceNode
+from pydag.services.ThreadType import ThreadType
+from pydag.nodes.NodeException import NodeException
+from pydag.services.ObserverService import ObserverService
+from pydag.agents.Agent import Agent
+from pydag.nodes.TriggerAction import TriggerAction
+from pydag.nodes.ServiceNode import ServiceNode
 
 
 @dataclass

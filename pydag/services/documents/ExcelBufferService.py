@@ -4,10 +4,10 @@ from openpyxl import load_workbook
 import pandas as pd
 
 from ..ServiceException import ServiceException
-from ...utils.FileUtils import FileUtils
-from ...buffers.DictBuffer import DictBuffer
+from pydag.utils.FileUtils import FileUtils
+from pydag.buffers.DictBuffer import DictBuffer
 from ..Service import Service
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 
 
 @dataclass

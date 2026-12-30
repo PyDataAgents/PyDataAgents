@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
-from .Signal import Signal
-from ...utils.MathUtils import MathUtils
+from pydag.buffers.signals import Signal
+from pydag.utils.MathUtils import MathUtils
 
 @dataclass
 class Sine(Signal):

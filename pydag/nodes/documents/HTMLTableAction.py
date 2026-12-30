@@ -1,10 +1,10 @@
 from dataclasses import dataclass, field
 
-from ...utils.HTMLUtils import HTMLUtils
-from ...utils.DataUtils import DataUtils
+from pydag.utils.HTMLUtils import HTMLUtils
+from pydag.utils.DataUtils import DataUtils
 
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

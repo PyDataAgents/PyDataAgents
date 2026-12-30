@@ -8,7 +8,7 @@ from pydag.nodes.Action import Action
 from pydag.nodes.NodeException import NodeException
 from pydag.utils.SignalUtils import SignalUtils
 
-from ...BufferNode import BufferNode
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

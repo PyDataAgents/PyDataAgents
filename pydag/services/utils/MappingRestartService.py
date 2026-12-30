@@ -3,12 +3,12 @@ from dataclasses import dataclass, field
 from typing import Union
 from loguru import logger
 
-from ...agents.AgentElementException import AgentElementException
-from ...agents.AgentStates import AgentElementState
+from pydag.agents.AgentElementException import AgentElementException
+from pydag.agents.AgentStates import AgentElementState
 from ..ThreadType import ThreadType
 from ..MappingService import MappingService
 from ..Observer import Observer
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 from ..ObserverService import ObserverService
 
 

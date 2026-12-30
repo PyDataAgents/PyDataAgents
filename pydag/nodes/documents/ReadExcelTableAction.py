@@ -4,10 +4,10 @@ from openpyxl import load_workbook
 from openpyxl.worksheet.worksheet import Worksheet
 from openpyxl.worksheet.table import Table
 
-from ..NodeException import NodeException
-from ...utils.FileUtils import FileUtils
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
+from pydag.utils.FileUtils import FileUtils
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 @dataclass
 class ReadExcelTableAction(BufferNode, Action):

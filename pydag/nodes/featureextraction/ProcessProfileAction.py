@@ -2,9 +2,9 @@ from dataclasses import dataclass, field
 import numpy as np
 
 
-from ..NodeException import NodeException
-from ..Action import Action
-from ..BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.Action import Action
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

@@ -5,10 +5,10 @@ from typing import Any, Callable, ClassVar
 
 from loguru import logger
 
-from ...buffers.Comparator import Comparator
-from ..BufferNode import BufferNode
-from ..NodeException import NodeException
-from ..Transition import Transition
+from pydag.buffers.Comparator import Comparator
+from pydag.nodes.BufferNode import BufferNode
+from pydag.nodes.NodeException import NodeException
+from pydag.nodes.Transition import Transition
 
 
 @dataclass

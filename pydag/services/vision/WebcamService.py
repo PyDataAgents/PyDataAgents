@@ -3,10 +3,10 @@ from dataclasses import dataclass, field
 import cv2
 
 
-from ...buffers.Buffer import Buffer
+from pydag.buffers.Buffer import Buffer
 from ..ServiceException import ServiceException
 from ..ReadService import ReadService
-from ...agents.Agent import Agent
+from pydag.agents.Agent import Agent
 
 
 @dataclass

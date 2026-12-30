@@ -3,12 +3,12 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Tuple, Union
 
 
-from .Action import Action
-from ..utils.SignalUtils import SignalUtils
-from ..utils.MLUtils import MLUtils
-from ..utils.DataUtils import DataUtils
-from ..agents.AgentStates import AgentElementState, LearningState, NodeState
-from .BufferNode import BufferNode
+from pydag.nodes.Action import Action
+from pydag.utils.SignalUtils import SignalUtils
+from pydag.utils.MLUtils import MLUtils
+from pydag.utils.DataUtils import DataUtils
+from pydag.agents.AgentStates import AgentElementState, LearningState, NodeState
+from pydag.nodes.BufferNode import BufferNode
 
 @dataclass
 class LearningNode(BufferNode, Action):

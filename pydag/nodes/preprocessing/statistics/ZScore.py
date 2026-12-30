@@ -3,7 +3,7 @@ import numpy as np
 from loguru import logger
 
 
-from ...BufferNode import BufferNode
+from pydag.nodes.BufferNode import BufferNode
 
 
 @dataclass

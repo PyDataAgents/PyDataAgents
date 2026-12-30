@@ -2,13 +2,13 @@ from dataclasses import dataclass, field
 import numpy as np
 
 
-from ...agents.Agent import Agent
-from ...utils.DataUtils import DataUtils
+from pydag.agents.Agent import Agent
+from pydag.utils.DataUtils import DataUtils
 from ..ServiceException import ServiceException
-from ...buffers.Buffer import Buffer
-from ...buffers.ListBuffer import ListBuffer
-from ...buffers.DictBuffer import DictBuffer
-from ...utils.FileUtils import FileUtils
+from pydag.buffers.Buffer import Buffer
+from pydag.buffers.ListBuffer import ListBuffer
+from pydag.buffers.DictBuffer import DictBuffer
+from pydag.utils.FileUtils import FileUtils
 from ..ReadService import ReadService
 
 

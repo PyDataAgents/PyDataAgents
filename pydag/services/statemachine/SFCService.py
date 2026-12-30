@@ -6,18 +6,18 @@ from pydag.nodes.NodeException import NodeException
 
 
 from ..ObserverException import ObserverException
-from ...agents.AgentStates import AgentElementState, ServiceState
-from ...nodes.utils.StopAction import StopAction
+from pydag.agents.AgentStates import AgentElementState, ServiceState
+from pydag.nodes.utils.StopAction import StopAction
 from .StatemachineService import StatemachineService
-from ...nodes.Action import Action
-from ...nodes.Node import Node
+from pydag.nodes.Action import Action
+from pydag.nodes.Node import Node
 from .StatemachineException import StatemachineException
-from ...nodes.Transition import Transition
+from pydag.nodes.Transition import Transition
 from ..Observer import Observer
-from ...nodes.utils.JoinTransition import JoinTransition
+from pydag.nodes.utils.JoinTransition import JoinTransition
 
 if TYPE_CHECKING:
-    from ...agents.Agent import Agent
+    from pydag.agents.Agent import Agent
 
 class SFCObserver(Observer):
     """

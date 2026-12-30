@@ -4,9 +4,9 @@ import os
 import torch
 
 
-from ...agents.Agent import Agent
-from ...agents.AgentKeywords import AgentKeywords
-from ..LearningNode import LearningNode
+from pydag.agents.Agent import Agent
+from pydag.agents.AgentKeywords import AgentKeywords
+from pydag.nodes.LearningNode import LearningNode
 
 
 @dataclass

@@ -9,9 +9,9 @@ import requests
 from loguru import logger
 
 from ..webserver.HttpHTMLService import HttpHTMLService
-from ...agents.Agent import Agent
-from ...services.ServiceException import ServiceException
-from ...services.Service import Service
+from pydag.agents.Agent import Agent
+from pydag.services.ServiceException import ServiceException
+from pydag.services.Service import Service
 
 
 class MSGraphType(str, enum.Enum):
