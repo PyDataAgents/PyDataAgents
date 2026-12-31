@@ -360,7 +360,7 @@ class UIDataModelPage(UIPage):
                                     if o:
                                         if "height" in o:
                                             style_str = f"height:{o['height']}"
-                                        elif "width" in o:
+                                        if "width" in o:
                                             if style_str:
                                                 style_str = f"{style_str}; width:{o['width']}"
                                             else:

@@ -1,0 +1,131 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$defs:
+  ui_element:
+    type: object
+    required: []
+    properties:
+      description:
+        type: string
+      label: 
+        type: string
+      unit: 
+        type: string
+      unit_description:
+        type: string
+      group: 
+        type: string
+      type:
+        type: string
+        enum: 
+          - plot
+          - slider
+          - image
+          - audio
+          - video
+          - table
+          - select
+      options:
+        type: object
+        allOf:
+        - if:
+            properties:
+              type:
+                const: image
+            required: [type]
+          then:
+            properties:
+              options:
+                type: object
+                properties:
+                  width:
+                    type: integer
+                  height:
+                    type: integer
+                required: [width, height]
+                additionalProperties: false
+
+        - if:
+            properties:
+              type:
+                const: table
+            required: [type]
+          then:
+            properties:
+              options:
+                type: object
+                properties:
+                  columns:
+                    type: object
+                    additionalProperties:
+                      type: string
+                required: [columns]
+                additionalProperties: false
+
+        - if:
+            properties:
+              type:
+                const: video
+            required: [type]
+          then:
+            properties:
+              options:
+                type: object
+                properties:
+                  style:
+                    type: string
+                  controls:
+                    type: boolean
+                  autoplay:
+                    type: boolean
+                  loop:
+                    type: boolean
+                additionalProperties: false
+
+        - if:
+            properties:
+              type:
+                const: audio
+            required: [type]
+          then:
+            properties:
+              options:
+                type: object
+                properties:
+                  controls:
+                    type: boolean
+                  autoplay:
+                    type: boolean
+                  loop:
+                    type: boolean
+                additionalProperties: false
+
+      index:
+        type: integer
+      columns:
+        type: integer
+
+type: object
+required:
+  - version
+  - model
+  - fields
+properties:
+  version: 
+    type: string
+  model: 
+    type: string
+  fields:
+    type: object
+    required: 
+      - inputs
+      - outputs  
+    properties:
+      inputs:
+        type: object
+        additionalProperties: 
+          $ref: "#/$defs/ui_element" 
+
+      outputs:
+        type: object
+        additionalProperties:
+          $ref: "#/$defs/ui_element"
