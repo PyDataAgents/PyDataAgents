@@ -2,7 +2,7 @@ import os
 
 from pydag.agents.Agent import Agent
 from pydag.agents.app.AgentApp import AgentApp
-from pydag.agents.ui.datamodel.UIDataModelPage import UIDataModelPage2
+from pydag.agents.ui.datamodel.UIDataModelPage import UIDataModelPage
 from tests.regression.agents.ui.datamodel.VideoDataModel import VideoDataModel
 
 
@@ -10,7 +10,7 @@ def test_000():
     ag = Agent()
     
     mp = os.path.dirname(__file__) + os.sep + VideoDataModel.__name__ + ".py"
-    vp = UIDataModelPage2(model_path=mp)
+    vp = UIDataModelPage(model_path=mp)
     
     app = AgentApp(port=8081, with_ui=True, with_api=False, dark_mode=False, agent=ag, ui_pages=[vp])
     app.create()

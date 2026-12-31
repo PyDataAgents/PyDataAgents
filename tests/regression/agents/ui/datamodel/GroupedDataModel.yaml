@@ -1,0 +1,18 @@
+version: 0.0.1
+model: GroupedDataModel
+elements:
+    a:
+        unit_description: Ampere
+        group: Group 2
+    
+    b: 
+        group: Group 1
+
+    c: 
+        group: Group 2
+
+    t:
+        group: Group 1
+
+    d:
+        label: String Var

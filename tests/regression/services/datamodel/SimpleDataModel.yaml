@@ -1,0 +1,10 @@
+version: 0.0.1
+model: SimpleDataModel
+elements:
+  a:
+    unit_description: Ampere
+  b:
+    label: B
+  t:
+    label: Text
+    

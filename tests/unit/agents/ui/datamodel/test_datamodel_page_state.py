@@ -4,18 +4,18 @@ from unittest.mock import PropertyMock
 
 from nicegui import app
 
-from pydag.agents.ui.datamodel.UIDataModelPage import UIDataModelPage2
+from pydag.agents.ui.datamodel.UIDataModelPage import UIDataModelPage
 from tests.unit.services.datamodel.SimpleDataModel import SimpleDataModel
 
 
-def _page_with_tab_storage(monkeypatch, storage: dict) -> UIDataModelPage2:
+def _page_with_tab_storage(monkeypatch, storage: dict) -> UIDataModelPage:
     monkeypatch.setattr(
         type(app.storage),
         "tab",
         PropertyMock(return_value=storage),
     )
     model_path = Path(SimpleDataModel().model_path)
-    page = UIDataModelPage2(path="/test-model", model_path=str(model_path))
+    page = UIDataModelPage(path="/test-model", model_path=str(model_path))
     page._agent_app = SimpleNamespace(agent=None)
     return page
 
