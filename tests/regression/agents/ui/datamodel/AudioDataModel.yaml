@@ -1,0 +1,9 @@
+version: 0.0.1
+model: AudioDataModel
+elements:
+  aud:
+    type: audio
+    options:
+      controls: True
+      autoplay: True
+      loop: True

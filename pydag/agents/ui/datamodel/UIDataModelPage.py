@@ -11,7 +11,7 @@ import yaml
 from pydag.agents.app.AgentApp import AgentApp
 from pydag.agents.ui.UIException import UIException
 from pydag.agents.ui.UIElements import EditableTable, PlotlyElement, UIPage
-from pydag.agents.ui.datamodel.UIModel import UIConfig, UIElementConfig
+from pydag.agents.ui.datamodel.UIModel import UIConfig, UIElementConfig, UIType
 from pydag.services.datamodel.DataModel import DataModel
 from pydag.services.datamodel.DataModelRegistry import DataModelRegistry
 from pydag.utils.FileUtils import FileUtils
@@ -515,6 +515,10 @@ class UIDataModelPage2(UIPage):
                         self._create_fields(dm, upload_elements, ui_config)
                     self._make_menu_sidebar(dm, upload_elements)
                 ui.context.client.on_connect(lambda: self._restore_model_inputs(dm))
+            else:
+                raise UIException(f"Could not find UI Config in {ui_path}")
+        else:
+            raise UIException(f"Could not find model in {self.model_path}")
                    
 
     def _make_menu_sidebar(self, dm : DataModel, upload_elements : list[Element]):
@@ -655,6 +659,17 @@ class UIDataModelPage2(UIPage):
                     cc = c
             if cc == 0:
                 divide_input_output = True
+        
+        # associate special UITypes with input/output variables                    
+        fi : UIElementConfig
+        for n, fi in ui_config.elements.items():
+            match fi.type:
+                case UIType.AUDIO | UIType.VIDEO:
+                    input_vars.update({n: n})
+                    
+                case UIType.IMAGE | UIType.PLOT:
+                    output_vars.update({n: n})
+                                
         
         # dictionary to store expansion groups
         group_elems : dict[str, Element] = dict()        
