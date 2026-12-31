@@ -296,7 +296,23 @@ class DataModel():
         self._validate_properties(all_vars)
 
     def _find_methods(self):
-        methods = inspect.getmembers(self.__class__, predicate=inspect.isfunction)
+        # does not keep order of appearance in class
+        #methods = inspect.getmembers(self.__class__, predicate=inspect.isfunction) 
+        
+        #] # does not respect parent classes
+        #methods = [
+        #    (name, method)
+        #    for name, method in vars(self.__class__).items()
+        #    if inspect.isfunction(method)
+        
+        # keeps order and inspects parent classes
+        methods = []
+        for cls in reversed(self.__class__.__mro__):
+            methods.extend(
+                (name, method)
+                for name, method in vars(cls).items()
+                if inspect.isfunction(method)
+            ) 
         self._methods = dict()
         for name, method in methods:
             # skip methods of base DataModel class
