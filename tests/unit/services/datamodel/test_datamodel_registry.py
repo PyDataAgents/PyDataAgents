@@ -4,7 +4,7 @@ from pydag.services.datamodel.DataModelRegistry import DataModelRegistry
 
 
 def test_000():
-    dmr = DataModelRegistry(recursive=True, model_sources=["pydag" + os.sep])
+    dmr = DataModelRegistry(recursive=True, model_sources=["tests" + os.sep])
     dmr.install()
     print(dmr)
     assert len(dmr.models()) > 0

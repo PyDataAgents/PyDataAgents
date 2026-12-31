@@ -19,7 +19,7 @@
 | [`SolidWorksService`](#solidworksservice-in-pydagservicescadsolidworksservicepy) |  |
 | [`CsvReadService`](#csvreadservice-in-pydagservicescsvcsvreadservicepy) | `MappingService` for reading data from CSV files.     |
 | [`CsvWriteService`](#csvwriteservice-in-pydagservicescsvcsvwriteservicepy) | `WriteService` for writing data to CSV files.     |
-| [`DataModelRegistry`](#datamodelregistry-in-pydagservicesdatamodeldatamodelregistrypy) |      |
+| [`DataModelRegistry`](#datamodelregistry-in-pydagservicesdatamodeldatamodelregistrypy) | A `Registry` `Service` providing access to all available `DataModel`s     |
 | [`DataModelService`](#datamodelservice-in-pydagservicesdatamodeldatamodelservicepy) | `Service` that enables modeling of data, in terms of script based computations on complex data relationships (e.g. to model machine elements or similar)<br>Model execution / model handlerthis file aggregates a chain of method calls, depending on the dependencies of the methods on dataclass variables.This means that only those methods are executed whose variables have changed.The model handler also registers variable inputs (from outside) and method outputs and then initiates the execution of methods accordingly.<br><br>Example of a model file:```pythonimport pandas as pdfrom pydag.services.datamodel.DataModel import DataModel@dataclassclass SimpleDataModel(DataModel):    a : float = field(default=None, metadata={"description": "variable 1"})    b : float = field(default=None, metadata={"description": "variable 2"})    c : float = field(default=None, metadata={"description": "variable 3", "hidden": True})    t : str = field(default=None, metadata={"description": "text variable 1", "hidden": True})    def method1(self):        self.b = self.a * 2 + 10.0        self.c = self.a + self.c        def method2(self):        self.t = f"Hello World {self.c}"        def method3(self, dms : DataModelService):        df = dms.lookup_table('NAME_OF_TABLE')        values = df.query(f"COL1 > 30 and COL2 <= {self.a}")        self.value = values["COL1"].to_list()[0]    ```<br>The model files always have to inherit from `DataModel`, they are `dataclasses` and all properties should be introduced as `fields`.<br><br>As an additional argument to `DataModel` methods the argument `dms` of type `DataModelService` can be passed, which allows acces to the lookup-tables via dms.lookup_store([Name of the table]) with Pandas Dataframes can be provided in order to lookup values based on model variables |
 | [`FormulaRegistry`](#formularegistry-in-pydagservicesdatamodelformularegistrypy) |  |
 | [`FormulaService`](#formulaservice-in-pydagservicesdatamodelformulaservicepy) | A `Service` that provides access to a library of engineering formulas and materials. It allows users to list available formula categories, search for formulas, retrieve detailed information about specific formulas, and solve formulas given known values and desired target units. The service also provides a list of supported units for calculations. |
@@ -610,14 +610,15 @@ csv_write_service = CsvWriteService(
 [Go to Summary](#summary)
 ## `DataModelRegistry` (in `pydag\services\datamodel\DataModelRegistry.py`)
 
+A `Registry` `Service` providing access to all available `DataModel`s
     
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `auto_start` | `bool` | `True` | specifies whether to start the mapping with agent start |
 | `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
 | `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
-| `load_runtime_models` | `bool` | `False` |  |
 | `model_sources` | `list[str]` | `'list()'` |  |
+| `recursive` | `bool` | `False` | specifies whether to search for models in folders and subfolders recursively |
 
 
 ```python
@@ -628,8 +629,8 @@ data_model_registry = DataModelRegistry(
 	auto_start=True,
 	id="<string>",
 	load_on_install=False,
-	load_runtime_models=False,
-	model_sources='list()'
+	model_sources='list()',
+	recursive=False
 )
 ```
 
@@ -1236,7 +1237,7 @@ npz_service = NpzService(
 | `id` | `str` | `"<string>"` | unique identifier of element in DataAgent application |
 | `load_on_install` | `bool` | `False` | specifies whether the AgentElement should try to load from local json config file on install |
 | `path` | `Path` | `"<value>"` |  |
-| `timestamp` | `datetime` | `"2026-12-27T13:39:48Z"  # datetime as ISO string` |  |
+| `timestamp` | `datetime` | `"2026-12-31T22:46:09Z"  # datetime as ISO string` |  |
 
 
 ```python
@@ -1247,7 +1248,7 @@ backup = Backup(
 	id="<string>",
 	load_on_install=False,
 	path="<value>",
-	timestamp="2026-12-27T13:39:48Z"  # datetime as ISO string
+	timestamp="2026-12-31T22:46:09Z"  # datetime as ISO string
 )
 ```
 

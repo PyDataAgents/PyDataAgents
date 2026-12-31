@@ -3,28 +3,28 @@ port: 8081
 with_api: false
 api_key_file: null
 with_ui: false
-dark_mode: true
+dark_mode: false
 color_schema: {}
 with_config: false
 agent:
-  id: 25e658f0-22d0-4410-a39d-504f5658f0bb
+  id: 32b8bbe7-5ea1-4765-9d2b-7f7ff1b6475c
   description: null
   load_on_install: false
   with_persistence: false
   save_folder: .save\
   buffer_store: {}
   service_store:
-    8064657a-27d8-4a85-b2d0-a14943d1efef:
+    ee8f02bf-3e14-4079-8d46-beeed29a1465:
       type: pydag.services.statemachine.SFCService
-      id: 8064657a-27d8-4a85-b2d0-a14943d1efef
+      id: ee8f02bf-3e14-4079-8d46-beeed29a1465
       load_on_install: false
       auto_start: true
       thread_type: INSTANT
       observing_time: 0
       nodes:
-        950f2008-05ec-484c-b781-7c4edbdda2db:
+        e9ff0aec-7fb1-4afc-9a0a-0c7c8f6d68bd:
           type: pydag.nodes.utils.StartAction
-          id: 950f2008-05ec-484c-b781-7c4edbdda2db
+          id: e9ff0aec-7fb1-4afc-9a0a-0c7c8f6d68bd
           load_on_install: false
           child_ids: []
       retry_error_nodes: false
