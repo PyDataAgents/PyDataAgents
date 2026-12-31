@@ -1,75 +1,66 @@
 version: "1.0"
 model: "pydag.services.datamodel.ExampleDataModel"
+elements:
+  temperature:
+    label: "Temperature"
+    description: "Current process temperature"
+    unit: "°C"
+    unit_description: "degrees Celsius"
+    group: "Process"
+    type: slider
+    index: 0
+    column: 1
 
-fields:
-  inputs:
-    temperature:
-      label: "Temperature"
-      description: "Current process temperature"
-      unit: "°C"
-      unit_description: "degrees Celsius"
-      group: "Process"
-      type: slider
-      index: 0
-      columns: 1
+  operating_mode:
+    label: "Operating mode"
+    description: "Select the active operating mode"
+    group: "Process"
+    type: select
+    options:
+      idle: "Idle"
+      automatic: "Automatic"
+      maintenance: "Maintenance"
 
-    operating_mode:
-      label: "Operating mode"
-      description: "Select the active operating mode"
-      group: "Process"
-      type: select
-      options:
-        idle: "Idle"
-        automatic: "Automatic"
-        maintenance: "Maintenance"
-      index: 1
+  machine_photo:
+    label: "Machine photo"
+    description: "Reference image for the current setup"
+    type: image
+    options:
+      width: 128
+      height: 96
 
-    machine_photo:
-      label: "Machine photo"
-      description: "Reference image for the current setup"
-      type: image
-      options:
-        width: 128
-        height: 96
-      index: 2
+  trend:
+    label: "Temperature trend"
+    description: "Recent temperature measurements"
+    type: plot
+    column: 1
 
-  outputs:
-    trend:
-      label: "Temperature trend"
-      description: "Recent temperature measurements"
-      type: plot
-      index: 0
-      columns: 1
+  measurements:
+    label: "Measurement table"
+    description: "Latest process measurements"
+    type: table
+    options:
+      columns:
+        timestamp: "Timestamp"
+        temperature: "Temperature"
+        pressure: "Pressure"
+    column: 2
 
-    measurements:
-      label: "Measurement table"
-      description: "Latest process measurements"
-      type: table
-      options:
-        columns:
-          timestamp: "Timestamp"
-          temperature: "Temperature"
-          pressure: "Pressure"
-      index: 1
-      columns: 2
+  inspection_video:
+    label: "Inspection video"
+    description: "Recorded inspection feed"
+    type: video
+    options:
+      style: "width:100%; aspect-ratio:16/9;"
+      controls: true
+      autoplay: false
+      loop: true
 
-    inspection_video:
-      label: "Inspection video"
-      description: "Recorded inspection feed"
-      type: video
-      options:
-        style: "width:100%; aspect-ratio:16/9;"
-        controls: true
-        autoplay: false
-        loop: true
-      index: 2
-
-    status_audio:
-      label: "Status audio"
-      description: "Audio notification"
-      type: audio
-      options:
-        controls: true
-        autoplay: false
-        loop: false
-      index: 3
+  status_audio:
+    label: "Status audio"
+    description: "Audio notification"
+    type: audio
+    options:
+      controls: true
+      autoplay: false
+      loop: false

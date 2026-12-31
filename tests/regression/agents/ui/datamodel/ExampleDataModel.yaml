@@ -1,0 +1,15 @@
+version: 0.0.1
+model: ExampleDataModel
+elements:
+    b:
+        group: group1
+        group_description: group description 1
+    a:
+        group: group1
+        unit_description: Ampere    
+    c:
+        label: C
+    t:
+        label: text
+    d:
+        unit: mm

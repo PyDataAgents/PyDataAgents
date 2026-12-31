@@ -1,0 +1,10 @@
+version: 0.0.1
+model: SelectDataModel
+elements:
+    a:
+        label: selector
+    b:
+        type: select
+        options: "@select_options"  
+    c:
+        label: display field
