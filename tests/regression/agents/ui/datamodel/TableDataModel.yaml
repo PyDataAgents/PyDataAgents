@@ -1,0 +1,11 @@
+version: 0.0.1
+model: TableDataModel
+elements:
+  table:
+    type: table
+    options:
+      columns:
+        A: Column A
+        B: Column B
+  tsum:
+    label: Summe

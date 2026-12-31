@@ -1,19 +1,17 @@
+import os
+
 from pydag.agents.Agent import Agent
 from pydag.agents.app.AgentApp import AgentApp
-from pydag.agents.ui.datamodel.UIDataModelPage2 import UIDataModelPage2
-from pydag.services.datamodel.DataModelService import DataModelService
+from pydag.agents.ui.datamodel.UIDataModelPage import UIDataModelPage2
 from tests.regression.agents.ui.datamodel.VideoDataModel import VideoDataModel
 
 
 def test_000():
     ag = Agent()
-    dms = DataModelService()
-    dms.set_model(VideoDataModel)
     
-    ag.add_service(dms)
+    mp = os.path.dirname(__file__) + os.sep + VideoDataModel.__name__ + ".py"
+    vp = UIDataModelPage2(model_path=mp)
     
-    app = AgentApp(port=8081, with_ui=True, with_api=False, dark_mode=False)
-    app.set_agent(ag)
-    app.add_ui_page(UIDataModelPage2(ag, dms))
+    app = AgentApp(port=8081, with_ui=True, with_api=False, dark_mode=False, agent=ag, ui_pages=[vp])
     app.create()
     app.run()

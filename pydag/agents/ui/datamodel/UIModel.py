@@ -11,6 +11,7 @@ class UIType(StrEnum):
     IMAGE = "image"
     SLIDER = "slider"
     PLOT = "plot"
+    FILE = "file"
 
 """
 class TableOptions(BaseModel):

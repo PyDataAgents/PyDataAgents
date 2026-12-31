@@ -1,0 +1,11 @@
+version: 0.0.1
+model: VideoDataModel
+elements:
+  vid:
+    type: video
+    options: 
+      controls: True
+      autoplay: True
+      loop: True
+    label: video player
+    description: a sample video player

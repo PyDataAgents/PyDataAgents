@@ -664,7 +664,7 @@ class UIDataModelPage2(UIPage):
         fi : UIElementConfig
         for n, fi in ui_config.elements.items():
             match fi.type:
-                case UIType.AUDIO | UIType.VIDEO:
+                case UIType.AUDIO | UIType.VIDEO | UIType.FILE:
                     input_vars.update({n: n})
                     
                 case UIType.IMAGE | UIType.PLOT:
@@ -719,7 +719,7 @@ class UIDataModelPage2(UIPage):
                 with parent:
                     if ut:
                         match ut:
-                            case "image":
+                            case UIType.IMAGE:
                                 fname = Path(v).name
                                 app.add_static_file(local_file=v, url_path=f"assets/images/{fname}")
                                 style_str : str = None                                                                            
