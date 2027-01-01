@@ -95,6 +95,12 @@ class AgentApp():
             logger.info("Available NiceGui Pages:\n" + pages_str)
             self.agent.release(blocking=False)
             if self.with_api:
+                # check for available mcp endpoints
+                mcp_endpoints : list[str] = MCPManager.mcp_endpoints(self._app)
+                if len(mcp_endpoints) > 0:
+                    mcp_endpoints_str = "\n".join([f"{ep}" for ep in mcp_endpoints])
+                    logger.info("Available MCP endpoints:\n" + mcp_endpoints_str)
+                                
                 multiprocessing.freeze_support()  # For Windows support
                 ui.run_with(self._app, dark=self.dark_mode, title=self.__class__.__name__ + " UI")
                 uvicorn.run(self._app, host=self.host, port=self.port, reload=False, workers=1)            
