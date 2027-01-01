@@ -21,6 +21,7 @@ CSS_HEAD_DEFAULT = """
                 <style>
                     .q-field__native {
                         font-size: 20px !important;
+                        line-height: 1.4 !important;
                         padding-left: 5px !important;
                     }
                     .q-field .q-field__label {
