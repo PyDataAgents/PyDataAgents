@@ -24,13 +24,19 @@ CSS_HEAD_DEFAULT = """
                         line-height: 1.4 !important;
                         padding-left: 5px !important;
                     }
+
                     .q-field .q-field__label {
                         font-size: 20px !important;
                         left: 5px !important;
                     }
+
                     .q-field--float .q-field__native {
                         padding-top: 22px !important;
                         padding-bottom: 6px !important;
+                    }
+
+                    .q-field--float input.q-field__native[type="number"] {
+                        padding-top: 28px !important;
                     }
 
                     .q-field__control {
