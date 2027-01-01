@@ -159,16 +159,17 @@ class UIDataModelSearchPage(UIPage):
         with ui.grid(columns=4).classes('w-full gap-4 items-stretch'):
             dmc : type
             for k, dmc in models.items():
+                dm : DataModel = dmc()                                        
                 searchable_text = ' '.join([
                     dmc.__name__ or '',
-                    dmc.__doc__ or ''
+                    dmc.__doc__ or '',
+                    ' '.join(dm.tags) or ''
                 ]).casefold()
                 with ui.card().classes('w-full min-w-0 h-full') as card:
                     cards.append((card, searchable_text))
                     if dmc.__name__ in self._routes:
                         ui.link(f'{k} öffnen', self._routes[k])
                         # check if image is available
-                        dm : DataModel = dmc()
                         image_path = Path(dm.model_path.replace(".py", ".png"))
                         if image_path.is_file():
                             image = ui.image(image_path).props('fit=contain').classes('w-full h-30 rounded')
@@ -176,6 +177,10 @@ class UIDataModelSearchPage(UIPage):
                         ui.label(k).classes('text-lg font-bold')
                         if dmc.__doc__:
                             ui.label(dmc.__doc__)
+                        if len(dm.tags) > 0:
+                            with ui.row().classes('gap-1 flex-wrap'):
+                                for tag in dm.tags:
+                                    ui.badge(tag, color=None).classes('text-xs formula-tag')
                     else:
                         ui.label('Für dieses Modell ist noch kein Formular vorhanden.').classes('datamodel-muted')
 

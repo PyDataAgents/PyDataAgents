@@ -9,6 +9,7 @@ from pydag.services.datamodel.DataModel import DataModel
 class SimpleLookupDataModel(DataModel):
     """ A simple `DataMdodel` with lookup functionality """
     
+    tags : list[str] = field(default_factory=lambda: ["lookup", "keywords"])
     a : float = field(default=None, metadata={"description": "variable 1"})
     b : float = field(default=None, metadata={"description": "variable 2"})
     c : float = field(default=None, metadata={"description": "variable 3", "hidden": True})

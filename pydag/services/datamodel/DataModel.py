@@ -17,53 +17,14 @@ from pydag.utils.ClassUtils import ClassUtils
 class DataModel():
     """ base class for data models, which are used to define computational methods, as well as the properties of the model itself.
     The data model can be used to build physics based models, data models for web ui, cad configurators and more ... 
-    For the UI generation, the following metadata properties are used:
-    - `description`: description text of the variable 
-    - `hidden`: if set to true, the variable will not be included in the data export `to_dict`
-    - `unit`: defines the unit of the property, e.g. m, kg, s, etc.
-    - `unit_description`: defines additional description for the unit, will be displayed as tooltip for the unit display
-    - `ui_type`: defines the type of the UI element to be used for this property, e.g. table, plot, dropdown, slider, image etc.
-    - `ui_options`: defines the options for the UI element specified by `ui_type`, e.g. for dropdowns, the options to be displayed or image widths and heights for images
-    - `ui_group`: defines the group name for the UI element in order to group them with other properties in a expandable section in the frontend
-    - `ui_order`: defines the order of the UI element in the frontend, lower numbers are displayed first
-    - `ui_column`: defines the column number (0-index based) of the UI element in the frontend, if the frontend supports multiple columns, this can be used to display properties side by side
-    - `ui_label`: defines the label to be used for the UI element in the frontend, if not set, the property name is used as label
-    
-    the following options are available for `ui_options` based on `ui_type`:
-    
-    **table**
-    - `columns`: dict[str, str] containing name/id of the column as key and a descriptive label as value
-    
-    **image**
-    - `width`: specifies the width of an image in css format
-    - `height`: specifies the height of an image in css format
-    
-    **video**
-    - `style`: specifies a CSS based style option for the video element, e.g. "style": "width:100%; aspect-ratio:16/9;"
-    - `controls`: true/false for the display of video controls
-    - `autoplay`: true/false for automatically playing the video on page load
-    - `loop`: true/false for playing the video in a loop
-    
-    **audio**
-    - `controls`: true/false for the display of video controls
-    - `autoplay`: true/false for automatically playing the video on page load
-    - `loop`: true/false for playing the video in a loop
-        
-    
-    **select**
-    - `ui_options`: is used to specify the select options, e.g. "ui_options": ["A", "B", "C"] or "ui_options": {"a": "A", "b": "B"}
-    
-    **slider**
-    
-    **plot**
-    
     """
     
-    model_path : str = field(default=None, metadata={"description": "path to the model script", "hidden": True})
-    model_id : str = field(default_factory=lambda: str(uuid.uuid4()), metadata={"description": "unique model id in UUID schema", "hidden": False})
-    alias : str = field(default=None, metadata={"description": "short name of the model, must not be unique across sessions, but within sessions", "hidden": False})
-    version : str = field(default=None, metadata={"description": "version of the model", "hidden": False})
-    language : str = field(default=None, metadata={"description": "language code, in order to select language corresponding outputs", "hidden": False})
+    model_path : str = field(default=None, metadata={"description": "path to the model script"})
+    model_id : str = field(default_factory=lambda: str(uuid.uuid4()), metadata={"description": "unique model id in UUID schema"})
+    alias : str = field(default=None, metadata={"description": "short name of the model, must not be unique across sessions, but within sessions"})
+    version : str = field(default=None, metadata={"description": "version of the model"})
+    language : str = field(default=None, metadata={"description": "language code, in order to select language corresponding outputs"})
+    tags : list[str] = field(default_factory=list, metadata={"description": "list of tags for the model"})
     
     @staticmethod
     def from_file(file_path : str) -> 'DataModel':
