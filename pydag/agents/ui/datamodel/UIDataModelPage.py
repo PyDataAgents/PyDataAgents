@@ -31,7 +31,7 @@ CSS_HEAD_DEFAULT = """
                     }
 
                     .q-field--float .q-field__native {
-                        padding-top: 22px !important;
+                        padding-top: 12px !important;
                         padding-bottom: 6px !important;
                     }
 
