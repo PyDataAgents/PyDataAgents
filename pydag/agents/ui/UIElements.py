@@ -4,8 +4,11 @@ from collections import deque
 import copy
 from dataclasses import dataclass, field
 import enum
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
-from nicegui import binding, ui
+from fastapi import HTTPException
+from fastapi.responses import FileResponse
+from nicegui import app as nicegui_app, binding, ui
 from nicegui.element import Element
 import plotly.graph_objs as go
 
@@ -135,6 +138,65 @@ class UIHomePage(UIPage):
                     ui.link(title, target=link)
                     if desc:
                         ui.label(desc).classes("text-sm text-gray-500")
+
+@dataclass
+class UIIndexPage(UIPage):
+    """Serve an ``index.html`` file and its static assets at a UI page path."""
+
+    static_directory: str = field(default="static", metadata={"description": "directory containing index.html and static assets"})
+
+    def register(self, agent_app: AgentApp):
+        """Register FastAPI routes for the index document and files in its directory."""
+        self._agent_app = agent_app
+        static_root = Path(self.static_directory).resolve()
+        if not static_root.is_dir():
+            raise FileNotFoundError(f"Static directory does not exist: {static_root}")
+
+        fastapi_app = agent_app._app if agent_app._app is not None else nicegui_app
+        page_path = self.path.rstrip("/") or "/"
+
+        async def serve_index() -> FileResponse:
+            return self._file_response(static_root, "index.html")
+
+        async def serve_file(file_path: str) -> FileResponse:
+            return self._file_response(static_root, file_path)
+
+        fastapi_app.add_api_route(
+            page_path,
+            serve_index,
+            methods=["GET"],
+            include_in_schema=False,
+            name=f"static_index_{id(self)}",
+        )
+        static_path = (
+            f"{page_path.rstrip('/')}/{{file_path:path}}"
+            if page_path != "/"
+            else "/{file_path:path}"
+        )
+        fastapi_app.add_api_route(
+            static_path,
+            serve_file,
+            methods=["GET"],
+            include_in_schema=False,
+            name=f"static_file_{id(self)}",
+        )
+        
+    def _render(self):
+        return  # No additional rendering needed; FastAPI routes handle serving the index and static files.
+
+    @staticmethod
+    def _file_response(static_root: Path, file_path: str) -> FileResponse:
+        candidate = (static_root / file_path).resolve()
+        try:
+            candidate.relative_to(static_root)
+        except ValueError:
+            raise HTTPException(status_code=404, detail="File not found") from None
+
+        if candidate.is_dir():
+            candidate = candidate / "index.html"
+        if not candidate.is_file():
+            raise HTTPException(status_code=404, detail="File not found")
+        return FileResponse(candidate)
 
 class UIComponent():
     """ Base UI Component class """ 

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>UI Index Page Test Fixture</title>
+	<style>
+		:root { color-scheme: light; font-family: system-ui, sans-serif; }
+		body { max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #202124; }
+		header, main { margin-bottom: 2rem; }
+		nav a { margin-right: 1rem; }
+		.toolbar { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+		.items { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+		.card { border: 1px solid #dadce0; border-radius: .5rem; padding: 1rem; }
+		.tag { display: inline-block; padding: .2rem .5rem; border-radius: 1rem; background: #e8f0fe; }
+		table { width: 100%; border-collapse: collapse; }
+		th, td { padding: .6rem; border: 1px solid #dadce0; text-align: left; }
+	</style>
+</head>
+<body>
+	<header>
+		<h1>UI Index Page Test Fixture</h1>
+		<p>A small sample page with common controls and content for UI regression tests.</p>
+		<nav aria-label="Main navigation">
+			<a href="#overview">Overview</a>
+			<a href="#items">Items</a>
+			<a href="#details">Details</a>
+		</nav>
+	</header>
+
+	<main>
+		<section id="overview" aria-labelledby="overview-heading">
+			<h2 id="overview-heading">Overview</h2>
+			<div class="toolbar">
+				<label for="item-search">Search items</label>
+				<input id="item-search" type="search" placeholder="Try 'agent'">
+				<label for="category">Category</label>
+				<select id="category">
+					<option value="all">All categories</option>
+					<option value="agents">Agents</option>
+					<option value="tools">Tools</option>
+				</select>
+				<button type="button">Apply</button>
+			</div>
+		</section>
+
+		<section id="items" aria-labelledby="items-heading">
+			<h2 id="items-heading">Indexed items</h2>
+			<ul class="items">
+				<li class="card">
+					<h3><a href="#details">Research Agent</a></h3>
+					<p>Finds and summarizes information from a configured collection.</p>
+					<span class="tag">Agent</span>
+				</li>
+				<li class="card">
+					<h3><a href="#details">Data Explorer</a></h3>
+					<p>Helps inspect datasets and answer questions about their contents.</p>
+					<span class="tag">Tool</span>
+				</li>
+				<li class="card">
+					<h3><a href="#details">Report Writer</a></h3>
+					<p>Creates a concise report from selected results.</p>
+					<span class="tag">Agent</span>
+				</li>
+			</ul>
+		</section>
+
+		<section id="details" aria-labelledby="details-heading">
+			<h2 id="details-heading">Item details</h2>
+			<table>
+				<thead>
+					<tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Status</th></tr>
+				</thead>
+				<tbody>
+					<tr><td>Research Agent</td><td>Agent</td><td>Available</td></tr>
+					<tr><td>Data Explorer</td><td>Tool</td><td>Available</td></tr>
+					<tr><td>Report Writer</td><td>Agent</td><td>Preview</td></tr>
+				</tbody>
+			</table>
+		</section>
+	</main>
+</body>
+</html>
