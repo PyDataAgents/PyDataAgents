@@ -386,15 +386,21 @@ class UIDataModelPage(UIPage):
                         if divide_input_output:
                             if n in input_vars:
                                 with col_elements[0]:
-                                    g_elem = ui.expansion(text = g, value = True).tooltip(text=gd)
+                                    g_elem = ui.expansion(text = g, value = True)
+                                    if gd:
+                                        g_elem.tooltip(text=gd)
                                     group_elems.update({g: g_elem})
                             else:
                                 with col_elements[1]:
-                                    g_elem = ui.expansion(text = g, value = True).tooltip(text=gd)
+                                    g_elem = ui.expansion(text = g, value = True)
+                                    if gd:
+                                        g_elem.tooltip(text=gd)
                                     group_elems.update({g: g_elem})
                         else:
                             with col_elements[c]:
-                                g_elem = ui.expansion(text = g, value = True).tooltip(text=gd)
+                                g_elem = ui.expansion(text = g, value = True)
+                                if gd:
+                                    g_elem.tooltip(text=gd)
                                 group_elems.update({g: g_elem})
                     parent = group_elems[g]
                 else:
