@@ -1,3 +1,4 @@
+import asyncio
 from pathlib import Path
 
 import pytest
@@ -107,5 +108,35 @@ async def test_mcp_datamodel_registry_sessions_properties_updates_and_results():
             )
 
         await client.call_tool("close_session", {"session_id": session_id})
+        with pytest.raises(ToolError, match="No session with id"):
+            await client.call_tool("list_models", {"session_id": session_id})
+
+
+@pytest.mark.asyncio
+async def test_idle_session_reaper_removes_session_and_models():
+    model_path = (
+        Path(__file__).resolve().parents[3]
+        / "services"
+        / "datamodel"
+        / "SimpleDataModel.py"
+    )
+    agent = Agent()
+    registry = DataModelRegistry(model_sources=[str(model_path.parent)])
+    registry.install(agent)
+    mcp = MCPDataModelAPI.get_mcp_server(
+        agent,
+        registry,
+        session_idle_timeout_seconds=0.05,
+    )
+
+    async with Client(mcp) as client:
+        session_id = (await client.call_tool("create_session")).data
+        await client.call_tool(
+            "create_model",
+            {"session_id": session_id, "model_name": "SimpleDataModel"},
+        )
+
+        await asyncio.sleep(0.15)
+
         with pytest.raises(ToolError, match="No session with id"):
             await client.call_tool("list_models", {"session_id": session_id})

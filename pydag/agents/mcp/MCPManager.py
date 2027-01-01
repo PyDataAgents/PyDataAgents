@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.routing import Mount
 from fastmcp import FastMCP
 
 
@@ -24,3 +25,17 @@ class MCPManager:
         app.router.lifespan_context = lifespan
 
         app.mount(path, mcp_app)
+        
+    @staticmethod
+    def mcp_endpoints(app : FastAPI) -> list[str]:
+        """ returns a list of all mcp endpoints mounted to the FastAPI app
+        """
+        endpoints = []
+
+        for mount in app.routes:
+            if isinstance(mount, Mount):
+                mcp_app = mount.app
+
+                for route in getattr(mcp_app, "routes", []):
+                    endpoints.append(mount.path)
+        return endpoints

@@ -273,9 +273,9 @@ class Material:
     material_groups : Optional[dict[str, str]] | None = None
     standards : Optional[list[str]] | None = None
     common_names : Optional[list[str]] = None
-    mechanical_properties : MechanicalProperties = field(default_factory=MechanicalProperties())
-    chemical_properties : ChemicalProperties = field(default_factory=ChemicalProperties())
-    technological_properties : TechnologicalProperties = field(default_factory=TechnologicalProperties())
+    mechanical_properties : MechanicalProperties = field(default_factory=MechanicalProperties)
+    chemical_properties : ChemicalProperties = field(default_factory=ChemicalProperties)
+    technological_properties : TechnologicalProperties = field(default_factory=TechnologicalProperties)
     sources : Optional[list[str]] = None
     note : Optional[str] = None
     tags : Optional[list[str]] = field(default_factory=list)

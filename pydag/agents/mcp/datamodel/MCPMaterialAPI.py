@@ -9,12 +9,8 @@ from pydag.utils.ClassUtils import ClassUtils
 class MCPMaterialAPI():
     
     @staticmethod
-    def get_mcp_server(agent : Agent, material_sources : list[str]) -> FastMCP:
+    def get_mcp_server(agent : Agent, material_registry : MaterialRegistry) -> FastMCP:
         mcp = FastMCP(f"{Material.__name__}s")
-        
-        material_registry : MaterialRegistry = MaterialRegistry(material_sources=material_sources)
-        material_registry.install()
-        material_registry.start()
         
         @mcp.tool(description="searches for a material in the material registry, the `query` string should be a OData filter criterium, e.g. mechanical_properties/E/value > 200 and contains(name, '100Cr6')")
         def search_material(query : str) -> list[Material]:

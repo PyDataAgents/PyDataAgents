@@ -103,6 +103,12 @@ class AgentApp():
         else:                
             if self.with_api:
                 logger.info("Available FastAPI url:\n" + self._app.docs_url)
+                # check for available mcp endpoints
+                mcp_endpoints : list[str] = MCPManager.mcp_endpoints(self._app)
+                if len(mcp_endpoints) > 0:
+                    mcp_endpoints_str = "\n".join([f"{ep}" for ep in mcp_endpoints])
+                    logger.info("Available MCP endpoints:\n" + mcp_endpoints_str)
+                
                 self.agent.release(blocking=False)
                 multiprocessing.freeze_support()  # For Windows support
                 uvicorn.run(self._app, host=self.host, port=self.port, reload=False, workers=1)
@@ -169,13 +175,7 @@ class AgentApp():
         page : UIPage
         for page in self.ui_pages:
             page.register(self)
-    
-    def _create_mcp(self):
-        """ prepares agent app for mcp servers being mounted              
-        """
-        # do nothing right now
-        return
-    
+        
     def config_options(self) -> dict:
         """ Returns a dictionary of configuration options for the `AgentApp` instance.
         
